@@ -227,6 +227,12 @@ Dans le prototype A, le lidar *mesure* une matrice de 54 × 42 distances (2 268 
   [État], [fait], [essayé sur le Mac], [lidar pas encore branché],
 )
 
+*Pourquoi combiner les deux matrices.* Celle de l'IA est beaucoup plus fine : 518 × 392, soit environ 203 000 valeurs, contre 54 × 42 = 2 268 pour le lidar, près de 90 fois plus de points. La différence tient surtout à la nature des valeurs :
+- le lidar donne *peu de points*, mais chacun est une *vraie distance mesurée en millimètres* ;
+- l'IA donne *beaucoup de points*, mais ce sont des *profondeurs devinées et relatives*, sans unité.
+
+D'où l'idée : *le lidar apporte l'échelle, l'IA le détail*. La carte de l'IA peut aussi être réduite à 54 × 42 (pas encore fait), pour voir à quoi ressemblerait une « matrice lidar » vue par l'IA et préparer la comparaison avec le vrai capteur.
+
 *Rôle de la caméra et de l'IA embarquée (NPU).* L'IA doit travailler *avec* la matrice du lidar : détourer l'objet pour ne garder que ses points, puis affiner la matrice à l'aide de l'image. La caméra apporte aussi la couleur. Il faudra calibrer la position relative du lidar et de la caméra. La photogrammétrie reste utile comme point de comparaison.
 
 = Reste à faire
