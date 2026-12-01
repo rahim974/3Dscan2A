@@ -166,8 +166,26 @@ def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
                 deja.add(src[0])
 
 
-if web:
-    web.demarrer()
+DEJA = ("Un récepteur tourne déjà sur ce Mac (port occupé). Ouvrir http://127.0.0.1:8080, ou l'arrêter avec :\n"
+        "    pkill -f recepteur_scan3d.py\npuis relancer cette commande.")
+
+
+def ecouter():
+    s = socket.socket()
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("0.0.0.0", port))
+    s.listen(1)
+    return s
+
+
+try:
+    srv = ecouter()                 # d'abord : si un autre récepteur tourne, ne rien démarrer
+    if web:
+        web.demarrer()
+except OSError as e:
+    if e.errno not in (48, 98):     # EADDRINUSE macOS / Linux
+        raise
+    sys.exit(DEJA)
 def surveiller():
     parent = os.getppid()
     ecart, libre = time.time() - time.monotonic(), time.monotonic()
@@ -192,10 +210,6 @@ else:
     print("Attention : pas de code secret (--secret ou SCAN3D_SECRET). Le DK ne trouvera ce PC "
           "que s'il a été compilé avec SCAN3D_PC_IP (IP fixe).")
 
-srv = socket.socket()
-srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-srv.bind(("0.0.0.0", port))
-srv.listen(1)
 print(f"En attente du DK sur le port TCP {port}... (Ctrl+C pour arrêter)")
 
 class Flux:
