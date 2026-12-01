@@ -127,7 +127,13 @@ def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
         u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         u.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         u.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        u.bind(("0.0.0.0", PORT_DECOUVERTE))
+        while True:                 # port pris (autre récepteur, test en cours) : réessayer
+            try:
+                u.bind(("0.0.0.0", PORT_DECOUVERTE))
+                break
+            except OSError as e:
+                print(f"Découverte : port UDP {PORT_DECOUVERTE} occupé ({e.strerror}), nouvel essai dans 3 s")
+                time.sleep(3)
         u.settimeout(1.0)
         return u
     u = ouvrir()
