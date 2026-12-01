@@ -84,5 +84,9 @@ for chemin in a[3...] {
     try out.representation(using: .png, properties: [:])!.write(to: f)
     let csv = (0..<LH).map { j in (0..<LW).map { String(format: "%.4f", petit[j * LW + $0]) }.joined(separator: ",") }.joined(separator: "\n") + "\n"
     try csv.write(to: sortie.appendingPathComponent(URL(fileURLWithPath: chemin).deletingPathExtension().lastPathComponent + "_54x42.csv"), atomically: true, encoding: .utf8)
+    // Matrice complète, pour nuage.py : largeur et hauteur (UInt32) puis Float32
+    var brut = Data(); for n in [UInt32(w), UInt32(h)] { withUnsafeBytes(of: n.littleEndian) { brut.append(contentsOf: $0) } }
+    v.withUnsafeBufferPointer { brut.append(Data(buffer: $0)) }
+    try brut.write(to: sortie.appendingPathComponent(URL(fileURLWithPath: chemin).deletingPathExtension().lastPathComponent + "_profondeur.bin"))
     print(String(format: "%@ : %.0f ms, sortie %dx%d, valeurs %.3f à %.3f", f.lastPathComponent, ms, w, h, mn, mx))
 }

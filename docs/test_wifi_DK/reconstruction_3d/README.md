@@ -22,3 +22,9 @@ Le modèle (49,8 Mo, Apache 2.0) est à télécharger : huggingface.co/apple/cor
 swiftc -O profondeur_photo.swift -o profondeur_photo
 ./profondeur_photo DepthAnythingV2SmallF16.mlpackage sortie photo1.png
 ```
+
+Relief d'un seul côté (nuage de points coloré, page à ouvrir dans un navigateur), sans échelle :
+
+```bash
+python3 nuage.py photo1.png sortie/photo1_profondeur.bin relief   # relief.ply et relief.html
+```
