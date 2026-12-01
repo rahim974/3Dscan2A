@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Récepteur PC des trames lidar simulées envoyées par le DK (démo Scanner 3D).
+
+Usage :  python3 recepteur_scan3d.py [port] [--save dossier] [--secret CODE] [--dk IP]
+  - répond à la découverte du DK en UDP (port 5003), avec le code secret de
+    wifi_secrets.h (SCAN3D_SECRET) : --secret CODE, ou variable d'environnement
+    SCAN3D_SECRET. Le DK ne se connecte qu'à un PC qui connaît ce code ;
+  - écoute en TCP (port 5002 par défaut) ;
+  - vérifie chaque trame (en-tête "S3DF", taille, numéros consécutifs) ;
+  - affiche chaque seconde : trames/s, débit, trames perdues, distance au centre ;
+  - --save : enregistre la dernière trame reçue en CSV (distance en mm) toutes les 5 s.
+Aucune dépendance (Python 3 standard).
+
+Format : en-tête 20 octets <4s I I H H I> = magic, numéro, temps_ms, largeur, hauteur,
+taille ; puis largeur*hauteur zones de <H B B> = distance_mm, confiance, statut.
+"""
+import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress
+
+sys.stdout.reconfigure(line_buffering=True)
+HDR = struct.Struct("<4sIIHHI")
+port = 5002
+save_dir = None
+args = sys.argv[1:]
+secret = os.environ.get("SCAN3D_SECRET")
+if "--secret" in args:
+    i = args.index("--secret"); secret = args[i + 1]; del args[i:i + 2]
+dk_ip = None   # --dk IP : balise aussi envoyée en direct, si le partage ne relaie pas la diffusion
+if "--dk" in args:
+    i = args.index("--dk"); dk_ip = args[i + 1]; del args[i:i + 2]
+if "--save" in args:
+    i =args.index("--save"); save_dir = pathlib.Path(args[i + 1]); del args[i:i + 2]
+    save_dir.mkdir(parents=True, exist_ok=True)
+if args:
+    port = int(args[0])
+
+
+def _inutilise(c, n):
+    b = bytearray()
+    while len(b) < n:
+        d = c.recv(n - len(b))
+        if not d:
+            raise ConnectionError("connexion fermée par le DK")
+        b += d
+    return bytes(b)
+
+
+def save_csv(w, h, payload, path):
+    with open(path, "w") as f:
+        for y in range(h):
+            row = [struct.unpack_from("<H", payload, (y * w + x) * 4)[0] for x in range(w)]
+            f.write(",".join(map(str, row)) + "\n")
+
+
+# ------------------------- Découverte du PC par le DK -------------------------
+# Voir firmware/s3d_decouverte.h. Port UDP 5003 :
+#   PC -> DK "S3DB"+port (balise : diffusion, et en direct à chaque adresse d'un petit
+#   sous-réseau privé) ; DK -> PC "S3DQ"+nonce[16] ;
+#   PC -> DK "S3DA"+port+HMAC-SHA256(secret, "S3DA"+nonce+port)[:16].
+PORT_DECOUVERTE = int(os.environ.get("SCAN3D_PORT_DECOUVERTE", "5003"))
+
+
+def preuve(secret_txt, nonce, port_tcp):
+    data = b"S3DA" + nonce + struct.pack("<H", port_tcp)
+    return hmac.new(secret_txt.encode(), data, hashlib.sha256).digest()[:16]
+
+
+connecte = threading.Event()   # posé pendant le flux TCP : plus de balises à envoyer
+
+
+def voisins():
+    """Adresses à qui envoyer la balise : diffusion des sous-réseaux actifs, puis, s'ils sont
+    petits (/24 ou moins : partage de téléphone), chaque adresse en direct, car la diffusion
+    n'est pas toujours relayée jusqu'au DK. Relu à chaque tour : l'IP du PC peut changer.
+    Vide si ifconfig n'est pas disponible."""
+    try:
+        sortie = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    cibles = []
+    for ip, masque, diff in re.findall(r"inet (\S+) netmask 0x([0-9a-f]{8}) broadcast (\S+)", sortie):
+        net = ipaddress.ip_network(f"{ip}/{bin(int(masque, 16)).count('1')}", strict=False)
+        cibles.append(diff)
+        if net.prefixlen >= 24 and net.is_private:
+            cibles += [str(h) for h in net.hosts() if str(h) != ip]
+    return cibles
+
+
+def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
+    u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    u.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    u.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    u.bind(("0.0.0.0", PORT_DECOUVERTE))
+    u.settimeout(1.0)
+    balise = b"S3DB" + struct.pack("<H", port_tcp)
+    deja = set()
+    prochaine = 0.0
+    while True:
+        # Pas pendant le flux (le module Wi-Fi est fragile), et au plus une fois toutes les
+        # 2 s : un message reçu ne doit pas relancer un balayage.
+        if not connecte.is_set() and time.monotonic() >= prochaine:
+            for cible in [cible_balise, *voisins(), *([dk_ip] if dk_ip else [])]:
+                try:
+                    u.sendto(balise, (cible, PORT_DECOUVERTE))
+                except OSError:
+                    pass   # pas de réseau, ou adresse sans machine : on continue
+            prochaine = time.monotonic() + 2.0
+        try:
+            msg, src = u.recvfrom(64)
+        except socket.timeout:
+            continue
+        if len(msg) == 20 and msg[:4] == b"S3DQ":
+            u.sendto(b"S3DA" + struct.pack("<H", port_tcp) + preuve(secret_txt, msg[4:], port_tcp), src)
+            if src[0] not in deja:
+                print(f"Découverte : DK {src[0]} trouvé, réponse envoyée (TCP {port_tcp})")
+                deja.add(src[0])
+
+
+if secret:
+    threading.Thread(target=decouverte, args=(secret, port), daemon=True).start()
+    print(f"Découverte active sur le port UDP {PORT_DECOUVERTE}")
+else:
+    print("Attention : pas de code secret (--secret ou SCAN3D_SECRET). Le DK ne trouvera ce PC "
+          "que s'il a été compilé avec SCAN3D_PC_IP (IP fixe).")
+
+srv = socket.socket()
+srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("0.0.0.0", port))
+srv.listen(1)
+print(f"En attente du DK sur le port TCP {port}... (Ctrl+C pour arrêter)")
+
+class Flux:
+    """Lecture tamponnée du socket, avec resynchronisation sur l'en-tête "S3DF"."""
+    def __init__(self, c):
+        self.c, self.buf = c, bytearray()
+
+    def lire(self, n):
+        while len(self.buf) < n:
+            d = self.c.recv(65536)
+            if not d:
+                raise ConnectionError("connexion fermée par le DK")
+            self.buf += d
+        out = bytes(self.buf[:n]); del self.buf[:n]
+        return out
+
+    def resync(self):
+        """Jette les octets jusqu'au prochain "S3DF". Retourne (jetés, dont nuls)."""
+        jetes = nuls = 0
+        while True:
+            i = self.buf.find(b"S3DF")
+            if i >= 0:
+                nuls += self.buf[:i].count(0); jetes += i; del self.buf[:i]
+                return jetes, nuls
+            k = max(0, len(self.buf) - 3)
+            nuls += self.buf[:k].count(0); jetes += k; del self.buf[:k]
+            d = self.c.recv(65536)
+            if not d:
+                raise ConnectionError("connexion fermée par le DK")
+            self.buf += d
+
+
+while True:
+    c, addr = srv.accept()
+    print(f"DK connecté depuis {addr[0]}")
+    connecte.set()
+    c.settimeout(5.0)   # plus rien depuis 5 s : connexion morte, on attend la suivante
+    f = Flux(c)
+    t0 = t_ref = time.time(); n = n_ref = 0; octets = oct_ref = 0
+    perdues = 0; dernier = None; t_save = 0; resyncs = 0; parasites = 0
+    try:
+        while True:
+            magic, idx, t_ms, w, h, size = HDR.unpack(f.lire(HDR.size))
+            if magic != b"S3DF" or size != w * h * 4:
+                f.buf[0:0] = struct.pack("<4sIIHHI", magic, idx, t_ms, w, h, size)
+                jetes, nuls = f.resync()
+                resyncs += 1; parasites += jetes
+                print(f"  ! flux désaligné après la trame {dernier} : {jetes} octets jetés "
+                      f"(dont {nuls} nuls) avant le prochain en-tête")
+                continue
+            payload = f.lire(size)
+            if dernier is not None and idx != dernier + 1:
+                perdues += idx - dernier - 1
+            dernier = idx; n += 1; octets += HDR.size + size
+            now = time.time()
+            if now - t_ref >= 1.0:
+                dt = now - t_ref
+                centre = struct.unpack_from("<H", payload, ((h // 2) * w + w // 2) * 4)[0]
+                print(f"[{now - t0:6.1f} s] trame {idx:6d} | {(n - n_ref) / dt:5.1f} trames/s | "
+                      f"{(octets - oct_ref) * 8 / dt / 1e6:5.2f} Mbit/s | perdues {perdues} | "
+                      f"resync {resyncs} | {w}x{h} | centre {centre} mm")
+                t_ref, n_ref, oct_ref = now, n, octets
+            if save_dir and now - t_save >= 5.0:
+                save_csv(w, h, payload, save_dir / "derniere_trame.csv"); t_save = now
+    except (ConnectionError, OSError) as e:
+        dt = time.time() - t0
+        print(f"Fin : {e}. {n} trames, {octets / 1e6:.2f} Mo en {dt:.1f} s "
+              f"({octets * 8 / max(dt, 1e-3) / 1e6:.2f} Mbit/s moyen), perdues {perdues}, "
+              f"resynchronisations {resyncs} ({parasites} octets jetés).")
+        c.close()
+        connecte.clear()

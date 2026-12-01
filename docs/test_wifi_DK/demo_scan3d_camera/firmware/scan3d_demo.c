@@ -1,0 +1,815 @@
+/**
+  * Démo Scanner 3D sur STM32N6570-DK + X-NUCLEO-67W61M1 (sans console, sur batterie).
+  * Version « caméra » : découverte du PC avec code secret, image plein écran (caméra
+  * quand elle est branchée, voir scan3d_camera.h), bandeau discret et deux menus
+  * (Connexion, Camera) au bouton USER1.
+  *
+  * Trois tâches indépendantes, comme dans le futur scanner :
+  *  - « capteur » (simulé) : produit 30 trames/s de 54x42 zones (4 octets/zone, ~9 Ko),
+  *    quoi qu'il arrive au réseau ;
+  *  - « reseau » : Wi-Fi, découverte du PC (UDP 5003, voir s3d_decouverte.h), puis TCP
+  *    vers le PC : envoie la dernière trame disponible.
+  *    Si l'envoi est plus lent que le capteur, des trames sont sautées (comptées) ;
+  *    en cas d'erreur : fermeture du socket, nouvelle connexion ;
+  *  - « ecran » : rafraîchit l'écran 4 fois par seconde (fond + bandeau + menu),
+  *    sans jamais attendre le réseau. Il sert aussi de chien de garde : si la tâche
+  *    réseau est bloquée plus de 20 s dans un appel du pilote Wi-Fi, il redémarre la carte.
+  * Les messages sont aussi écrits sur la console ST-LINK (921600 bauds).
+  *
+  * Format d'une trame (petit-boutiste) :
+  *   en-tête 20 octets : "S3DF" | uint32 numéro | uint32 temps_ms | uint16 largeur |
+  *                       uint16 hauteur | uint32 taille_données
+  *   données : largeur*hauteur zones de { uint16 distance_mm, uint8 confiance, uint8 statut }
+  */
+#include <string.h>
+#include <stdio.h>
+#include <inttypes.h>
+
+#include "main.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
+#include "w6x_api.h"
+#include "logging.h"
+#include "shell.h"
+#include <stdlib.h>
+
+#include "scan3d_demo.h"
+#include "scan3d_camera.h"
+#include "s3d_decouverte.h"
+#include "lcd_status.h"
+
+#if __has_include("wifi_secrets.h")
+#include "wifi_secrets.h"
+#else
+#error "Copier wifi_secrets_template.h en wifi_secrets.h et le remplir (fichier ignoré par git)."
+#endif
+/* Deux façons de trouver le PC :
+ *  - par défaut, découverte avec le code secret SCAN3D_SECRET (le PC lance
+ *    recepteur_scan3d.py --secret <code>) ;
+ *  - si SCAN3D_PC_IP est défini : IP fixe, comme la v7 (pas de découverte). */
+#if !defined(SCAN3D_PC_IP) && !defined(SCAN3D_SECRET)
+#error "wifi_secrets.h : définir SCAN3D_SECRET (découverte du PC) ou SCAN3D_PC_IP (IP fixe)."
+#endif
+#ifndef SCAN3D_PC_PORT
+#define SCAN3D_PC_PORT 5002
+#endif
+#if defined(SCAN3D_SECRET)
+_Static_assert(sizeof(SCAN3D_SECRET) > 8U, "SCAN3D_SECRET : au moins 8 caractères");
+#endif
+
+#define S3D_STR_(x)         #x
+#define S3D_STR(x)          S3D_STR_(x)
+
+#define SCAN_W              54U
+#define SCAN_H              42U
+#define ZONE_BYTES          4U
+#define PAYLOAD_SIZE        (SCAN_W * SCAN_H * ZONE_BYTES)
+#define HEADER_SIZE         20U
+#define FRAME_SIZE          (HEADER_SIZE + PAYLOAD_SIZE)
+#define FRAME_PERIOD_MS     33U          /* ~30 trames/s */
+#define LCD_PERIOD_MS       250U
+#define ECRAN_PERIOD_MS     50U
+#define BOUTON_PERIOD_MS    20U          /* lecture du bouton, tâche à part */
+#define BOUTON_STABLE       2U           /* anti-rebond : 2 lectures identiques */
+#define MENU_FERMETURE_MS   10000U       /* un menu se referme seul après 10 s */
+#define DECOUVERTE_ESSAI_MS 1000U        /* une question toutes les secondes */
+#define DECOUVERTE_MAX_MS   10000U       /* puis message d'erreur et nouvel essai */
+/* Bouton USER1 du STM32N6570-DK (B2) : PC13, actif à l'état haut (BSP du DK).
+ * Lu par scrutation : aucune interruption de plus (USER_BUTTON du projet CLI est PE7,
+ * broche Arduino D8, sans bouton sur le DK). */
+#define BOUTON_PORT         GPIOC
+#define BOUTON_PIN          GPIO_PIN_13
+#define SEND_TIMEOUT_MS     3000
+#define WATCHDOG_MS         20000U
+#define ECHECS_NCP_MAX      3U           /* échecs AT consécutifs avant redémarrage */
+/* Les requêtes AT (ex. RSSI) pendant le flux TCP ont coïncidé avec des trames nulles puis
+ * le blocage du module (firmware NCP 2.0.89) : désactivées pendant l'envoi par défaut. */
+/* SCAN3D_ECRAN=0 : LTDC jamais initialisé (diagnostic : flux Wi-Fi sans écran) */
+#ifndef SCAN3D_ECRAN
+#define SCAN3D_ECRAN 1
+#endif
+#ifndef SCAN3D_RSSI_PENDANT_ENVOI
+#define SCAN3D_RSSI_PENDANT_ENVOI 0
+#endif
+
+/* Priorités : la tâche réseau tourne à la même priorité que la tâche iperf de ST (40,
+ * au-dessus des tâches du pilote W6X à 24) : iperf tient 60 s sans décrochage alors
+ * qu'à 16 la démo décrochait en quelques secondes. Capteur et écran restent en dessous. */
+#define PRIO_CAPTEUR        18U
+#define PRIO_RESEAU         40U
+#define PRIO_BOUTON         30U          /* au-dessus du capteur, sous le réseau */
+#define PRIO_ECRAN          12U
+
+static uint8_t trame_capteur[FRAME_SIZE];   /* écrite par le capteur (sous mutex) */
+static uint8_t trame_envoi[FRAME_SIZE];     /* copie envoyée par la tâche réseau */
+static uint8_t trame_ecran[FRAME_SIZE];     /* copie affichée par la tâche écran */
+static SemaphoreHandle_t mtx;
+static TaskHandle_t h_reseau, h_capteur, h_ecran;
+static volatile uint32_t ecran_actif = SCAN3D_ECRAN;          /* commande console : s3d_ecran 0|1 */
+/* Envois par blocs de 1520 octets (= W61_MAX_SPI_XFER, comme iperf) : avec des appels de 9 Ko,
+ * des trames entières arrivaient à zéro ; avec 1520, plus aucune (essai du 24/11/2026). */
+static volatile uint32_t taille_envoi = 1520U;     /* commande console : s3d_bloc <octets> */
+/* Envoi continu : le capteur simulé produit en permanence et la tâche réseau envoie la
+ * dernière trame dès que l'envoi précédent est fini (~30 trames/s, ~2,2 Mbit/s).
+ * Avec des pauses de 33 ms entre trames, le module (firmware 2.0.89) décroche en 3 à 25 s ;
+ * en continu (comme iperf), 333 s sans aucun décrochage (essai du 24/11/2026). */
+static volatile uint32_t periode_ms = 1U;             /* commande console : s3d_cadence <ms> */
+#ifndef SCAN3D_MOTIF_DEFAUT
+#define SCAN3D_MOTIF_DEFAUT 0
+#endif
+/* Diagnostic : contenu des données de la trame (l'en-tête reste "S3DF"...).
+ * 0 = carte simulée (binaire quelconque), 1 = zéros (comme iperf), 2 = texte ASCII. */
+static volatile uint32_t motif = SCAN3D_MOTIF_DEFAUT;  /* commande console : s3d_motif 0|1|2 */
+static volatile uint32_t trames_produites;
+static volatile uint32_t trames_sautees;
+static volatile uint32_t t_appel_reseau;    /* début de l'appel pilote en cours, 0 = aucun */
+
+static volatile uint32_t battement_reseau;  /* dernière activité de la tâche réseau */
+static volatile uint32_t appuis_bouton;     /* appuis comptés par la tâche bouton */
+
+static LcdStatus_t st;
+static uint32_t echecs_ncp;
+static uint8_t ip_dk[4];                    /* rempli par wifi_connect() */
+static uint8_t pc_ip[4];                    /* PC trouvé (ou IP fixe) */
+static uint16_t pc_port;                    /* 0 = PC inconnu */
+S3dCamera_t s3d_camera;                     /* prise caméra, voir scan3d_camera.h */
+
+/* Le module ne répond plus aux commandes AT : redémarrer la carte (le pilote
+ * réinitialise le module via CHIP_EN au démarrage). */
+/* Remise à zéro matérielle du module (CHIP_EN bas) puis redémarrage de la carte :
+ * un simple NVIC_SystemReset() laisse le module dans son état bloqué. */
+static void redemarrer_tout(void)
+{
+  HAL_GPIO_WritePin(CHIP_EN_GPIO_Port, CHIP_EN_Pin, GPIO_PIN_RESET);
+  HAL_Delay(200);
+  NVIC_SystemReset();
+}
+
+static void ncp_echec(const char *quoi)
+{
+  echecs_ncp++;
+  LogWarn("Scan3D: échec module (%s), %lu/%lu\n", quoi, (unsigned long)echecs_ncp, (unsigned long)ECHECS_NCP_MAX);
+  if (echecs_ncp >= ECHECS_NCP_MAX)
+  {
+    LogError("Scan3D: module Wi-Fi muet, redémarrage de la carte\n");
+    vTaskDelay(pdMS_TO_TICKS(300));
+    redemarrer_tout();
+  }
+}
+static char ligne_pc[32];
+
+/* ------------------------------ Capteur simulé ------------------------------- */
+static void put32(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24); }
+static void put16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
+
+static uint32_t rng = 0x12345678U;
+static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
+
+/* Mur à ~1,6 m + sphère qui rebondit à ~0,7 m + bruit */
+static void build_frame(uint8_t *f, uint32_t idx)
+{
+  memcpy(f, "S3DF", 4);
+  put32(&f[4], idx);
+  put32(&f[8], HAL_GetTick());
+  put16(&f[12], SCAN_W);
+  put16(&f[14], SCAN_H);
+  put32(&f[16], PAYLOAD_SIZE);
+
+  int32_t px = (int32_t)(idx % 88U);
+  int32_t cx = (px < 44) ? (5 + px) : (5 + 88 - px);
+  int32_t py = (int32_t)((idx / 2U) % 52U);
+  int32_t cy = (py < 26) ? (8 + py) : (8 + 52 - py);
+  const int32_t r2 = 9 * 9;
+
+  uint8_t *z = &f[HEADER_SIZE];
+  for (int32_t y = 0; y < (int32_t)SCAN_H; y++)
+  {
+    for (int32_t x = 0; x < (int32_t)SCAN_W; x++)
+    {
+      int32_t dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
+      int32_t mm = 1600 + (y * 4);
+      if (d2 < r2) { mm = 700 + d2 * 4; }
+      mm += (int32_t)(rnd() % 21U) - 10;
+      put16(z, (uint16_t)mm);
+      z[2] = (d2 < r2) ? 230U : 180U;   /* confiance */
+      z[3] = 5U;                        /* statut "valide" */
+      z += ZONE_BYTES;
+    }
+  }
+}
+
+static void tache_capteur(void *arg)
+{
+  (void)arg;
+  TickType_t wake = xTaskGetTickCount();
+  for (;;)
+  {
+    xSemaphoreTake(mtx, portMAX_DELAY);
+    build_frame(trame_capteur, trames_produites);
+    if (motif == 1U)
+    {
+      memset(&trame_capteur[HEADER_SIZE], 0, PAYLOAD_SIZE);
+    }
+    else if (motif == 2U)
+    {
+      for (uint32_t i = 0; i < PAYLOAD_SIZE; i++) trame_capteur[HEADER_SIZE + i] = (uint8_t)('A' + (i % 26U));
+    }
+    trames_produites++;
+    xSemaphoreGive(mtx);
+    xTaskNotifyGive(h_reseau);            /* nouvelle trame disponible */
+    vTaskDelayUntil(&wake, pdMS_TO_TICKS((periode_ms != 0U) ? periode_ms : 1U));
+  }
+}
+
+/* ------------------------------- Réseau -------------------------------------- */
+static void message(const char *msg, LcdNiveau_t niv)
+{
+  st.message = msg;
+  st.message_niv = niv;
+}
+
+/* Encadre chaque appel bloquant du pilote pour le chien de garde */
+#define APPEL(x)  (battement_reseau = HAL_GetTick(), t_appel_reseau = HAL_GetTick() | 1U, (x)); t_appel_reseau = 0U
+
+static int wifi_connect(void)
+{
+  W6X_WiFi_Connect_Opts_t opts = {0};
+  W6X_WiFi_StaStateType_e state = W6X_WIFI_STATE_STA_OFF;
+  W6X_WiFi_Connect_t cd = {0};
+  uint8_t ip[4] = {0}, gw[4] = {0}, mask[4] = {0};
+  W6X_Status_t r;
+
+  st.wifi = "connexion..."; st.wifi_niv = LCD_ATTENTION; strcpy(st.ip, "-"); st.rssi_dbm = 0;
+  message("Connexion au Wi-Fi...", LCD_ATTENTION);
+
+  r = APPEL(W6X_WiFi_Station_GetState(&state, &cd));
+  if (r != W6X_STATUS_OK)
+  {
+    ncp_echec("GetState");
+    st.wifi = "module muet"; st.wifi_niv = LCD_ERREUR;
+    return -1;
+  }
+  if (state != W6X_WIFI_STATE_STA_GOT_IP)
+  {
+    strncpy((char *)opts.SSID, SCAN3D_WIFI_SSID, W6X_WIFI_MAX_SSID_SIZE);
+    strncpy((char *)opts.Password, SCAN3D_WIFI_PASSWORD, W6X_WIFI_MAX_PASSWORD_SIZE);
+    r = APPEL(W6X_WiFi_Connect(&opts));
+    if (r != W6X_STATUS_OK)
+    {
+      LogWarn("Scan3D: W6X_WiFi_Connect = %d\n", (int)r);
+      st.wifi = "echec"; st.wifi_niv = LCD_ERREUR;
+      return -1;
+    }
+    for (uint32_t i = 0; i < 40U; i++)   /* DHCP : jusqu'à 20 s */
+    {
+      APPEL(W6X_WiFi_Station_GetState(&state, &cd));
+      if (state == W6X_WIFI_STATE_STA_GOT_IP) break;
+      vTaskDelay(pdMS_TO_TICKS(500));
+    }
+  }
+  if (state != W6X_WIFI_STATE_STA_GOT_IP)
+  {
+    st.wifi = "pas d'IP"; st.wifi_niv = LCD_ERREUR;
+    return -1;
+  }
+  r = APPEL(W6X_Net_Station_GetIPAddress(ip, gw, mask));
+  if (r != W6X_STATUS_OK)
+  {
+    ncp_echec("GetIPAddress");
+    st.wifi = "module muet"; st.wifi_niv = LCD_ERREUR;
+    return -1;
+  }
+  snprintf(st.ip, sizeof(st.ip), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+  memcpy(ip_dk, ip, 4U);
+  st.rssi_dbm = cd.Rssi;
+  st.wifi = "connecte"; st.wifi_niv = LCD_OK;
+  LogInfo("Scan3D: Wi-Fi OK, IP %s, RSSI %" PRIi32 "\n", st.ip, st.rssi_dbm);
+  return 0;
+}
+
+#if defined(SCAN3D_PC_IP)
+/* IP fixe compilée (comme la v7) */
+static int decouvrir_pc(void)
+{
+  unsigned b0, b1, b2, b3;
+  if (sscanf(SCAN3D_PC_IP, "%u.%u.%u.%u", &b0, &b1, &b2, &b3) != 4) return -1;
+  pc_ip[0] = (uint8_t)b0; pc_ip[1] = (uint8_t)b1; pc_ip[2] = (uint8_t)b2; pc_ip[3] = (uint8_t)b3;
+  pc_port = SCAN3D_PC_PORT;
+  return 0;
+}
+#else
+/* Découverte du PC (voir s3d_decouverte.h) : question en direct à tout PC qui envoie sa
+ * balise, et on ne garde que la réponse qui prouve la connaissance du code secret.
+ * Le DK ne diffuse pas la question lui-même : avec ce pilote (W6X 1.3.0), une socket UDP
+ * liée n'émet que vers un pair qui lui a déjà écrit (W6X_Net_Sendto). C'est donc le PC
+ * qui balaie le sous-réseau (recepteur_scan3d.py).
+ * Le pilote peut coller plusieurs datagrammes en une lecture : on les redécoupe. */
+#define DECOUVERTE_TOURS_MAX 3U         /* tours de 10 s sans PC avant de relancer la carte */
+static int decouvrir_pc(void)
+{
+  static int32_t s = -1;                 /* gardée d'un tour à l'autre tant que le PC n'est pas trouvé */
+  static uint32_t tours;
+  uint8_t nonce[S3D_NONCE_TAILLE], q[S3D_QUESTION_TAILLE], r[128];
+  struct sockaddr_in moi = {0}, src = {0};
+  socklen_t lg;
+  int32_t timeout = 300, n;
+  uint32_t t0 = HAL_GetTick(), t_question = 0U, refus = 0U;
+  int ok = -1;
+
+  S3d_NouveauNonce(nonce, HAL_GetTick(), SysTick->VAL ^ (uint32_t)xTaskGetTickCount() ^ ATON(ip_dk));
+  (void)S3d_Question(q, nonce);
+
+  if (s < 0)
+  {
+    s = APPEL(W6X_Net_Socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP));
+    if (s < 0)
+    {
+      ncp_echec("socket UDP");
+      return -1;
+    }
+    (void)APPEL(W6X_Net_Setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)));
+    moi.sin_family = AF_INET;
+    moi.sin_port = PP_HTONS(S3D_DECOUVERTE_PORT);
+    moi.sin_addr.s_addr = 0U;                                 /* INADDR_ANY */
+    int32_t rb = APPEL(W6X_Net_Bind(s, (struct sockaddr *)&moi, sizeof(moi)));
+    if (rb != 0)
+    {
+      LogWarn("Scan3D: bind UDP %u échoué\n", (unsigned)S3D_DECOUVERTE_PORT);
+    }
+  }
+
+  while ((ok != 0) && ((HAL_GetTick() - t0) < DECOUVERTE_MAX_MS))
+  {
+    lg = sizeof(src);
+    n = (int32_t)APPEL(W6X_Net_Recvfrom(s, r, sizeof(r), 0, (struct sockaddr *)&src, &lg));
+    if (n <= 0)                                               /* rien en 300 ms, ou erreur */
+    {
+      vTaskDelay(pdMS_TO_TICKS(20));                          /* ne pas monopoliser le CPU (priorité 40) */
+      continue;
+    }
+
+    int balise = 0;
+    for (int32_t i = 0; (i + (int32_t)S3D_BALISE_TAILLE) <= n; )
+    {
+      uint32_t t_msg = (memcmp(&r[i], "S3DB", 4U) == 0) ? S3D_BALISE_TAILLE :
+                       (memcmp(&r[i], "S3DA", 4U) == 0) ? S3D_REPONSE_TAILLE : 0U;
+      if ((t_msg == 0U) || ((i + (int32_t)t_msg) > n))
+      {
+        i++;
+        continue;
+      }
+      uint16_t port = 0U;
+      S3dMessage_t m = S3d_Analyser(&r[i], t_msg, SCAN3D_SECRET, nonce, &port);
+      i += (int32_t)t_msg;
+      if (m == S3D_MSG_BALISE)
+      {
+        balise = 1;
+      }
+      else if (m == S3D_MSG_REPONSE_OK)
+      {
+        uint32_t a = src.sin_addr.s_addr;                     /* même ordre d'octets que ATON() */
+        pc_ip[0] = (uint8_t)a; pc_ip[1] = (uint8_t)(a >> 8); pc_ip[2] = (uint8_t)(a >> 16); pc_ip[3] = (uint8_t)(a >> 24);
+        pc_port = port;
+        ok = 0;
+        break;
+      }
+      else if (m == S3D_MSG_REPONSE_REFUSEE)
+      {
+        if (refus++ == 0U)
+        {
+          LogWarn("Scan3D: réponse refusée (mauvais code secret ?)\n");
+        }
+        message("Un PC repond avec un mauvais code secret", LCD_ERREUR);
+      }
+    }
+    if ((ok != 0) && (balise != 0) && ((t_question == 0U) || ((HAL_GetTick() - t_question) >= DECOUVERTE_ESSAI_MS)))
+    {
+      int32_t e = (int32_t)APPEL(W6X_Net_Sendto(s, q, sizeof(q), 0, (struct sockaddr *)&src, sizeof(src)));
+      LogInfo("Scan3D: balise reçue, question au PC : %" PRIi32 "\n", e);
+      t_question = HAL_GetTick() | 1U;
+    }
+  }
+
+  if (ok != 0)
+  {
+    /* PC pas encore trouvé : on garde la socket en écoute (arrêter et relancer le serveur UDP
+     * à chaque tour finissait en « Failed to stop the server » et en socket perdue). Après
+     * 30 s environ, on relance tout : c'est ce qui a débloqué la liaison à l'essai. */
+    if (++tours >= DECOUVERTE_TOURS_MAX)
+    {
+      LogWarn("Scan3D: PC introuvable depuis %lu tours, relance\n", (unsigned long)tours);
+      vTaskDelay(pdMS_TO_TICKS(300));
+      redemarrer_tout();
+    }
+    return ok;
+  }
+  tours = 0U;
+
+  /* Vider puis arrêter le serveur UDP : W6X_Net_Close ne fait rien sur une socket en écoute
+   * (socket perdue, plus de socket libre au bout de 6 essais), il faut W6X_Net_Shutdown. */
+  for (uint32_t i = 0; i < 4U; i++)
+  {
+    lg = sizeof(src);
+    n = (int32_t)APPEL(W6X_Net_Recvfrom(s, r, sizeof(r), 0, (struct sockaddr *)&src, &lg));
+    if (n <= 0) break;
+  }
+  int32_t fin = APPEL(W6X_Net_Shutdown(s, 1));
+  if (fin != 0)
+  {
+    LogWarn("Scan3D: arrêt UDP = %" PRIi32 "\n", fin);
+  }
+  s = -1;
+  return ok;
+}
+#endif
+
+static int32_t pc_connect(void)
+{
+  struct sockaddr_in a = {0};
+  int32_t timeout = SEND_TIMEOUT_MS, r;
+
+  int32_t s = APPEL(W6X_Net_Socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
+  if (s < 0)
+  {
+    ncp_echec("plus de socket libre");
+    return -1;
+  }
+  (void)APPEL(W6X_Net_Setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)));
+  a.sin_family = AF_INET;
+  a.sin_port = PP_HTONS(pc_port);
+  a.sin_addr.s_addr = ATON(pc_ip);
+  r = APPEL(W6X_Net_Connect(s, (struct sockaddr *)&a, sizeof(a)));
+  if (r != 0)
+  {
+    LogWarn("Scan3D: W6X_Net_Connect = %" PRIi32 "\n", r);
+    (void)APPEL(W6X_Net_Close(s));
+    return -1;
+  }
+  return s;
+}
+
+static int send_all(int32_t s, const uint8_t *p, uint32_t len)
+{
+  uint32_t done = 0;
+  while (done < len)
+  {
+    uint32_t bloc = len - done;
+    if (bloc > taille_envoi) bloc = taille_envoi;
+    int32_t n = (int32_t)APPEL(W6X_Net_Send(s, &p[done], bloc, 0));
+    if ((n <= 0) || ((uint32_t)n > bloc))
+    {
+      LogWarn("Scan3D: W6X_Net_Send = %" PRIi32 " (octets %" PRIu32 "/%" PRIu32 ")\n", n, done, len);
+      return -1;
+    }
+    done += (uint32_t)n;
+  }
+  return 0;
+}
+
+static void tache_reseau(void *arg)
+{
+  (void)arg;
+  uint32_t dernier_envoye = 0xFFFFFFFFU;
+
+  for (;;)
+  {
+    while (wifi_connect() != 0)
+    {
+      message("Wi-Fi indisponible, nouvel essai dans 3 s", LCD_ERREUR);
+      vTaskDelay(pdMS_TO_TICKS(3000));
+    }
+
+    if (pc_port == 0U)
+    {
+      st.lien = "recherche PC"; st.lien_niv = LCD_ATTENTION;
+      message("Recherche du PC (recepteur_scan3d.py --secret)", LCD_ATTENTION);
+      if (decouvrir_pc() != 0)
+      {
+        st.lien = "PC introuvable"; st.lien_niv = LCD_ERREUR;
+        message("PC introuvable : recepteur lance ? bon code ?", LCD_ERREUR);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        continue;
+      }
+      snprintf(ligne_pc, sizeof(ligne_pc), "%u.%u.%u.%u:%u", pc_ip[0], pc_ip[1], pc_ip[2], pc_ip[3],
+               (unsigned)pc_port);
+      LogInfo("Scan3D: PC trouvé, %s\n", ligne_pc);
+    }
+
+    st.lien = "connexion..."; st.lien_niv = LCD_ATTENTION;
+    message("Connexion TCP au PC...", LCD_ATTENTION);
+    int32_t s = pc_connect();
+    if (s < 0)
+    {
+      st.lien = "PC injoignable"; st.lien_niv = LCD_ERREUR;
+      message("PC injoignable : nouvelle recherche", LCD_ERREUR);
+#if !defined(SCAN3D_PC_IP)
+      pc_port = 0U;                    /* l'IP du PC a peut-être changé : redécouvrir */
+#endif
+      vTaskDelay(pdMS_TO_TICKS(2000));
+      continue;
+    }
+    st.lien = "TCP, envoi"; st.lien_niv = LCD_OK;
+    message("Envoi des trames 54x42 au PC", LCD_OK);
+    LogInfo("Scan3D: connecté au PC %s\n", ligne_pc);
+
+    uint32_t t_ref = HAL_GetTick(), f_ref = st.trames, t_rssi = HAL_GetTick();
+    uint64_t octets = 0, o_ref = 0;
+
+    for (;;)
+    {
+      (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(1000));   /* attend une nouvelle trame */
+      if (trames_produites == 0U) continue;                  /* rien de produit : ne pas envoyer un tampon vide */
+      xSemaphoreTake(mtx, portMAX_DELAY);
+      memcpy(trame_envoi, trame_capteur, FRAME_SIZE);
+      xSemaphoreGive(mtx);
+
+      uint32_t idx = (uint32_t)trame_envoi[4] | ((uint32_t)trame_envoi[5] << 8) |
+                     ((uint32_t)trame_envoi[6] << 16) | ((uint32_t)trame_envoi[7] << 24);
+      if (idx == dernier_envoye) continue;
+      if ((dernier_envoye != 0xFFFFFFFFU) && (idx > dernier_envoye + 1U))
+      {
+        trames_sautees += idx - dernier_envoye - 1U;
+      }
+
+      if (send_all(s, trame_envoi, FRAME_SIZE) != 0)
+      {
+        st.erreurs++;
+        st.reconnexions++;
+        /* Après « Failed to send command » le module ne répond plus jamais :
+         * inutile d'attendre 3 échecs, on le relance tout de suite. */
+        LogError("Scan3D: envoi TCP échoué, relance immédiate du module\n");
+        message("Module Wi-Fi bloque : relance...", LCD_ERREUR);
+        vTaskDelay(pdMS_TO_TICKS(300));
+        redemarrer_tout();
+        st.lien = "perdu"; st.lien_niv = LCD_ERREUR;
+        message("Liaison perdue, reconnexion...", LCD_ERREUR);
+        break;
+      }
+      dernier_envoye = idx;
+      echecs_ncp = 0U;                 /* le module répond : on remet le compteur à zéro */
+      st.trames++;
+      octets += FRAME_SIZE;
+
+      uint32_t now = HAL_GetTick();
+      if (now - t_ref >= 1000U)
+      {
+        uint32_t dt = now - t_ref;
+        st.debit_kbps = (uint32_t)(((octets - o_ref) * 8U) / dt);   /* bits/ms = kbit/s */
+        st.trames_par_s_x10 = ((st.trames - f_ref) * 10000U) / dt;
+        t_ref = now; f_ref = st.trames; o_ref = octets;
+      }
+      if (SCAN3D_RSSI_PENDANT_ENVOI && (now - t_rssi >= 3000U))
+      {
+        W6X_WiFi_StaStateType_e state;
+        W6X_WiFi_Connect_t cd = {0};
+        W6X_Status_t r = APPEL(W6X_WiFi_Station_GetState(&state, &cd));
+        if (r == W6X_STATUS_OK) st.rssi_dbm = cd.Rssi;
+        t_rssi = now;
+      }
+    }
+    (void)APPEL(W6X_Net_Close(s));
+    st.debit_kbps = 0; st.trames_par_s_x10 = 0;
+    vTaskDelay(pdMS_TO_TICKS(1000));
+  }
+}
+
+/* ------------------------------- Caméra ------------------------------------- */
+uint16_t *Scan3D_CameraFond(void)
+{
+  return LcdStatus_Fond();
+}
+
+void Scan3D_CameraBranchee(uint32_t largeur, uint32_t hauteur)
+{
+  s3d_camera.largeur = largeur;
+  s3d_camera.hauteur = hauteur;
+  LcdStatus_FondExterne();             /* la démo ne dessine plus le fond */
+  s3d_camera.branchee = 1U;
+  LogInfo("Scan3D: caméra branchée (%lux%lu)\n", (unsigned long)largeur, (unsigned long)hauteur);
+}
+
+/* ------------------------------- Écran --------------------------------------- */
+static void bouton_init(void)
+{
+  GPIO_InitTypeDef g = {0};
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  g.Pin = BOUTON_PIN;
+  g.Mode = GPIO_MODE_INPUT;
+  g.Pull = GPIO_PULLDOWN;              /* comme BSP_PB_Init : sans lui la broche restait lue à 1 */
+  g.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(BOUTON_PORT, &g);
+}
+
+/* Lit le bouton toutes les 20 ms et compte les appuis. Tâche à part : un appui court n'est
+ * pas perdu, même quand la tâche écran (la moins prioritaire) redessine. */
+static void tache_bouton(void *arg)
+{
+  (void)arg;
+  uint32_t etat = 1U, n = 0U;          /* 1 : la broche doit d'abord repasser à 0 (pas d'appui fantôme) */
+  for (;;)
+  {
+    uint32_t lu = (HAL_GPIO_ReadPin(BOUTON_PORT, BOUTON_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+    n = (lu != etat) ? (n + 1U) : 0U;
+    if (n >= BOUTON_STABLE)
+    {
+      etat = lu;
+      n = 0U;
+      if (etat != 0U) appuis_bouton++;
+    }
+    vTaskDelay(pdMS_TO_TICKS(BOUTON_PERIOD_MS));
+  }
+}
+
+/* Chien de garde matériel : si plus rien ne tourne (exception, configASSERT, tâche qui
+ * boucle), la carte redémarre. LSI 32 kHz / 64, 8 s. */
+static void iwdg_demarrer(void)
+{
+  IWDG->KR = 0xCCCCU;
+  IWDG->KR = 0x5555U;
+  IWDG->PR = 4U;                       /* /64 */
+  IWDG->RLR = 4000U;                   /* 4000 x 2 ms = 8 s */
+  for (uint32_t i = 0; (IWDG->SR != 0U) && (i < 1000000U); i++) {}
+  IWDG->KR = 0xAAAAU;
+}
+
+static void tache_ecran(void *arg)
+{
+  (void)arg;
+  char msg[64];
+  LcdVue_t vue = LCD_VUE_BANDEAU;
+  uint32_t t_vue = 0U, t_dessin = 0U, t_stats = 0U, t_cam = HAL_GetTick(), images_ref = 0U;
+  uint32_t appuis_vus = 0U, t_boucle = HAL_GetTick(), boucle_max = 0U;
+
+  battement_reseau = HAL_GetTick();
+  iwdg_demarrer();
+
+  for (;;)
+  {
+    uint32_t maintenant = HAL_GetTick();
+    uint32_t redessiner = 0U;
+
+    if ((maintenant - t_boucle) > boucle_max) boucle_max = maintenant - t_boucle;
+    t_boucle = maintenant;
+    /* Rafraîchi seulement si la tâche réseau a avancé : elle fait un appel au pilote au
+     * moins toutes les 3 s, sauf blocage (traité à 20 s par le chien de garde logiciel). */
+    if ((int32_t)(maintenant - battement_reseau) < 30000) IWDG->KR = 0xAAAAU;
+
+    /* Bouton : bandeau -> Connexion -> Camera -> bandeau ; fermeture seule après 10 s */
+    uint32_t appuis = appuis_bouton;
+    if (appuis != appuis_vus)
+    {
+      vue = (LcdVue_t)(((uint32_t)vue + (appuis - appuis_vus)) % (uint32_t)LCD_VUE_NB);
+      appuis_vus = appuis;
+      t_vue = maintenant;
+      redessiner = 1U;
+    }
+    if ((vue != LCD_VUE_BANDEAU) && ((maintenant - t_vue) >= MENU_FERMETURE_MS))
+    {
+      vue = LCD_VUE_BANDEAU;
+      redessiner = 1U;
+    }
+
+    if ((redessiner != 0U) || ((maintenant - t_dessin) >= LCD_PERIOD_MS))
+    {
+      t_dessin = maintenant;
+
+      if ((ecran_actif != 0U) && (s3d_camera.branchee == 0U))
+      {
+        xSemaphoreTake(mtx, portMAX_DELAY);
+        memcpy(trame_ecran, trame_capteur, FRAME_SIZE);
+        xSemaphoreGive(mtx);
+        LcdStatus_FondProfondeur(&trame_ecran[HEADER_SIZE], SCAN_W, SCAN_H, ZONE_BYTES);
+      }
+
+      /* Caméra : images/s calculées ici, le module caméra n'a qu'à compter */
+      if ((maintenant - t_cam) >= 1000U)
+      {
+        uint32_t images = s3d_camera.images;
+        st.cam_ips_x10 = ((images - images_ref) * 10000U) / (maintenant - t_cam);
+        images_ref = images;
+        t_cam = maintenant;
+      }
+      st.cam_branchee = s3d_camera.branchee;
+      st.cam_largeur = s3d_camera.largeur;
+      st.cam_hauteur = s3d_camera.hauteur;
+      st.cam_perdues = s3d_camera.perdues;
+      st.cam_erreurs = s3d_camera.erreurs;
+      st.cam_lumiere = s3d_camera.lumiere;
+
+      if (maintenant - t_stats >= 5000U)
+      {
+        t_stats = maintenant;
+        LogInfo("Scan3D: envoyees %lu sautees %lu err %lu | boucle max %lu ms | appuis %lu PC13=%lu | cam %lu.%lu i/s | tas libre %u (min %u) | pile libre net %lu capt %lu lcd %lu\n",
+                (unsigned long)st.trames, (unsigned long)trames_sautees, (unsigned long)st.erreurs,
+                (unsigned long)boucle_max, (unsigned long)appuis_vus,
+                (unsigned long)((HAL_GPIO_ReadPin(BOUTON_PORT, BOUTON_PIN) == GPIO_PIN_SET) ? 1U : 0U),
+                (unsigned long)(st.cam_ips_x10 / 10U), (unsigned long)(st.cam_ips_x10 % 10U),
+                (unsigned)xPortGetFreeHeapSize(), (unsigned)xPortGetMinimumEverFreeHeapSize(),
+                (unsigned long)uxTaskGetStackHighWaterMark(h_reseau) * 4UL,
+                (unsigned long)uxTaskGetStackHighWaterMark(h_capteur) * 4UL,
+                (unsigned long)uxTaskGetStackHighWaterMark(h_ecran) * 4UL);
+        boucle_max = 0U;
+      }
+
+      /* Chien de garde de la tâche réseau */
+      uint32_t t0 = t_appel_reseau;
+      /* t0 peut valoir maintenant+1 (bit 0 forcé à 1) : éviter le dépassement négatif */
+      uint32_t bloque = ((t0 != 0U) && (maintenant > t0)) ? (maintenant - t0) : 0U;
+      if (bloque > 5000U)
+      {
+        snprintf(msg, sizeof(msg), "Pilote Wi-Fi bloque depuis %lu s", (unsigned long)(bloque / 1000U));
+        st.message = msg; st.message_niv = LCD_ERREUR;
+        st.lien = "bloque"; st.lien_niv = LCD_ERREUR;
+      }
+      st.sautees = trames_sautees;
+      if (ecran_actif != 0U)
+      {
+        uint32_t reste = (vue != LCD_VUE_BANDEAU) ? ((MENU_FERMETURE_MS - (maintenant - t_vue) + 999U) / 1000U) : 0U;
+        LcdStatus_Draw(&st, vue, reste);
+      }
+      if (bloque > WATCHDOG_MS)
+      {
+        LogError("Scan3D: tâche réseau bloquée %lu ms, redémarrage\n", (unsigned long)bloque);
+        vTaskDelay(pdMS_TO_TICKS(200));
+        redemarrer_tout();
+      }
+    }
+    vTaskDelay(pdMS_TO_TICKS(ECRAN_PERIOD_MS));
+  }
+}
+
+void Scan3D_Start(void)
+{
+#if defined(SCAN3D_PC_IP)
+  snprintf(ligne_pc, sizeof(ligne_pc), "%s:%u", SCAN3D_PC_IP, (unsigned)SCAN3D_PC_PORT);
+#else
+  snprintf(ligne_pc, sizeof(ligne_pc), "recherche...");
+#endif
+  st.ssid = SCAN3D_WIFI_SSID;
+  st.pc = ligne_pc;
+  st.lien = "-"; st.lien_niv = LCD_DISCRET;
+  st.wifi = "-"; st.wifi_niv = LCD_DISCRET;
+  strcpy(st.ip, "-");
+
+#if SCAN3D_ECRAN
+  LogInfo("Scan3D: démarrage, reset IWDG %s\n", (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST) != 0U) ? "OUI (carte figée avant)" : "non");
+  __HAL_RCC_CLEAR_RESET_FLAGS();
+  bouton_init();
+  if (LcdStatus_Init() != 0)
+  {
+    LogError("Scan3D: initialisation de l'écran échouée\n");
+  }
+#else
+  LogInfo("Scan3D: version SANS ECRAN (LTDC non initialisé)\n");
+#endif
+  mtx = xSemaphoreCreateMutex();
+  if ((mtx == NULL) ||
+      (xTaskCreate(tache_reseau, "s3d_net", 8192U / 4U, NULL, PRIO_RESEAU, &h_reseau) != pdPASS) ||
+      (xTaskCreate(tache_capteur, "s3d_capt", 2048U / 4U, NULL, PRIO_CAPTEUR, &h_capteur) != pdPASS) ||
+      (xTaskCreate(tache_bouton, "s3d_btn", 1024U / 4U, NULL, PRIO_BOUTON, NULL) != pdPASS) ||
+      (xTaskCreate(tache_ecran, "s3d_lcd", 6144U / 4U, NULL, PRIO_ECRAN, &h_ecran) != pdPASS))
+  {
+    LogError("Scan3D: création des tâches impossible (tas FreeRTOS ?)\n");
+  }
+#if SCAN3D_ECRAN
+  Scan3D_CameraStart();
+#endif
+}
+
+/* ----------------------- Commandes console (diagnostic) ---------------------- */
+static int32_t s3d_ecran(int32_t argc, char **argv)
+{
+  if ((argc > 1) && SCAN3D_ECRAN) ecran_actif = (uint32_t)atoi(argv[1]);
+  LogInfo("Scan3D: rafraichissement ecran %s\n", (ecran_actif != 0U) ? "actif" : "arrete");
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_ecran, s3d_ecran, s3d_ecran [ 0:arret ; 1:actif ]. Rafraichissement de l ecran);
+
+static int32_t s3d_bloc(int32_t argc, char **argv)
+{
+  if (argc > 1)
+  {
+    int32_t v = atoi(argv[1]);
+    if ((v >= 64) && (v <= (int32_t)FRAME_SIZE)) taille_envoi = (uint32_t)v;
+  }
+  LogInfo("Scan3D: %lu octets max par W6X_Net_Send\n", (unsigned long)taille_envoi);
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_bloc, s3d_bloc, s3d_bloc [ octets 64..9092 ]. Taille max par envoi TCP);
+
+static int32_t s3d_motif(int32_t argc, char **argv)
+{
+  if (argc > 1) motif = (uint32_t)atoi(argv[1]);
+  LogInfo("Scan3D: motif %lu (0 carte simulee, 1 zeros, 2 texte)\n", (unsigned long)motif);
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_motif, s3d_motif, s3d_motif [ 0:carte ; 1:zeros ; 2:texte ]. Contenu des trames);
+
+static int32_t s3d_cadence(int32_t argc, char **argv)
+{
+  if (argc > 1) periode_ms = (uint32_t)atoi(argv[1]);
+  LogInfo("Scan3D: une trame toutes les %lu ms\n", (unsigned long)periode_ms);
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_cadence, s3d_cadence, s3d_cadence [ ms ]. Periode du capteur simule);

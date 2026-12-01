@@ -18,6 +18,7 @@
 | `port_STM32N6570-DK.py` | Portage du projet ST `ST67W6X_CLI` (NUCLEO-N657X0-Q) au DK, différences de broches documentées |
 | `ST67W6X_CLI_DK.patch` | Différences du projet porté par rapport à x-cube-st67w61 v1.3.0 |
 | `demo_scan3d/` | Démo autonome : firmware (`scan3d_demo.c`, module écran `lcd_status.c/.h`), script de création du projet, récepteur PC, README (mémoire, broches de l'écran, conflits avec la carte A, commandes console, suite caméra) |
+| `demo_scan3d_camera/` | Version suivante (non testée sur carte) : découverte du PC avec code secret (plus d'IP compilée), image plein écran, bandeau discret et menus Connexion / Caméra au bouton USER1, prise pour brancher la caméra IMX335 |
 
 ## Rappels pratiques
 
