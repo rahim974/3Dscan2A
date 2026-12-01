@@ -200,7 +200,7 @@ Nous avons reconstruit un casque audio à partir de 30 photos de la caméra du k
 
 Aucune matrice de profondeur n'est fournie en entrée, et le NPU n'est pas utilisé.
 
-#figure(image("img_seance_0112/modele_vues.jpg", width: 82%), caption: [Modèle du casque sous six angles (15 538 triangles), `reconstruction_3d/casque/casque.usdz`.])
+#figure(image("img_seance_0112/modele_vues.jpg", width: 48%), caption: [Modèle du casque sous six angles (15 538 triangles), `reconstruction_3d/casque/casque.usdz`.])
 
 #limite[Modèle reconnaissable, mais sans échelle en millimètres et sans mesure de référence ; reflets figés, dessous absent. L'objet, noir et brillant, était un cas difficile.]
 
@@ -208,7 +208,11 @@ Aucune matrice de profondeur n'est fournie en entrée, et le NPU n'est pas utili
 
 Un réseau de neurones (par exemple Depth Anything) reçoit *une* photo et estime la distance de chaque pixel, d'après ce qu'il a appris sur d'autres images. La sortie est une matrice de profondeur, mais *devinée et relative* : elle dit ce qui est plus près ou plus loin, sans millimètres. Une seule vue ne montre pas les faces cachées, donc pas d'objet 3D complet.
 
-#limite[Aucun résultat de cet essai n'était disponible sur le poste où ce rapport a été rédigé. Ce paragraphe explique la méthode ; résultats et image à ajouter.]
+*Essai.* Depth Anything V2 Small (Core ML, modèle de 49,8 Mo publié par Apple, licence Apache 2.0) sur cinq photos du kit, sur le Mac : environ 35 ms par photo après chargement, matrice de 518 × 392 valeurs. Programme : `reconstruction_3d/profondeur_photo.swift`.
+
+#figure(image("img_seance_0112/profondeur_monoculaire.jpg", width: 92%), caption: [Deux matrices de profondeur du casque, chacune devinée à partir d'une seule photo (rouge = proche, bleu = loin). Contours nets, mais aucune échelle.])
+
+#limite[Contours de l'objet très nets, y compris sur un objet noir et brillant. Mais chaque photo a sa propre échelle, et aucune distance n'a été vérifiée. Ce modèle est celui du Mac : rien n'indique qu'une version tienne sur le NPU.]
 
 == Ce qui est visé : la matrice de profondeur du lidar
 
@@ -220,7 +224,7 @@ Dans le prototype A, le lidar *mesure* une matrice de 54 × 42 distances (2 268 
   [Matrice de profondeur], [calculée par le logiciel], [devinée, relative], [*mesurée, en mm*],
   [Résultat], [objet 3D coloré], [une vue en relief], [objet 3D à l'échelle],
   [Où], [Mac], [Mac], [IA sur le kit, assemblage sur PC],
-  [État], [fait], [méthode décrite], [lidar pas encore branché],
+  [État], [fait], [essayé sur le Mac], [lidar pas encore branché],
 )
 
 *Rôle de la caméra et de l'IA embarquée (NPU).* L'IA doit travailler *avec* la matrice du lidar : détourer l'objet pour ne garder que ses points, puis affiner la matrice à l'aide de l'image. La caméra apporte aussi la couleur. Il faudra calibrer la position relative du lidar et de la caméra. La photogrammétrie reste utile comme point de comparaison.
@@ -230,7 +234,7 @@ Dans le prototype A, le lidar *mesure* une matrice de 54 × 42 distances (2 268 
 + Essai avec barrettes empilables Arduino, puis une heure immobile sur batterie.
 + Vrai lidar à la place des trames simulées, calibration avec la caméra.
 + Choisir un premier réseau (détourage conseillé) et libérer la mémoire du NPU.
-+ Compléter l'essai à une photo et refaire la photogrammétrie avec un objet texturé et une mesure de référence.
++ Comparer la profondeur devinée à des distances mesurées ; refaire la photogrammétrie avec un objet texturé et une mesure de référence.
 + Mettre à jour le README de `demo_scan3d_camera` ; vérifier la hauteur de la carte fille au-dessus de l'USB-C.
 + Changer le mot de passe du partage, qui a circulé en clair dans les échanges.
 
