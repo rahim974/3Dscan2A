@@ -17,7 +17,28 @@ Aucune dépendance (Python 3 standard).
 Format : en-tête 20 octets <4s I I H H I> = magic, numéro, temps_ms, largeur, hauteur,
 taille ; puis largeur*hauteur zones de <H B B> = distance_mm, confiance, statut.
 """
-import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress, zlib
+import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress, zlib, signal
+
+# --- Surveillance : le récepteur tourne dans un processus enfant, remplacé par un neuf après
+# une veille du Mac, ou après REPRISE_S secondes sans DK. Constaté deux fois : après une veille,
+# l'ancien processus envoyait encore ses balises mais la recherche n'aboutissait plus, alors
+# qu'un processus neuf aboutissait tout de suite (refaire la socket ne suffisait pas).
+REPRISE_S = float(os.environ.get("SCAN3D_REPRISE_S", "120"))
+if os.environ.get("SCAN3D_ENFANT") != "1":
+    while True:
+        enfant = subprocess.Popen([sys.executable, "-u", *sys.argv], env={**os.environ, "SCAN3D_ENFANT": "1"})
+        def _fin(sig, cadre):
+            enfant.terminate()
+            sys.exit(0)
+        signal.signal(signal.SIGTERM, _fin)
+        try:
+            code = enfant.wait()
+        except KeyboardInterrupt:
+            enfant.wait()
+            sys.exit(0)
+        if code != 75:              # 75 : demande de relance ; sinon c'est une vraie fin
+            sys.exit(code)
+        time.sleep(0.5)
 
 sys.stdout.reconfigure(line_buffering=True)
 HDR = struct.Struct("<4sIIHHI")
@@ -147,6 +168,23 @@ def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
 
 if web:
     web.demarrer()
+def surveiller():
+    parent = os.getppid()
+    ecart, libre = time.time() - time.monotonic(), time.monotonic()
+    while True:
+        time.sleep(2)
+        if os.getppid() != parent:
+            os._exit(0)             # le surveillant a disparu
+        nouveau = time.time() - time.monotonic()      # monotonic s'arrête pendant la veille
+        veille, ecart = nouveau - ecart > 10, nouveau
+        if connecte.is_set():
+            libre = time.monotonic()
+        if veille or time.monotonic() - libre > REPRISE_S:
+            print("Relance du récepteur (" + ("sortie de veille du Mac" if veille else f"aucun DK depuis {REPRISE_S:.0f} s") + ")")
+            os._exit(75)
+
+
+threading.Thread(target=surveiller, daemon=True).start()
 if secret:
     threading.Thread(target=decouverte, args=(secret, port), daemon=True).start()
     print(f"Découverte active sur le port UDP {PORT_DECOUVERTE}")

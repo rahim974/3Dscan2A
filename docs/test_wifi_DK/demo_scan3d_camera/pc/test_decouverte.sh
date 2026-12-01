@@ -22,7 +22,7 @@ python3 "$ICI/recepteur_scan3d.py" 5002 --secret bonCode > "$TMP/pc.log" 2>&1 &
 PC=$!
 trap 'kill $PC 2>/dev/null; rm -rf "$TMP"' EXIT
 sleep 1
-"$TMP/dk" dk bonCode | grep -q "OK port 5002" && echo "  OK (le DK accepte le PC)"
+"$TMP/dk" dk bonCode | grep -q "OK port 5002" || { echo "  ECHEC (récepteur déjà lancé ?)"; exit 1; }; echo "  OK (le DK accepte le PC)"
 
 echo "3. Découverte avec un mauvais code secret"
 if "$TMP/dk" dk mauvaisCode | grep -q "REFUSE"; then echo "  OK (le DK refuse le PC)"; else echo "  ECHEC"; exit 1; fi
