@@ -12,6 +12,8 @@ etat = {"connecte": False, "dk": "-", "debut": 0.0, "tps": 0.0, "mbps": 0.0, "tr
 historique = collections.deque(maxlen=120)            # trames/s, une valeur par seconde
 journal = collections.deque(maxlen=300)
 console = collections.deque(maxlen=400)
+photo = {"n": 0, "png": b""}
+port_console = None                                   # descripteur de la console, pour "Prendre une photo"
 trame = {"n": 0, "w": 0, "h": 0, "data": b""}
 
 
@@ -25,6 +27,11 @@ def maj(**kv):
 def nouvelle_trame(n, w, h, data):
     with verrou:
         trame.update(n=n, w=w, h=h, data=data)
+
+
+def nouvelle_photo(png):
+    with verrou:
+        photo.update(n=photo["n"] + 1, png=png)
 
 
 class Double:
@@ -46,6 +53,7 @@ class Double:
 
 def lire_console():
     """Console du DK par le ST-LINK (macOS), 921600 bauds. Se rebranche toute seule."""
+    global port_console
     fd, reste = None, b""
     while True:
         try:
@@ -61,6 +69,7 @@ def lire_console():
                 a[2] = termios.CS8 | termios.CREAD | termios.CLOCAL
                 termios.tcsetattr(fd, termios.TCSANOW, a)
                 fcntl.ioctl(fd, 0x80085402, struct.pack("Q", 921600))   # IOSSIOSPEED
+                port_console = fd
                 maj(console=os.path.basename(ports[0]))
             if select.select([fd], [], [], 1)[0]:
                 d = os.read(fd, 4096)
@@ -75,6 +84,7 @@ def lire_console():
         except BlockingIOError:
             pass
         except (OSError, termios.error):
+            port_console = None
             if fd is not None:
                 os.close(fd)
             fd, reste = None, b""
@@ -99,11 +109,19 @@ class Page(http.server.BaseHTTPRequestHandler):
             self.send_error(403)
             return
         try:
-            if self.path == "/":
+            if self.path.startswith("/photo.png"):
+                with verrou:
+                    png = photo["png"]
+                if png:
+                    self._envoyer(png, "image/png")
+                else:
+                    self.send_error(404)
+            elif self.path == "/":
                 self._envoyer(HTML.encode(), "text/html; charset=utf-8")
             elif self.path == "/etat":
                 with verrou:
                     d = dict(etat, histo=list(historique), journal=list(journal), lignes=list(console))
+                d["photo"] = photo["n"]
                 d["duree"] = time.time() - d["debut"] if d["connecte"] else 0
                 self._envoyer(json.dumps(d).encode(), "application/json")
             elif self.path == "/trame":
@@ -114,6 +132,30 @@ class Page(http.server.BaseHTTPRequestHandler):
                 self.send_error(404)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+
+def _post(self):
+    """Seule action : demander une photo au DK par la console USB. L'en-tête X-Scan3D empêche
+    un autre site de déclencher l'action depuis le navigateur."""
+    ok = (self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
+          and self.headers.get("X-Scan3D") == "1" and self.path == "/prendre")
+    if not ok:
+        self.send_error(403)
+        return
+    fd = port_console
+    if fd is None:
+        self._envoyer("DK non branché en USB : appui long sur USER1".encode(), "text/plain; charset=utf-8")
+        return
+    try:
+        for o in b"\r\ns3d_photo\r\n":
+            os.write(fd, bytes((o,)))
+            time.sleep(0.01)
+        self._envoyer("Photo demandée".encode(), "text/plain; charset=utf-8")
+    except OSError as e:
+        self._envoyer(f"Console : {e}".encode(), "text/plain; charset=utf-8")
+
+
+Page.do_POST = _post
 
 
 def demarrer(port=8080, avec_console=True):
@@ -144,13 +186,14 @@ pre{margin:0;height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospa
 <section><div class="k"><div><b id="tps">-</b><span>trames/s</span></div><div><b id="mb">-</b><span>Mbit/s</span></div><div><b id="du">-</b><span>connecté depuis</span></div>
 <div><b id="re">-</b><span>trames reçues</span></div><div><b id="ab">-</b><span>trames abîmées</span></div><div><b id="co">-</b><span>connexions</span></div><div><b id="ce">-</b><span>centre (mm)</span></div></div>
 <h2>Trames/s, 2 dernières minutes</h2><canvas id="h" width="480" height="110"></canvas></section>
+<section><h2>Dernière photo de la caméra <button id="bp">Prendre une photo</button> <span id="pm"></span></h2><img id="ph" alt="aucune photo reçue" style="max-width:100%;border-radius:4px"></section>
 <section><h2>Console du DK (<span id="us"></span>)</h2><pre id="c"></pre></section><section><h2>Journal du récepteur</h2><pre id="j"></pre></section></div><script>
 const $=i=>document.getElementById(i),z=$('z').getContext('2d'),h=$('h').getContext('2d');let vu={};
 function txt(e,l){const s=l.join('\\n');if(vu[e.id]===s)return;vu[e.id]=s;const bas=e.scrollHeight-e.scrollTop-e.clientHeight<30;e.textContent=s;if(bas)e.scrollTop=e.scrollHeight}
 async function etat(){try{const d=await(await fetch('/etat')).json();
 $('p').textContent=d.connecte?'connecté':'en attente du DK';$('p').className=d.connecte?'ok':'';$('i').textContent=d.connecte?d.dk:'';
 $('tps').textContent=d.connecte?d.tps.toFixed(1):'-';$('mb').textContent=d.connecte?d.mbps.toFixed(2):'-';$('du').textContent=d.connecte?Math.floor(d.duree/60)+' min '+Math.floor(d.duree%60)+' s':'-';
-$('re').textContent=d.recues;$('ab').textContent=d.abimees;$('co').textContent=d.connexions;$('ce').textContent=d.connecte?d.centre:'-';$('us').textContent=d.console;
+$('re').textContent=d.recues;$('ab').textContent=d.abimees;$('co').textContent=d.connexions;$('ce').textContent=d.connecte?d.centre:'-';$('us').textContent=d.console;if(d.photo&&d.photo!==vu.photo){vu.photo=d.photo;$('ph').src='/photo.png?'+d.photo;$('pm').textContent='photo '+d.photo}
 txt($('c'),d.lignes);txt($('j'),d.journal);const s=getComputedStyle(document.documentElement);h.clearRect(0,0,480,110);h.strokeStyle=s.getPropertyValue('--b');h.fillStyle=s.getPropertyValue('--d');h.font='11px system-ui';
 for(const v of[20,40,60]){const y=105-v*1.6;h.beginPath();h.moveTo(22,y);h.lineTo(480,y);h.stroke();h.fillText(v,2,y+4)}
 h.strokeStyle=s.getPropertyValue('--a');h.lineWidth=2;h.beginPath();d.histo.forEach((v,i)=>{const x=22+i*3.83,y=105-Math.min(v,64)*1.6;i?h.lineTo(x,y):h.moveTo(x,y)});h.stroke();h.lineWidth=1;
@@ -158,4 +201,4 @@ h.strokeStyle=s.getPropertyValue('--a');h.lineWidth=2;h.beginPath();d.histo.forE
 let der=-1;async function carte(){try{const b=new DataView(await(await fetch('/trame')).arrayBuffer()),n=b.getUint32(0,true),w=b.getUint16(4,true),H=b.getUint16(6,true);
 if(n!==der&&w&&b.byteLength>=8+w*H*4){der=n;if(z.canvas.width!==w||z.canvas.height!==H){z.canvas.width=w;z.canvas.height=H}const m=z.createImageData(w,H);for(let k=0;k<w*H;k++){const t=Math.max(0,Math.min(255,(b.getUint16(8+k*4,true)-500)*255/1500));
 m.data[k*4]=t<128?255:255-(t-128)*2;m.data[k*4+1]=t<128?t*2:255-(t-128)*2;m.data[k*4+2]=t<128?0:(t-128)*2;m.data[k*4+3]=255}z.putImageData(m,0,0)}}catch(e){}setTimeout(carte,100)}
-etat();carte();</script></body></html>"""
+$('bp').onclick=async()=>{$('pm').textContent='...';try{$('pm').textContent=await(await fetch('/prendre',{method:'POST',headers:{'X-Scan3D':'1'}})).text()}catch(e){$('pm').textContent='récepteur arrêté'}};etat();carte();</script></body></html>"""

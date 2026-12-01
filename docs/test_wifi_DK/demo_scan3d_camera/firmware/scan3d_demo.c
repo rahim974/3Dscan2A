@@ -72,6 +72,7 @@ _Static_assert(sizeof(SCAN3D_SECRET) > 8U, "SCAN3D_SECRET : au moins 8 caractèr
 #define LCD_PERIOD_MS       250U
 #define ECRAN_PERIOD_MS     50U
 #define BOUTON_PERIOD_MS    20U          /* lecture du bouton, tâche à part */
+#define BOUTON_LONG         40U          /* 40 x 20 ms = 0,8 s : photo */
 #define BOUTON_STABLE       2U           /* anti-rebond : 2 lectures identiques */
 #define MENU_FERMETURE_MS   10000U       /* un menu se referme seul après 10 s */
 #define DECOUVERTE_ESSAI_MS 1000U        /* une question toutes les secondes */
@@ -468,6 +469,43 @@ static int send_all(int32_t s, const uint8_t *p, uint32_t len)
   return 0;
 }
 
+/* CRC-32 (zlib) : une photo peut être abîmée en route, le PC doit le savoir */
+static uint32_t crc32_zlib(const uint8_t *p, uint32_t n)
+{
+  static uint32_t table[256];
+  uint32_t c = 0xFFFFFFFFU;
+  if (table[1] == 0U)
+  {
+    for (uint32_t i = 0; i < 256U; i++)
+    {
+      uint32_t v = i;
+      for (uint32_t k = 0; k < 8U; k++) v = ((v & 1U) != 0U) ? (0xEDB88320U ^ (v >> 1)) : (v >> 1);
+      table[i] = v;
+    }
+  }
+  for (uint32_t i = 0; i < n; i++) c = table[(c ^ p[i]) & 0xFFU] ^ (c >> 8);
+  return c ^ 0xFFFFFFFFU;
+}
+
+/* Photo : même en-tête que les trames, magic "S3DP", puis RGB565 et CRC-32 (4 octets) */
+static int envoyer_photo(int32_t s, const uint8_t *ph)
+{
+  static uint32_t numero;
+  uint8_t h[HEADER_SIZE], fin[4];
+  memcpy(h, "S3DP", 4U);
+  put32(&h[4], ++numero);
+  put32(&h[8], HAL_GetTick());
+  put16(&h[12], (uint16_t)S3D_PHOTO_W);
+  put16(&h[14], (uint16_t)S3D_PHOTO_H);
+  put32(&h[16], S3D_PHOTO_OCTETS + 4U);
+  put32(fin, crc32_zlib(ph, S3D_PHOTO_OCTETS));
+  uint32_t t0 = HAL_GetTick();
+  message("Envoi de la photo au PC...", LCD_ATTENTION);
+  if ((send_all(s, h, HEADER_SIZE) != 0) || (send_all(s, ph, S3D_PHOTO_OCTETS) != 0) || (send_all(s, fin, 4U) != 0)) return -1;
+  LogInfo("Scan3D: photo %lu envoyée en %lu ms\n", (unsigned long)numero, (unsigned long)(HAL_GetTick() - t0));
+  return 0;
+}
+
 static void tache_reseau(void *arg)
 {
   (void)arg;
@@ -539,7 +577,14 @@ static void tache_reseau(void *arg)
         trames_sautees += idx - dernier_envoye - 1U;
       }
 
-      if (send_all(s, trame_envoi, FRAME_SIZE) != 0)
+      const uint8_t *ph = Scan3D_PhotoPrete();
+      int echec = 0;
+      if (ph != NULL)
+      {
+        echec = envoyer_photo(s, ph);
+        Scan3D_PhotoLiberer();
+      }
+      if ((echec != 0) || (send_all(s, trame_envoi, FRAME_SIZE) != 0))
       {
         st.erreurs++;
         st.reconnexions++;
@@ -625,7 +670,7 @@ static void bouton_init(void)
 static void tache_bouton(void *arg)
 {
   (void)arg;
-  uint32_t etat = 1U, n = 0U;          /* 1 : la broche doit d'abord repasser à 0 (pas d'appui fantôme) */
+  uint32_t etat = 1U, n = 0U, tenu = BOUTON_LONG;   /* 1 : la broche doit d'abord repasser à 0 (pas d'appui fantôme) */
   for (;;)
   {
     uint32_t lu = (HAL_GPIO_ReadPin(BOUTON_PORT, BOUTON_PIN) == GPIO_PIN_SET) ? 1U : 0U;
@@ -634,8 +679,10 @@ static void tache_bouton(void *arg)
     {
       etat = lu;
       n = 0U;
-      if (etat != 0U) appuis_bouton++;
+      if (etat != 0U) tenu = 0U;                            /* appui : attendre de savoir s'il est long */
+      else if (tenu < BOUTON_LONG) appuis_bouton++;         /* relâché tôt : menu suivant */
     }
+    if ((etat != 0U) && (tenu < BOUTON_LONG) && (++tenu == BOUTON_LONG)) Scan3D_PhotoDemander();
     vTaskDelay(pdMS_TO_TICKS(BOUTON_PERIOD_MS));
   }
 }

@@ -221,7 +221,7 @@ static void bandeau(const LcdStatus_t *s)
     }
     draw_text(statut, 32U, BANDE_Y + 5U, v, &Font16, A_TXT, A_BANDE);
   }
-  draw_text(statut, W - 10U - 10U * Font16.Width, BANDE_Y + 5U, "USER:menus", &Font16, A_DIM, A_BANDE);
+  draw_text(statut, W - 10U - 20U * Font16.Width, BANDE_Y + 5U, "USER:menu long:photo", &Font16, A_DIM, A_BANDE);
 }
 
 static void cadre_menu(const char *titre, uint32_t ferme_dans_s)

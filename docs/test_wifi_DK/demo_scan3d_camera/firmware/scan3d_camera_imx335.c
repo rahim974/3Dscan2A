@@ -43,6 +43,13 @@ static DCMIPP_HandleTypeDef hdcmipp;
 static ISP_HandleTypeDef hisp;
 static IMX335_Object_t capteur;
 static volatile int32_t isp_gain, isp_expo;
+/* Photo : tampon en AXISRAM1 (RAM du programme), aligné sur le cache */
+enum { PHOTO_LIBRE, PHOTO_DEMANDEE, PHOTO_CAPTURE, PHOTO_FINIE, PHOTO_PRETE };
+static volatile uint32_t photo_etat = PHOTO_LIBRE;
+static uint32_t photo_t0;
+static uint8_t photo[S3D_PHOTO_OCTETS] __attribute__((aligned(32)));
+_Static_assert((S3D_PHOTO_OCTETS % 32U) == 0U, "photo : taille multiple d'une ligne de cache");
+
 /* Réglages demandés par la console, appliqués par la tâche caméra (-1 = rien) */
 static volatile int32_t dem_sens = -1, dem_bayer = -1, dem_awb = -1;
 
@@ -144,6 +151,20 @@ static int dcmipp_init(void)
   ds.VDivFactor = DIV_FACTOR(IMX335_HEIGHT, CAM_H);
   ESSAI(HAL_DCMIPP_PIPE_SetDownsizeConfig(&hdcmipp, DCMIPP_PIPE1, &ds), "SetDownsizeConfig");
   ESSAI(HAL_DCMIPP_PIPE_EnableDownsize(&hdcmipp, DCMIPP_PIPE1), "EnableDownsize");
+
+  /* Pipe 2 : partage l'entrée (après ISP) du pipe 1, pour la photo figée (comme Seb, P03) */
+  pipe.PixelPipePitch = S3D_PHOTO_W * 2U;
+  ds.HSize = S3D_PHOTO_W;
+  ds.VSize = S3D_PHOTO_H;
+  ds.HRatio = RATIO(IMX335_WIDTH, S3D_PHOTO_W);
+  ds.VRatio = RATIO(IMX335_HEIGHT, S3D_PHOTO_H);
+  ds.HDivFactor = DIV_FACTOR(IMX335_WIDTH, S3D_PHOTO_W);
+  ds.VDivFactor = DIV_FACTOR(IMX335_HEIGHT, S3D_PHOTO_H);
+  ESSAI(HAL_DCMIPP_PIPE_CSI_EnableShare(&hdcmipp, DCMIPP_PIPE2), "pipe 2 EnableShare");
+  ESSAI(HAL_DCMIPP_PIPE_SetConfig(&hdcmipp, DCMIPP_PIPE2, &pipe), "pipe 2 SetConfig");
+  ESSAI(HAL_DCMIPP_PIPE_SetDownsizeConfig(&hdcmipp, DCMIPP_PIPE2, &ds), "pipe 2 Downsize");
+  ESSAI(HAL_DCMIPP_PIPE_EnableDownsize(&hdcmipp, DCMIPP_PIPE2), "pipe 2 EnableDownsize");
+  ESSAI(HAL_DCMIPP_PIPE_EnableGammaConversion(&hdcmipp, DCMIPP_PIPE2), "pipe 2 gamma");
   return 0;
 }
 
@@ -196,6 +217,7 @@ void HAL_DCMIPP_PIPE_FrameEventCallback(DCMIPP_HandleTypeDef *h, uint32_t pipe)
 {
   (void)h;
   if (pipe == DCMIPP_PIPE1) s3d_camera.images++;
+  else if ((pipe == DCMIPP_PIPE2) && (photo_etat == PHOTO_CAPTURE)) photo_etat = PHOTO_FINIE;
 }
 
 void HAL_DCMIPP_PIPE_VsyncEventCallback(DCMIPP_HandleTypeDef *h, uint32_t pipe)
@@ -320,6 +342,42 @@ static void appliquer_reglages(void)
   }
 }
 
+/* ---------------------------------- Photo ------------------------------------- */
+void Scan3D_PhotoDemander(void)
+{
+  if ((photo_etat == PHOTO_LIBRE) && (s3d_camera.branchee != 0U)) photo_etat = PHOTO_DEMANDEE;
+}
+const uint8_t *Scan3D_PhotoPrete(void) { return (photo_etat == PHOTO_PRETE) ? photo : NULL; }
+void Scan3D_PhotoLiberer(void) { if (photo_etat == PHOTO_PRETE) photo_etat = PHOTO_LIBRE; }
+
+static void photo_gerer(void)
+{
+  if (photo_etat == PHOTO_DEMANDEE)
+  {
+    SCB_CleanInvalidateDCache_by_Addr((void *)photo, (int32_t)sizeof(photo));
+    photo_t0 = HAL_GetTick();
+    photo_etat = PHOTO_CAPTURE;
+    if (HAL_DCMIPP_CSI_PIPE_Start(&hdcmipp, DCMIPP_PIPE2, DCMIPP_VIRTUAL_CHANNEL0, (uint32_t)photo,
+                                  DCMIPP_MODE_SNAPSHOT) != HAL_OK)
+    {
+      LogError("Camera: photo, démarrage du pipe 2 refusé\n");
+      photo_etat = PHOTO_LIBRE;
+    }
+  }
+  else if (photo_etat == PHOTO_FINIE)
+  {
+    SCB_InvalidateDCache_by_Addr((void *)photo, (int32_t)sizeof(photo));
+    LogInfo("Camera: photo prise en %lu ms\n", (unsigned long)(HAL_GetTick() - photo_t0));
+    photo_etat = PHOTO_PRETE;
+  }
+  else if ((photo_etat == PHOTO_CAPTURE) && ((HAL_GetTick() - photo_t0) > 1000U))
+  {
+    LogError("Camera: photo, aucune image en 1 s\n");
+    (void)HAL_DCMIPP_CSI_PIPE_Stop(&hdcmipp, DCMIPP_PIPE2, DCMIPP_VIRTUAL_CHANNEL0);
+    photo_etat = PHOTO_LIBRE;
+  }
+}
+
 static void tache_camera(void *arg)
 {
   (void)arg;
@@ -335,6 +393,7 @@ static void tache_camera(void *arg)
   {
     if (ISP_BackgroundProcess(&hisp) != ISP_OK) erreurs_isp++;
     appliquer_reglages();
+    photo_gerer();
 
     uint32_t t = HAL_GetTick();
     if ((awb_continu != 0U) && ((t - t0) > 1500U) && ((t - t_awb) >= 500U))
@@ -404,3 +463,11 @@ static int32_t s3d_awb(int32_t argc, char **argv)
   return 0;
 }
 SHELL_CMD_EXPORT_ALIAS(s3d_awb, s3d_awb, s3d_awb [ 1:continue ; 0:auto ST ; 2810 ; 4015 ; 6650 ]. Balance des blancs);
+
+static int32_t s3d_photo(int32_t argc, char **argv)
+{
+  (void)argc; (void)argv;
+  Scan3D_PhotoDemander();
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_photo, s3d_photo, s3d_photo. Prend une photo et l envoie au PC);

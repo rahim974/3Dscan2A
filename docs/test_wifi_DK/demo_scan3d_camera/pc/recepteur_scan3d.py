@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Récepteur PC des trames lidar simulées envoyées par le DK (démo Scanner 3D).
 
-Usage :  python3 recepteur_scan3d.py [port] [--save dossier] [--secret CODE] [--dk IP] [--web]
+Usage :  python3 recepteur_scan3d.py [port] [--save dossier] [--secret CODE] [--dk IP] [--web] [--photos DOSSIER]
   - répond à la découverte du DK en UDP (port 5003), avec le code secret de
     wifi_secrets.h (SCAN3D_SECRET) : --secret CODE, ou variable d'environnement
     SCAN3D_SECRET. Le DK ne se connecte qu'à un PC qui connaît ce code ;
   - --secrets FICHIER : prend le code dans un wifi_secrets.h ;
+  - --photos DOSSIER : où ranger les photos de la caméra (défaut ~/scan3d_photos, PNG) ;
   - --web : interface en direct sur http://127.0.0.1:8080 (voir interface_scan3d.py) ;
   - écoute en TCP (port 5002 par défaut) ;
   - vérifie chaque trame (en-tête "S3DF", taille, numéros consécutifs) ;
@@ -16,7 +17,7 @@ Aucune dépendance (Python 3 standard).
 Format : en-tête 20 octets <4s I I H H I> = magic, numéro, temps_ms, largeur, hauteur,
 taille ; puis largeur*hauteur zones de <H B B> = distance_mm, confiance, statut.
 """
-import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress
+import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress, zlib
 
 sys.stdout.reconfigure(line_buffering=True)
 HDR = struct.Struct("<4sIIHHI")
@@ -32,6 +33,9 @@ if "--secrets" in args:
     if not _m:
         sys.exit(f"SCAN3D_SECRET introuvable dans {args[i + 1]}")
     secret = _m[1]; del args[i:i + 2]
+photos = pathlib.Path("~/scan3d_photos").expanduser()
+if "--photos" in args:
+    i = args.index("--photos"); photos = pathlib.Path(args[i + 1]).expanduser(); del args[i:i + 2]
 web = None
 if "--web" in args:
     args.remove("--web")
@@ -171,10 +175,10 @@ class Flux:
         return out
 
     def resync(self):
-        """Jette les octets jusqu'au prochain "S3DF". Retourne (jetés, dont nuls)."""
+        """Jette les octets jusqu'au prochain "S3DF" ou "S3DP". Retourne (jetés, dont nuls)."""
         jetes = nuls = 0
         while True:
-            i = self.buf.find(b"S3DF")
+            i = min((k for k in (self.buf.find(b"S3DF"), self.buf.find(b"S3DP")) if k >= 0), default=-1)
             if i >= 0:
                 nuls += self.buf[:i].count(0); jetes += i; del self.buf[:i]
                 return jetes, nuls
@@ -184,6 +188,31 @@ class Flux:
             if not d:
                 raise ConnectionError("connexion fermée par le DK")
             self.buf += d
+
+
+def enregistrer_photo(w, h, corps, num):
+    """Vérifie le CRC, convertit RGB565 en PNG et range le fichier."""
+    data, crc = corps[:-4], struct.unpack("<I", corps[-4:])[0]
+    if zlib.crc32(data) != crc:
+        print(f"Photo {num} abîmée en route (CRC faux) : non enregistrée, reprenez-la")
+        return
+    v = struct.unpack(f"<{w * h}H", data)
+    r5 = [(i * 255 + 15) // 31 for i in range(32)]; g6 = [(i * 255 + 31) // 63 for i in range(64)]
+    px = bytearray()
+    for y in range(h):
+        px.append(0)
+        for p in v[y * w:(y + 1) * w]:
+            px += bytes((r5[p >> 11], g6[(p >> 5) & 63], r5[p & 31]))
+    def bloc(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    png = (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) +
+           bloc(b"IDAT", zlib.compress(bytes(px), 6)) + bloc(b"IEND", b""))
+    photos.mkdir(parents=True, exist_ok=True)
+    f = photos / time.strftime(f"photo_%Y%m%d_%H%M%S_{num}.png")
+    f.write_bytes(png)
+    print(f"Photo {num} reçue ({w}x{h}) : {f}")
+    if web:
+        web.nouvelle_photo(png)
 
 
 while True:
@@ -199,6 +228,10 @@ while True:
     try:
         while True:
             magic, idx, t_ms, w, h, size = HDR.unpack(f.lire(HDR.size))
+            if magic == b"S3DP" and 4 < size <= 4_000_000 and size == w * h * 2 + 4:
+                corps = f.lire(size); octets += HDR.size + size
+                threading.Thread(target=enregistrer_photo, args=(w, h, corps, idx), daemon=True).start()
+                continue
             if magic != b"S3DF" or size != w * h * 4:
                 f.buf[0:0] = struct.pack("<4sIIHHI", magic, idx, t_ms, w, h, size)
                 jetes, nuls = f.resync()

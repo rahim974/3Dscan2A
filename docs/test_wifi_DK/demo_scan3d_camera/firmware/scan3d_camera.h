@@ -57,6 +57,15 @@ uint16_t *Scan3D_CameraFond(void);
 /* Démarre la tâche caméra IMX335 (scan3d_camera_imx335.c). Sans caméra, la démo continue. */
 void Scan3D_CameraStart(void);
 
+/* Photo figée (pipe 2 du DCMIPP, sans toucher à l'affichage) : 800x600 RGB565, donc au
+ * format 4:3 du capteur (l'écran 800x480 étire l'image). */
+#define S3D_PHOTO_W   800U
+#define S3D_PHOTO_H   600U
+#define S3D_PHOTO_OCTETS (S3D_PHOTO_W * S3D_PHOTO_H * 2U)
+void Scan3D_PhotoDemander(void);               /* bouton ou console ; ignorée si une photo est en cours */
+const uint8_t *Scan3D_PhotoPrete(void);        /* NULL tant qu'aucune photo n'est prête */
+void Scan3D_PhotoLiberer(void);                /* après l'envoi */
+
 /* À appeler une fois le flux caméra démarré. */
 void Scan3D_CameraBranchee(uint32_t largeur, uint32_t hauteur);
 
