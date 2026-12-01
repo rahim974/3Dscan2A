@@ -37,6 +37,7 @@
 #include "scan3d_demo.h"
 #include "scan3d_camera.h"
 #include "s3d_decouverte.h"
+#include "s3d_boite_noire.h"
 #include "lcd_status.h"
 
 #if __has_include("wifi_secrets.h")
@@ -471,6 +472,12 @@ static void tache_reseau(void *arg)
 {
   (void)arg;
   uint32_t dernier_envoye = 0xFFFFFFFFU;
+  uint32_t t_dernier_echec = 0U;
+
+  /* Économie d'énergie coupée : module en veille, les balises et les requêtes ARP du PC
+   * n'arrivaient pas (« PC introuvable »), elles arrivent dès powersave 0 (essai du 01/12). */
+  W6X_Status_t ps = APPEL(W6X_SetPowerMode(0U));
+  LogInfo("Scan3D: economie d'energie Wi-Fi coupee (%d)\n", (int)ps);
 
   for (;;)
   {
@@ -538,6 +545,18 @@ static void tache_reseau(void *arg)
         st.reconnexions++;
         /* Après « Failed to send command » le module ne répond plus jamais :
          * inutile d'attendre 3 échecs, on le relance tout de suite. */
+        /* Souvent un seul message SPI abîmé (en-tête faux) : on essaie d'abord une simple
+         * reconnexion TCP, sans redémarrer la carte. Deuxième échec en 30 s, ou appel long
+         * (module muet) : relance complète. */
+        uint32_t t_echec = HAL_GetTick();
+        if ((t_dernier_echec == 0U) || ((t_echec - t_dernier_echec) > 30000U))
+        {
+          t_dernier_echec = t_echec | 1U;
+          LogWarn("Scan3D: envoi TCP échoué, reconnexion sans redémarrage\n");
+          st.lien = "perdu"; st.lien_niv = LCD_ERREUR;
+          message("Liaison perdue, reconnexion...", LCD_ERREUR);
+          break;
+        }
         LogError("Scan3D: envoi TCP échoué, relance immédiate du module\n");
         message("Module Wi-Fi bloque : relance...", LCD_ERREUR);
         vTaskDelay(pdMS_TO_TICKS(300));
@@ -700,9 +719,10 @@ static void tache_ecran(void *arg)
       if (maintenant - t_stats >= 5000U)
       {
         t_stats = maintenant;
-        LogInfo("Scan3D: envoyees %lu sautees %lu err %lu | boucle max %lu ms | appuis %lu PC13=%lu | cam %lu.%lu i/s | tas libre %u (min %u) | pile libre net %lu capt %lu lcd %lu\n",
+        LogInfo("Scan3D: envoyees %lu sautees %lu err %lu | boucle max %lu ms | spi %lu (0x%lx) | appuis %lu PC13=%lu | cam %lu.%lu i/s | tas libre %u (min %u) | pile libre net %lu capt %lu lcd %lu\n",
                 (unsigned long)st.trames, (unsigned long)trames_sautees, (unsigned long)st.erreurs,
-                (unsigned long)boucle_max, (unsigned long)appuis_vus,
+                (unsigned long)boucle_max, (unsigned long)s3d_spi_erreurs, (unsigned long)s3d_spi_dernier_code,
+                (unsigned long)appuis_vus,
                 (unsigned long)((HAL_GPIO_ReadPin(BOUTON_PORT, BOUTON_PIN) == GPIO_PIN_SET) ? 1U : 0U),
                 (unsigned long)(st.cam_ips_x10 / 10U), (unsigned long)(st.cam_ips_x10 % 10U),
                 (unsigned)xPortGetFreeHeapSize(), (unsigned)xPortGetMinimumEverFreeHeapSize(),
@@ -755,6 +775,7 @@ void Scan3D_Start(void)
 #if SCAN3D_ECRAN
   LogInfo("Scan3D: démarrage, reset IWDG %s\n", (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST) != 0U) ? "OUI (carte figée avant)" : "non");
   __HAL_RCC_CLEAR_RESET_FLAGS();
+  s3d_boite_noire_lire();
   bouton_init();
   if (LcdStatus_Init() != 0)
   {

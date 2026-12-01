@@ -240,6 +240,7 @@ static int camera_demarrer(void)
  * Mesures après dématriçage, donc après gains et avant matrice. Appel toutes les 500 ms. */
 #define NB_PROFILS 3U
 static uint32_t awb_continu = 1U;
+static float awb_k = 1.0f;                     /* correction R et B par rapport au vert */
 static float awb_pos = -1.0f;                  /* 0 = 2810 K, 1 = 4015 K, 2 = 6650 K */
 
 static float interp(int32_t a, int32_t b, float f) { return (float)a + ((float)b - (float)a) * f; }
@@ -267,13 +268,20 @@ static void balance_continue(void)
   }
   awb_pos = (awb_pos < 0.0f) ? cible : (awb_pos + 0.2f * (cible - awb_pos));   /* lissage */
 
+  /* Le vert restait 7 % au-dessus de R et B (blanc jaune-vert) : on monte R et B pour que les
+   * trois moyennes s'égalisent, dans une plage bornée. */
+  float k = awb_k * (float)s.down.averageG / (0.5f * ((float)s.down.averageR + (float)s.down.averageB));
+  if (k < 0.85f) k = 0.85f;
+  if (k > 1.20f) k = 1.20f;
+  awb_k += 0.2f * (k - awb_k);
+
   uint32_t i = (awb_pos >= 1.0f) ? 1U : 0U;
   float f = awb_pos - (float)i;
   iq->AWBAlgo.enable = 0;
   g.enable = 1;
-  g.ispGainR = (uint32_t)interp((int32_t)iq->AWBAlgo.ispGainR[i], (int32_t)iq->AWBAlgo.ispGainR[i + 1U], f);
+  g.ispGainR = (uint32_t)(awb_k * interp((int32_t)iq->AWBAlgo.ispGainR[i], (int32_t)iq->AWBAlgo.ispGainR[i + 1U], f));
   g.ispGainG = (uint32_t)interp((int32_t)iq->AWBAlgo.ispGainG[i], (int32_t)iq->AWBAlgo.ispGainG[i + 1U], f);
-  g.ispGainB = (uint32_t)interp((int32_t)iq->AWBAlgo.ispGainB[i], (int32_t)iq->AWBAlgo.ispGainB[i + 1U], f);
+  g.ispGainB = (uint32_t)(awb_k * interp((int32_t)iq->AWBAlgo.ispGainB[i], (int32_t)iq->AWBAlgo.ispGainB[i + 1U], f));
   cc.enable = 1;
   for (uint32_t l = 0; l < 3U; l++)
   {
@@ -306,6 +314,7 @@ static void appliquer_reglages(void)
     ISP_StatusTypeDef r = ISP_OK;
     awb_continu = (v == 1) ? 1U : 0U;
     awb_pos = -1.0f;
+    awb_k = 1.0f;
     if (v != 1) r = ISP_SetWBRefMode(&hisp, (v == 0) ? 1U : 0U, (uint32_t)v);
     LogInfo("Camera: balance des blancs %ld (1 continue, 0 auto ST, sinon K) -> %ld\n", (long)v, (long)r);
   }

@@ -117,8 +117,57 @@ patch(app / "main_app.c", [
     ("  /* USER CODE BEGIN main_app_3 */\n", "  /* USER CODE BEGIN main_app_3 */\n  Scan3D_Start();\n"),
 ])
 
+# --- robustesse : port SPI du module Wi-Fi et boîte noire ---
+# 1. HAL_SPI_ErrorCallback appelait Error_Handler() : IRQ coupées et boucle infinie, donc
+#    toute la carte figée sans message à la moindre erreur SPI. On compte, et le pilote
+#    voit son délai expirer.
+# 2. Réception DMA dans un tampon aligné sur le cache, invalidé APRÈS le transfert, puis
+#    recopié (les tampons du pilote viennent de pvPortMalloc, alignés sur 8 octets).
+# 3. tx_dummy était sur la pile alors que la DMA le lit après le retour de la fonction.
+sp = dst / "FSBL/ST67W6X/Target/spi_port.c"
+patch(sp, [
+    ("/* USER CODE BEGIN PV */\n", """/* USER CODE BEGIN PV */
+#include "s3d_boite_noire.h"
+#define S3D_RX_MAX 2048U
+static uint8_t s3d_rx[S3D_RX_MAX] __attribute__((aligned(32)));
+static uint8_t s3d_tx_zero[32] __attribute__((aligned(32)));
+static void *s3d_rx_dest;
+static uint32_t s3d_rx_len;
+"""),
+])
+_t = sp.read_text()
+_d = _t.index("int32_t spi_port_transfer_dma(")
+_f, _g = _t[:_d], _t[_d:]
+for old, new in [
+    ("  SCB_CleanInvalidateDCache_by_Addr(rx_buf, len);\n", "  if (len > S3D_RX_MAX)\n  {\n    return -1;\n  }\n  s3d_rx_dest = rx_buf;\n  s3d_rx_len = len;\n  SCB_InvalidateDCache_by_Addr(s3d_rx, (int32_t)((len + 31U) & ~31U));\n"),
+    ("HAL_SPI_TransmitReceive_DMA(&NCP_SPI_HANDLE, tx_buf, rx_buf, len)", "HAL_SPI_TransmitReceive_DMA(&NCP_SPI_HANDLE, tx_buf, s3d_rx, len)"),
+    ("    uint8_t tx_dummy = 0;\n", "    SCB_CleanDCache_by_Addr(s3d_tx_zero, (int32_t)sizeof(s3d_tx_zero));\n"),
+    ("HAL_SPI_TransmitReceive_DMA(&NCP_SPI_HANDLE, &tx_dummy, rx_buf, len)", "HAL_SPI_TransmitReceive_DMA(&NCP_SPI_HANDLE, s3d_tx_zero, s3d_rx, len)"),
+    ("void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)\n{\n  /* USER CODE BEGIN HAL_SPI_TxRxCpltCallback_1 */\n\n  /* USER CODE END HAL_SPI_TxRxCpltCallback_1 */\n  if (hspi == &NCP_SPI_HANDLE)\n  {\n    spi_port_transaction_complete_cb();", "void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)\n{\n  /* USER CODE BEGIN HAL_SPI_TxRxCpltCallback_1 */\n\n  /* USER CODE END HAL_SPI_TxRxCpltCallback_1 */\n  if (hspi == &NCP_SPI_HANDLE)\n  {\n    if (s3d_rx_dest != NULL)\n    {\n      SCB_InvalidateDCache_by_Addr(s3d_rx, (int32_t)((s3d_rx_len + 31U) & ~31U));\n      (void)spi_port_memcpy(s3d_rx_dest, s3d_rx, s3d_rx_len);\n      s3d_rx_dest = NULL;\n    }\n    spi_port_transaction_complete_cb();"),
+    ("    Error_Handler();\n", "    s3d_rx_dest = NULL;\n    s3d_spi_erreurs++;\n    s3d_spi_dernier_code = hspi->ErrorCode;\n"),
+]:
+    if _g.count(old) != 1:
+        sys.exit(f"spi_port.c : motif attendu une fois, vu {_g.count(old)} : {old}")
+    _g = _g.replace(old, new)
+sp.write_text(_f + _g)
+
+it = dst / "FSBL/Core/Src/stm32n6xx_it.c"
+patch(it, [("/* USER CODE BEGIN Includes */\n", "/* USER CODE BEGIN Includes */\n#include \"s3d_boite_noire.h\"\n")] + [
+    (f"  /* USER CODE BEGIN {n}_IRQn 0 */\n", f"  /* USER CODE BEGIN {n}_IRQn 0 */\n  s3d_faute({c}, SCB->CFSR, SCB->BFAR);\n")
+    for n, c in (("HardFault", "S3D_HARDFAULT"), ("MemoryManagement", "S3D_MEMMANAGE"), ("BusFault", "S3D_BUSFAULT"),
+                 ("UsageFault", "S3D_USAGEFAULT"), ("SecureFault", "S3D_SECUREFAULT"))])
+patch(dst / "FSBL/Core/Src/main.c", [
+    ("/* USER CODE BEGIN Includes */\n", "/* USER CODE BEGIN Includes */\n#include \"s3d_boite_noire.h\"\n"),
+    ("  /* USER CODE BEGIN Error_Handler_Debug */\n", "  /* USER CODE BEGIN Error_Handler_Debug */\n  s3d_faute(S3D_ERROR_HANDLER, 0U, (uint32_t)__builtin_return_address(0));\n"),
+])
+patch(dst / "FSBL/Core/Inc/FreeRTOSConfig.h", [
+    ("#define configASSERT( x ) if (!(x)) {(void)taskDISABLE_INTERRUPTS(); for( ;; ){}}",
+     "extern void s3d_faute(uint32_t code, uint32_t valeur, uint32_t adresse);\n"
+     "#define configASSERT( x ) if (!(x)) { s3d_faute(6U, __LINE__, (uint32_t)__builtin_return_address(0)); }"),
+])
+
 links = ""
-for f in ("scan3d_demo.c", "lcd_status.c", "s3d_decouverte.c", "scan3d_camera_imx335.c",
+for f in ("scan3d_demo.c", "lcd_status.c", "s3d_decouverte.c", "scan3d_camera_imx335.c", "s3d_boite_noire.c",
           *[c.rsplit("/", 1)[1] for c in CAM_C], "stm32n6570_discovery_lcd.c", "font24.c", "font20.c", "font16.c"):
     links += (f"\t\t<link>\n\t\t\t<name>Application/User/Appli/App/{f}</name>\n\t\t\t<type>1</type>\n"
               f"\t\t\t<locationURI>PARENT-2-PROJECT_LOC/FSBL/Appli/App/{f}</locationURI>\n\t\t</link>\n")

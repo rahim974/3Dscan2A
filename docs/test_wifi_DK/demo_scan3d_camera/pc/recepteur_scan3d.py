@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Récepteur PC des trames lidar simulées envoyées par le DK (démo Scanner 3D).
 
-Usage :  python3 recepteur_scan3d.py [port] [--save dossier] [--secret CODE] [--dk IP]
+Usage :  python3 recepteur_scan3d.py [port] [--save dossier] [--secret CODE] [--dk IP] [--web]
   - répond à la découverte du DK en UDP (port 5003), avec le code secret de
     wifi_secrets.h (SCAN3D_SECRET) : --secret CODE, ou variable d'environnement
     SCAN3D_SECRET. Le DK ne se connecte qu'à un PC qui connaît ce code ;
+  - --secrets FICHIER : prend le code dans un wifi_secrets.h ;
+  - --web : interface en direct sur http://127.0.0.1:8080 (voir interface_scan3d.py) ;
   - écoute en TCP (port 5002 par défaut) ;
   - vérifie chaque trame (en-tête "S3DF", taille, numéros consécutifs) ;
   - affiche chaque seconde : trames/s, débit, trames perdues, distance au centre ;
@@ -24,6 +26,16 @@ args = sys.argv[1:]
 secret = os.environ.get("SCAN3D_SECRET")
 if "--secret" in args:
     i = args.index("--secret"); secret = args[i + 1]; del args[i:i + 2]
+if "--secrets" in args:
+    i = args.index("--secrets")
+    _m = re.search(r'^#define\s+SCAN3D_SECRET\s+"([^"]+)"', pathlib.Path(args[i + 1]).expanduser().read_text(), re.M)
+    if not _m:
+        sys.exit(f"SCAN3D_SECRET introuvable dans {args[i + 1]}")
+    secret = _m[1]; del args[i:i + 2]
+web = None
+if "--web" in args:
+    args.remove("--web")
+    import interface_scan3d as web
 dk_ip = None   # --dk IP : balise aussi envoyée en direct, si le partage ne relaie pas la diffusion
 if "--dk" in args:
     i = args.index("--dk"); dk_ip = args[i + 1]; del args[i:i + 2]
@@ -86,15 +98,25 @@ def voisins():
 
 
 def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
-    u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    u.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    u.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    u.bind(("0.0.0.0", PORT_DECOUVERTE))
-    u.settimeout(1.0)
+    def ouvrir():
+        u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        u.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        u.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        u.bind(("0.0.0.0", PORT_DECOUVERTE))
+        u.settimeout(1.0)
+        return u
+    u = ouvrir()
+    ouverte = time.monotonic()
     balise = b"S3DB" + struct.pack("<H", port_tcp)
     deja = set()
     prochaine = 0.0
     while True:
+        # Socket refaite toutes les 15 s tant que le DK n'est pas connecté : après une longue
+        # veille du Mac, l'ancienne ne menait plus à une connexion, une neuve si.
+        if not connecte.is_set() and time.monotonic() - ouverte >= 15.0:
+            u.close()
+            u = ouvrir()
+            ouverte = time.monotonic()
         # Pas pendant le flux (le module Wi-Fi est fragile), et au plus une fois toutes les
         # 2 s : un message reçu ne doit pas relancer un balayage.
         if not connecte.is_set() and time.monotonic() >= prochaine:
@@ -109,12 +131,18 @@ def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
         except socket.timeout:
             continue
         if len(msg) == 20 and msg[:4] == b"S3DQ":
-            u.sendto(b"S3DA" + struct.pack("<H", port_tcp) + preuve(secret_txt, msg[4:], port_tcp), src)
+            try:
+                u.sendto(b"S3DA" + struct.pack("<H", port_tcp) + preuve(secret_txt, msg[4:], port_tcp), src)
+            except OSError as e:
+                print(f"Découverte : réponse à {src[0]} impossible ({e})")
+                continue
             if src[0] not in deja:
                 print(f"Découverte : DK {src[0]} trouvé, réponse envoyée (TCP {port_tcp})")
                 deja.add(src[0])
 
 
+if web:
+    web.demarrer()
 if secret:
     threading.Thread(target=decouverte, args=(secret, port), daemon=True).start()
     print(f"Découverte active sur le port UDP {PORT_DECOUVERTE}")
@@ -162,6 +190,8 @@ while True:
     c, addr = srv.accept()
     print(f"DK connecté depuis {addr[0]}")
     connecte.set()
+    if web:
+        web.maj(connecte=True, dk=addr[0], debut=time.time(), connexions=web.etat["connexions"] + 1)
     c.settimeout(5.0)   # plus rien depuis 5 s : connexion morte, on attend la suivante
     f = Flux(c)
     t0 = t_ref = time.time(); n = n_ref = 0; octets = oct_ref = 0
@@ -173,6 +203,8 @@ while True:
                 f.buf[0:0] = struct.pack("<4sIIHHI", magic, idx, t_ms, w, h, size)
                 jetes, nuls = f.resync()
                 resyncs += 1; parasites += jetes
+                if web:
+                    web.maj(abimees=web.etat["abimees"] + 1)
                 print(f"  ! flux désaligné après la trame {dernier} : {jetes} octets jetés "
                       f"(dont {nuls} nuls) avant le prochain en-tête")
                 continue
@@ -180,6 +212,8 @@ while True:
             if dernier is not None and idx != dernier + 1:
                 perdues += idx - dernier - 1
             dernier = idx; n += 1; octets += HDR.size + size
+            if web:
+                web.nouvelle_trame(idx, w, h, payload)
             now = time.time()
             if now - t_ref >= 1.0:
                 dt = now - t_ref
@@ -187,6 +221,9 @@ while True:
                 print(f"[{now - t0:6.1f} s] trame {idx:6d} | {(n - n_ref) / dt:5.1f} trames/s | "
                       f"{(octets - oct_ref) * 8 / dt / 1e6:5.2f} Mbit/s | perdues {perdues} | "
                       f"resync {resyncs} | {w}x{h} | centre {centre} mm")
+                if web:
+                    web.maj(tps=(n - n_ref) / dt, mbps=(octets - oct_ref) * 8 / dt / 1e6, trame=idx,
+                            recues=web.etat["recues"] + n - n_ref, centre=centre)
                 t_ref, n_ref, oct_ref = now, n, octets
             if save_dir and now - t_save >= 5.0:
                 save_csv(w, h, payload, save_dir / "derniere_trame.csv"); t_save = now
@@ -197,3 +234,5 @@ while True:
               f"resynchronisations {resyncs} ({parasites} octets jetés).")
         c.close()
         connecte.clear()
+        if web:
+            web.maj(connecte=False)
