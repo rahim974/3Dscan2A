@@ -210,7 +210,7 @@ Un réseau de neurones (par exemple Depth Anything) reçoit *une* photo et estim
 
 *Essai.* Depth Anything V2 Small (Core ML, modèle de 49,8 Mo publié par Apple, licence Apache 2.0) sur cinq photos du kit, sur le Mac : environ 35 ms par photo après chargement, matrice de 518 × 392 valeurs. Programme : `reconstruction_3d/profondeur_photo.swift`.
 
-#figure(image("img_seance_0112/profondeur_monoculaire.jpg", width: 92%), caption: [Deux matrices de profondeur du casque, chacune devinée à partir d'une seule photo (rouge = proche, bleu = loin). Contours nets, mais aucune échelle.])
+#figure(image("img_seance_0112/profondeur_monoculaire.jpg", width: 92%), caption: [Profondeur du casque devinée à partir d'une seule photo (rouge = proche, bleu = loin, sans échelle). À gauche, matrice de l'IA, 518 × 392. À droite, la même réduite à 54 × 42, la taille du lidar.])
 
 #limite[Contours de l'objet très nets, y compris sur un objet noir et brillant. Mais chaque photo a sa propre échelle, et aucune distance n'a été vérifiée. Ce modèle est celui du Mac : rien n'indique qu'une version tienne sur le NPU.]
 
@@ -231,7 +231,7 @@ Dans le prototype A, le lidar *mesure* une matrice de 54 × 42 distances (2 268 
 - le lidar donne *peu de points*, mais chacun est une *vraie distance mesurée en millimètres* ;
 - l'IA donne *beaucoup de points*, mais ce sont des *profondeurs devinées et relatives*, sans unité.
 
-D'où l'idée : *le lidar apporte l'échelle, l'IA le détail*. La carte de l'IA peut aussi être réduite à 54 × 42 (pas encore fait), pour voir à quoi ressemblerait une « matrice lidar » vue par l'IA et préparer la comparaison avec le vrai capteur.
+D'où l'idée : *le lidar apporte l'échelle, l'IA le détail*. La carte de l'IA a aussi été réduite à 54 × 42 (figure précédente) : on voit à quoi ressemblerait une « matrice lidar » vue par l'IA. Les coques restent bien visibles, les parties fines de l'arceau se mélangent au fond. C'est la base de la comparaison avec le vrai capteur.
 
 *Rôle de la caméra et de l'IA embarquée (NPU).* L'IA doit travailler *avec* la matrice du lidar : détourer l'objet pour ne garder que ses points, puis affiner la matrice à l'aide de l'image. La caméra apporte aussi la couleur. Il faudra calibrer la position relative du lidar et de la caméra. La photogrammétrie reste utile comme point de comparaison.
 

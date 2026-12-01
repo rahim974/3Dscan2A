@@ -11,3 +11,14 @@ swiftc -O reconstruire.swift -o reconstruire
 ```
 
 Conseils : objet mat et texturé, fond à motifs, lumière diffuse, 30 à 40 vues sur deux hauteurs.
+
+## Profondeur à partir d'une seule photo
+
+`profondeur_photo.swift` (Depth Anything V2 Small, Core ML) : photo, profondeur relative 518x392, et la
+même réduite à 54x42 (taille du lidar), avec un CSV. Valeurs sans échelle (1 = proche), pas des mm.
+Le modèle (49,8 Mo, Apache 2.0) est à télécharger : huggingface.co/apple/coreml-depth-anything-v2-small.
+
+```bash
+swiftc -O profondeur_photo.swift -o profondeur_photo
+./profondeur_photo DepthAnythingV2SmallF16.mlpackage sortie photo1.png
+```
