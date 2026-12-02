@@ -158,12 +158,14 @@ def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
         # Pas pendant le flux (le module Wi-Fi est fragile), et au plus une fois toutes les
         # 2 s : un message reçu ne doit pas relancer un balayage.
         if not connecte.is_set() and time.monotonic() >= prochaine:
-            for cible in [cible_balise, *voisins(), *([dk_ip] if dk_ip else [])]:
-                for s in (u, v):
-                    try:
-                        s.sendto(balise, (cible, PORT_DECOUVERTE))
-                    except OSError:
-                        pass   # pas de réseau, ou adresse sans machine : on continue
+            # Balise envoyée seulement depuis le port quelconque (v), en direct à chaque adresse :
+            # c'est ce qui a marché à chaque essai le 02/12, alors que la question du DK vers le
+            # port 5003 se perdait (cause non trouvée). u (port 5003) reste à l'écoute.
+            for cible in [*voisins(), *([dk_ip] if dk_ip else [])]:
+                try:
+                    v.sendto(balise, (cible, PORT_DECOUVERTE))
+                except OSError:
+                    pass   # pas de réseau, ou adresse sans machine : on continue
             prochaine = time.monotonic() + 2.0
         try:
             prets = select.select([u, v], [], [], 1.0)[0]
