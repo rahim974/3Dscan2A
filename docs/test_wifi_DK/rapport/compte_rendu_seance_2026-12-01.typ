@@ -67,9 +67,10 @@ Le kit STM32N6570-DK, avec la carte Wi-Fi X-NUCLEO-67W61M1, envoie des trames de
   - *Caméra IMX335 et Wi-Fi ensemble* : 30 images/s, 0 image perdue pendant les relevés.
   - *Photos* 800 × 600 envoyées par le kit, *interface en direct* sur le Mac.
   - *Première reconstruction 3D*, par photogrammétrie : 29 photos sur 30 placées.
+  - *Le kit crée son propre Wi-Fi* : environ *88 trames/s régulières* et 0 trame abîmée, contre environ 31 trames/s en rafales via le partage d'un iPhone.
 ]
 
-#limite[Il reste des erreurs sur le bus SPI du module Wi-Fi (coupures, trames abîmées), cause non établie. Première piste : la carte Wi-Fi ne s'enfonce pas à fond, gênée par le port USB-C.]
+#limite[Des erreurs sur le bus SPI du module Wi-Fi ont été vues (coupures, trames abîmées). La carte Wi-Fi ne s'enfonçait pas à fond, gênée par la fiche du câble ST-LINK : le kit est maintenant alimenté par USB1 (voir étape 5).]
 
 #outline(title: "Sommaire", indent: 1.2em, depth: 1)
 
@@ -80,7 +81,7 @@ Le kit STM32N6570-DK, avec la carte Wi-Fi X-NUCLEO-67W61M1, envoie des trames de
   [STM32N6570-DK], [Kit : STM32N6 (Cortex-M55, NPU), écran 5", caméra IMX335, ST-LINK.],
   [X-NUCLEO-67W61M1], [Module Wi-Fi ST67W611M1 (firmware 2.0.89, non modifié), SPI à 40 MHz. Module prévu sur la carte fille A.],
   [Mac M1 (8 Go)], [Compilation, flash, récepteur des trames, interface, reconstruction.],
-  [Téléphone, batterie], [Partage Wi-Fi 2,4 GHz ; alimentation du kit par l'USB-C du ST-LINK.],
+  [Téléphone, batterie], [Partage Wi-Fi 2,4 GHz au début, remplacé par le point d'accès du kit (étape 5) ; batterie USB-C.],
 )
 
 Pour flasher : BOOT1 côté H, couper l'USB, flasher à `0x70000000`, remettre BOOT1 côté L, couper l'USB. Le code est dans `docs/test_wifi_DK/demo_scan3d_camera/` (branche `module-wifi`) ; `creer_projet_scan3d.py` recrée le projet. Les mots de passe ne figurent pas ici.
@@ -144,6 +145,28 @@ Le récepteur (`recepteur_scan3d.py --web`) affiche en direct, sur le Mac seulem
 #figure(image("img_seance_0112/interface.jpg", width: 78%), caption: [Interface en direct, kit sur batterie. La carte de profondeur est simulée.])
 
 #pagebreak()
+= Étape 5 : le kit crée son propre réseau Wi-Fi
+
+*Avant.* Le Mac et le kit passaient par le partage de connexion d'un iPhone. Chaque trame traverse donc deux fois l'air (kit vers iPhone, puis iPhone vers Mac), et l'iPhone met parfois son partage en veille. Le débit montait et descendait sans cesse : trous de 2 à 3 s, puis rafales.
+
+*Carte Wi-Fi bien enfoncée.* La fiche du câble branché sur le port ST-LINK (CN6) empêchait la carte Wi-Fi de descendre à fond sur les connecteurs Arduino. Le kit est maintenant alimenté par *USB1* (CN18), qui est dégagé. Il faut pour cela déplacer le *capuchon (cavalier) JP2*, sur la face des connecteurs Arduino, près du port ST-LINK : broches 1-2 (5V_STLK) pour le ST-LINK, *3-4 (5V_USB_SNK) pour USB1*. Pour flasher, on remet le capuchon sur 1-2 et on rebranche le ST-LINK. Résultat : plus de déconnexion, mais le débit restait irrégulier. Le contact n'était donc pas la cause des trous.
+
+*Point d'accès.* Le module ST67W611M1 sait créer un réseau (`W6X_WiFi_AP_Start`, jusqu'à 4 appareils). Le kit crée maintenant le réseau *Scan3D-DK* (WPA2, canal 6). Le Mac s'y connecte, puis la recherche du PC et l'interface marchent sans changement. Le mode « client d'un réseau existant » a été retiré du firmware.
+
+#tab((1.6fr, 1fr, 1fr),
+  [*Même endroit, kit sur USB1*], [*Partage iPhone*], [*Point d'accès du kit*],
+  [Trames reçues], [5 182 en 168 s], [11 500 en 131 s],
+  [Moyenne], [≈ 31 trames/s, en rafales], [*≈ 88 trames/s*, régulier],
+  [Trames abîmées], [4], [*0*],
+  [Déconnexions], [0], [0],
+)
+
+#resultat[Le relais par l'iPhone était la cause des trous. Le kit en point d'accès donne près de 3 fois plus de trames, de façon régulière, et marche sans aucun réseau (salle, démonstration).]
+
+#limite[Tant qu'il est sur Scan3D-DK, le Mac n'a plus Internet par le Wi-Fi. La portée dépend de la petite antenne du module : non mesurée. Ces chiffres sont obtenus avec un capteur simulé sans cadence imposée, pour mesurer la marge.]
+
+*Cadence normale.* Le capteur simulé est revenu à *30 trames/s* par défaut, la cadence visée du lidar (la commande `s3d_cadence 1` retire la limite pour un test de marge). Essai : 29,8 trames/s, 2,17 Mbit/s, courbe plate, 0 trame abîmée. Le kit ne redémarre plus tant qu'aucun appareil n'est connecté à Scan3D-DK.
+
 = Comment la mémoire est découpée <memoire>
 
 Le STM32N6 n'a pas de Flash interne : le programme est rangé dans la Flash externe, copié en RAM au démarrage, puis exécuté en RAM. Tailles relevées sur le firmware actuel.
@@ -237,12 +260,12 @@ D'où l'idée : *le lidar apporte l'échelle, l'IA le détail*. La carte de l'IA
 
 = Reste à faire
 
-+ Essai avec barrettes empilables Arduino, puis une heure immobile sur batterie.
++ Une heure immobile sur batterie en point d'accès ; mesurer la portée (1, 5, 10 m).
 + Vrai lidar à la place des trames simulées, calibration avec la caméra.
 + Choisir un premier réseau (détourage conseillé) et libérer la mémoire du NPU.
 + Comparer la profondeur devinée à des distances mesurées ; refaire la photogrammétrie avec un objet texturé et une mesure de référence.
 + Mettre à jour le README de `demo_scan3d_camera` ; vérifier la hauteur de la carte fille au-dessus de l'USB-C.
-+ Changer le mot de passe du partage, qui a circulé en clair dans les échanges.
++ Changer le mot de passe du réseau Scan3D-DK, qui a circulé en clair dans les échanges.
 
 = Annexe : commandes
 

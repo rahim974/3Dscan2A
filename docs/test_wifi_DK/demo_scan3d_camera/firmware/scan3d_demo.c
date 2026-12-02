@@ -68,7 +68,7 @@ _Static_assert(sizeof(SCAN3D_SECRET) > 8U, "SCAN3D_SECRET : au moins 8 caractèr
 #define PAYLOAD_SIZE        (SCAN_W * SCAN_H * ZONE_BYTES)
 #define HEADER_SIZE         20U
 #define FRAME_SIZE          (HEADER_SIZE + PAYLOAD_SIZE)
-#define FRAME_PERIOD_MS     33U          /* ~30 trames/s */
+#define FRAME_PERIOD_MS     33U          /* ~30 trames/s, cadence visée du lidar */
 #define LCD_PERIOD_MS       250U
 #define ECRAN_PERIOD_MS     50U
 #define BOUTON_PERIOD_MS    20U          /* lecture du bouton, tâche à part */
@@ -91,9 +91,22 @@ _Static_assert(sizeof(SCAN3D_SECRET) > 8U, "SCAN3D_SECRET : au moins 8 caractèr
 #ifndef SCAN3D_ECRAN
 #define SCAN3D_ECRAN 1
 #endif
-#ifndef SCAN3D_RSSI_PENDANT_ENVOI
-#define SCAN3D_RSSI_PENDANT_ENVOI 0
+/* Réseau : la carte crée son propre Wi-Fi (point d'accès SCAN3D_AP_SSID) et le PC s'y
+ * connecte, sans box ni partage de connexion. Essai du 02/12 : environ 88 trames/s
+ * régulières, contre environ 31 trames/s en rafales via le partage d'un iPhone. */
+#ifndef SCAN3D_AP_SSID
+#define SCAN3D_AP_SSID "Scan3D-DK"
 #endif
+#if !defined(SCAN3D_AP_PASSWORD) && defined(SCAN3D_WIFI_PASSWORD)
+#define SCAN3D_AP_PASSWORD SCAN3D_WIFI_PASSWORD   /* anciens fichiers secrets */
+#endif
+#ifndef SCAN3D_AP_PASSWORD
+#error "wifi_secrets.h : définir SCAN3D_AP_PASSWORD (mot de passe du réseau Scan3D-DK)."
+#endif
+#ifndef SCAN3D_AP_CANAL
+#define SCAN3D_AP_CANAL 6U
+#endif
+_Static_assert(sizeof(SCAN3D_AP_PASSWORD) > 8U, "SCAN3D_AP_PASSWORD : au moins 8 caractères (WPA2)");
 
 /* Priorités : la tâche réseau tourne à la même priorité que la tâche iperf de ST (40,
  * au-dessus des tâches du pilote W6X à 24) : iperf tient 60 s sans décrochage alors
@@ -116,7 +129,7 @@ static volatile uint32_t taille_envoi = 1520U;     /* commande console : s3d_blo
  * dernière trame dès que l'envoi précédent est fini (~30 trames/s, ~2,2 Mbit/s).
  * Avec des pauses de 33 ms entre trames, le module (firmware 2.0.89) décroche en 3 à 25 s ;
  * en continu (comme iperf), 333 s sans aucun décrochage (essai du 24/11/2026). */
-static volatile uint32_t periode_ms = 1U;             /* commande console : s3d_cadence <ms> */
+static volatile uint32_t periode_ms = FRAME_PERIOD_MS;             /* commande console : s3d_cadence <ms> */
 #ifndef SCAN3D_MOTIF_DEFAUT
 #define SCAN3D_MOTIF_DEFAUT 0
 #endif
@@ -236,57 +249,43 @@ static void message(const char *msg, LcdNiveau_t niv)
 
 static int wifi_connect(void)
 {
-  W6X_WiFi_Connect_Opts_t opts = {0};
-  W6X_WiFi_StaStateType_e state = W6X_WIFI_STATE_STA_OFF;
-  W6X_WiFi_Connect_t cd = {0};
-  uint8_t ip[4] = {0}, gw[4] = {0}, mask[4] = {0};
+  /* Démarré une seule fois ; ensuite on relit seulement l'IP de la carte. */
+  static uint8_t ap_demarre = 0U;
+  uint8_t ip[4] = {0}, mask[4] = {0};
   W6X_Status_t r;
 
-  st.wifi = "connexion..."; st.wifi_niv = LCD_ATTENTION; strcpy(st.ip, "-"); st.rssi_dbm = 0;
-  message("Connexion au Wi-Fi...", LCD_ATTENTION);
+  st.wifi = "demarrage..."; st.wifi_niv = LCD_ATTENTION; strcpy(st.ip, "-"); st.rssi_dbm = 0;
+  message("Demarrage du point d'acces Wi-Fi...", LCD_ATTENTION);
 
-  r = APPEL(W6X_WiFi_Station_GetState(&state, &cd));
-  if (r != W6X_STATUS_OK)
+  if (ap_demarre == 0U)
   {
-    ncp_echec("GetState");
-    st.wifi = "module muet"; st.wifi_niv = LCD_ERREUR;
-    return -1;
-  }
-  if (state != W6X_WIFI_STATE_STA_GOT_IP)
-  {
-    strncpy((char *)opts.SSID, SCAN3D_WIFI_SSID, W6X_WIFI_MAX_SSID_SIZE);
-    strncpy((char *)opts.Password, SCAN3D_WIFI_PASSWORD, W6X_WIFI_MAX_PASSWORD_SIZE);
-    r = APPEL(W6X_WiFi_Connect(&opts));
+    W6X_WiFi_ApConfig_t ap = {0};
+    strncpy((char *)ap.SSID, SCAN3D_AP_SSID, W6X_WIFI_MAX_SSID_SIZE);
+    strncpy((char *)ap.Password, SCAN3D_AP_PASSWORD, W6X_WIFI_MAX_PASSWORD_SIZE);
+    ap.Security = W6X_WIFI_AP_SECURITY_WPA2_PSK;
+    ap.Channel = SCAN3D_AP_CANAL;
+    ap.MaxConnections = 2U;
+    ap.Protocol = W6X_WIFI_PROTOCOL_11AX;
+    r = APPEL(W6X_WiFi_AP_Start(&ap));
     if (r != W6X_STATUS_OK)
     {
-      LogWarn("Scan3D: W6X_WiFi_Connect = %d\n", (int)r);
-      st.wifi = "echec"; st.wifi_niv = LCD_ERREUR;
+      LogWarn("Scan3D: W6X_WiFi_AP_Start = %d\n", (int)r);
+      st.wifi = "echec AP"; st.wifi_niv = LCD_ERREUR;
       return -1;
     }
-    for (uint32_t i = 0; i < 40U; i++)   /* DHCP : jusqu'à 20 s */
-    {
-      APPEL(W6X_WiFi_Station_GetState(&state, &cd));
-      if (state == W6X_WIFI_STATE_STA_GOT_IP) break;
-      vTaskDelay(pdMS_TO_TICKS(500));
-    }
+    ap_demarre = 1U;
   }
-  if (state != W6X_WIFI_STATE_STA_GOT_IP)
-  {
-    st.wifi = "pas d'IP"; st.wifi_niv = LCD_ERREUR;
-    return -1;
-  }
-  r = APPEL(W6X_Net_Station_GetIPAddress(ip, gw, mask));
+  r = APPEL(W6X_Net_AP_GetIPAddress(ip, mask));
   if (r != W6X_STATUS_OK)
   {
-    ncp_echec("GetIPAddress");
+    ncp_echec("AP_GetIPAddress");
     st.wifi = "module muet"; st.wifi_niv = LCD_ERREUR;
     return -1;
   }
   snprintf(st.ip, sizeof(st.ip), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
   memcpy(ip_dk, ip, 4U);
-  st.rssi_dbm = cd.Rssi;
-  st.wifi = "connecte"; st.wifi_niv = LCD_OK;
-  LogInfo("Scan3D: Wi-Fi OK, IP %s, RSSI %" PRIi32 "\n", st.ip, st.rssi_dbm);
+  st.wifi = "point d'acces"; st.wifi_niv = LCD_OK;
+  LogInfo("Scan3D: point d'acces %s actif, IP %s\n", SCAN3D_AP_SSID, st.ip);
   return 0;
 }
 
@@ -398,7 +397,17 @@ static int decouvrir_pc(void)
     /* PC pas encore trouvé : on garde la socket en écoute (arrêter et relancer le serveur UDP
      * à chaque tour finissait en « Failed to stop the server » et en socket perdue). Après
      * 30 s environ, on relance tout : c'est ce qui a débloqué la liaison à l'essai. */
-    if (++tours >= DECOUVERTE_TOURS_MAX)
+    /* Point d'accès : tant qu'aucun appareil n'est connecté au réseau Scan3D-DK, attendre
+     * sans relancer (relancer recrée le réseau et chasse le Mac qui essaie de s'y joindre). */
+    W6X_WiFi_Connected_Sta_t stations = {0};
+    W6X_Status_t rs = APPEL(W6X_WiFi_AP_ListConnectedStations(&stations));
+    if ((rs == W6X_STATUS_OK) && (stations.Count == 0U))
+    {
+      tours = 0U;
+      st.lien = "attente du PC"; st.lien_niv = LCD_ATTENTION;
+      message("Connecter le PC au Wi-Fi " SCAN3D_AP_SSID, LCD_ATTENTION);
+    }
+    else if (++tours >= DECOUVERTE_TOURS_MAX)
     {
       LogWarn("Scan3D: PC introuvable depuis %lu tours, relance\n", (unsigned long)tours);
       vTaskDelay(pdMS_TO_TICKS(300));
@@ -558,7 +567,7 @@ static void tache_reseau(void *arg)
     message("Envoi des trames 54x42 au PC", LCD_OK);
     LogInfo("Scan3D: connecté au PC %s\n", ligne_pc);
 
-    uint32_t t_ref = HAL_GetTick(), f_ref = st.trames, t_rssi = HAL_GetTick();
+    uint32_t t_ref = HAL_GetTick(), f_ref = st.trames;
     uint64_t octets = 0, o_ref = 0;
 
     for (;;)
@@ -622,14 +631,6 @@ static void tache_reseau(void *arg)
         st.debit_kbps = (uint32_t)(((octets - o_ref) * 8U) / dt);   /* bits/ms = kbit/s */
         st.trames_par_s_x10 = ((st.trames - f_ref) * 10000U) / dt;
         t_ref = now; f_ref = st.trames; o_ref = octets;
-      }
-      if (SCAN3D_RSSI_PENDANT_ENVOI && (now - t_rssi >= 3000U))
-      {
-        W6X_WiFi_StaStateType_e state;
-        W6X_WiFi_Connect_t cd = {0};
-        W6X_Status_t r = APPEL(W6X_WiFi_Station_GetState(&state, &cd));
-        if (r == W6X_STATUS_OK) st.rssi_dbm = cd.Rssi;
-        t_rssi = now;
       }
     }
     (void)APPEL(W6X_Net_Close(s));
@@ -813,7 +814,7 @@ void Scan3D_Start(void)
 #else
   snprintf(ligne_pc, sizeof(ligne_pc), "recherche...");
 #endif
-  st.ssid = SCAN3D_WIFI_SSID;
+  st.ssid = "AP " SCAN3D_AP_SSID;
   st.pc = ligne_pc;
   st.lien = "-"; st.lien_niv = LCD_DISCRET;
   st.wifi = "-"; st.wifi_niv = LCD_DISCRET;

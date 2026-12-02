@@ -23,7 +23,7 @@ Cette version part de la v7 (`../demo_scan3d/`, qui n'est pas modifiée). Le flu
 ```bash
 cd x-cube-st67w61      # v1.3.0, déjà porté au DK par port_STM32N6570-DK.py
 cp <repo>/docs/test_wifi_DK/demo_scan3d_camera/firmware/wifi_secrets_template.h ~/wifi_secrets_cam.h
-# remplir SSID, mot de passe et SCAN3D_SECRET (au moins 8 caractères)
+# remplir le mot de passe du réseau Scan3D-DK et SCAN3D_SECRET (au moins 8 caractères chacun)
 python3 <repo>/docs/test_wifi_DK/demo_scan3d_camera/creer_projet_scan3d.py . ~/wifi_secrets_cam.h
 ```
 
@@ -55,7 +55,7 @@ Tout passe par le port UDP 5003, avec quatre messages :
 | PC vers DK | `S3DA` + port TCP + preuve (16 octets) | preuve = HMAC-SHA256(code, `S3DA` + nonce + port), tronquée |
 | DK vers PC | connexion TCP | seulement si la preuve est bonne |
 
-- **Sécurité.** Avoir le script ne suffit pas : sans le bon code, le DK refuse la réponse. Il affiche alors « Un PC repond avec un mauvais code secret ». Le nonce change à chaque recherche, donc rejouer une ancienne réponse ne marche pas. Il faut aussi déjà être sur le réseau Wi-Fi, par exemple le partage « Scan3d » protégé en WPA2.
+- **Sécurité.** Avoir le script ne suffit pas : sans le bon code, le DK refuse la réponse. Il affiche alors « Un PC repond avec un mauvais code secret ». Le nonce change à chaque recherche, donc rejouer une ancienne réponse ne marche pas. Il faut aussi déjà être sur le réseau Wi-Fi Scan3D-DK, créé par le kit et protégé en WPA2.
 - **Limite.** Les trames lidar passent en clair. Quelqu'un connecté au même réseau peut les lire, comme avec la v7.
 - **Pourquoi le Mac balaie.** Le DK ne diffuse rien : avec le pilote W6X 1.3.0, une socket UDP liée n'émet que vers un pair qui lui a déjà écrit. À l'essai, une balise diffusée n'a pas eu de réponse, une balise directe si. L'option `--dk IP` du récepteur ajoute une adresse précise.
 - **Sockets.** `W6X_Net_Close` ne ferme pas une socket UDP en écoute : le firmware vide la socket puis appelle `W6X_Net_Shutdown`. Sans cela, il n'y avait plus de socket libre et la carte redémarrait au bout d'environ 75 s.
@@ -102,7 +102,8 @@ Rien ne change par rapport à la v7 : framebuffers en AXISRAM3-6, mêmes broches
 
 - **Testé sur PC.** `sh pc/test_decouverte.sh` : SHA-256 et HMAC comparés à Python, bon code accepté, mauvais code refusé. Les trois essais passent.
 - **Compilé.** STM32CubeIDE 2.2.0 en ligne de commande, x-cube-st67w61 v1.3.0, Release : 0 erreur, 0 avertissement.
-- **Essayé sur la carte (partage iPhone, 172.20.10.0/28).** Le DK trouve le Mac sans IP compilée et le flux démarre : environ 24 à 29 trames/s, 1,75 à 2,1 Mbit/s. Le bouton USER1 compte tous les appuis depuis que PC13 est en pull-down, comme dans le BSP ST (avant, un seul appui était vu).
+- **Réseau (02/12).** Le kit crée son propre Wi-Fi « Scan3D-DK » (point d'accès, WPA2, canal 6) : le Mac s'y connecte, sans box ni partage. Mesuré au même endroit : environ 88 trames/s régulières et 0 trame abîmée, contre environ 31 trames/s en rafales via le partage d'un iPhone. Alimenter le kit par USB1 (capuchon JP2 sur 3-4) pour que la fiche du câble ST-LINK ne gêne pas la carte Wi-Fi ; capuchon sur 1-2 pour flasher.
+- **Essayé sur la carte (partage iPhone, 172.20.10.0/28, avant le point d'accès).** Le DK trouve le Mac sans IP compilée et le flux démarre : environ 24 à 29 trames/s, 1,75 à 2,1 Mbit/s. Le bouton USER1 compte tous les appuis depuis que PC13 est en pull-down, comme dans le BSP ST (avant, un seul appui était vu).
 
 ### Défauts ouverts
 

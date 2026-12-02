@@ -3,8 +3,10 @@
 #ifndef WIFI_SECRETS_H
 #define WIFI_SECRETS_H
 
-#define SCAN3D_WIFI_SSID      "NomDuReseau"     /* réseau 2,4 GHz uniquement */
-#define SCAN3D_WIFI_PASSWORD  "MotDePasse"
+/* La carte crée son propre réseau Wi-Fi (point d'accès, WPA2, canal 6) ; le PC s'y
+ * connecte avec ce mot de passe. Pas besoin de box ni de partage de connexion. */
+#define SCAN3D_AP_SSID        "Scan3D-DK"
+#define SCAN3D_AP_PASSWORD    "MotDePasse"      /* au moins 8 caractères */
 
 /* Découverte du PC (par défaut) : le DK cherche le PC sur le réseau et ne se connecte
  * qu'à celui qui connaît ce code. Le même code est donné au récepteur :
@@ -12,8 +14,8 @@
  * Au moins 8 caractères ; choisir un code propre à l'équipe, pas le mot de passe Wi-Fi. */
 #define SCAN3D_SECRET         "ChangerCeCode2026"
 
-/* Option : IP fixe du PC, comme la v7 (la découverte est alors désactivée).
- * Décommenter seulement si la découverte ne marche pas sur votre réseau. */
+/* Option : IP fixe du PC (la découverte est alors désactivée).
+ * Décommenter seulement si la découverte ne marche pas. */
 /* #define SCAN3D_PC_IP       "192.168.1.10" */
 /* #define SCAN3D_PC_PORT     5002 */
 
