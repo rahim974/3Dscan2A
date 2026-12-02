@@ -36,6 +36,10 @@ python3 pc/recepteur_scan3d.py 5002 --secret "<le code de wifi_secrets.h>"
 # ou : export SCAN3D_SECRET="<code>" ; python3 pc/recepteur_scan3d.py
 ```
 
+Sur Mac, `pc/Scan3D.command` (double-clic) lance le récepteur avec l'interface, ou ouvre seulement
+l'interface s'il tourne déjà. Pour en faire une icône : `osacompile` d'un script qui lance ce fichier dans
+le Terminal, avec l'icône `pc/Scan3D.icns`.
+
 Sur macOS, le pare-feu peut demander d'autoriser Python à recevoir des connexions. Il faut accepter, pour l'UDP 5003 comme pour le TCP 5002.
 
 ## Découverte du PC
