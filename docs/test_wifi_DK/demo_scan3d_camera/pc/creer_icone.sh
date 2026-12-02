@@ -20,7 +20,7 @@ if enMarche is "oui" then
 		return
 	end if
 else
-	do shell script "cd '$ICI' && nohup caffeinate -i /usr/bin/python3 -u '$ICI/recepteur_scan3d.py' 5002 --web --secrets '$SECRETS' > '$JOURNAL' 2>&1 &"
+	do shell script "cd '$ICI'; nohup caffeinate -i /usr/bin/python3 -u '$ICI/recepteur_scan3d.py' 5002 --web --secrets '$SECRETS' > '$JOURNAL' 2>&1 < /dev/null &"
 	delay 3
 	set enMarche to (do shell script "lsof -nP -iTCP:8080 -sTCP:LISTEN >/dev/null 2>&1 && echo oui || echo non")
 	if enMarche is "non" then
