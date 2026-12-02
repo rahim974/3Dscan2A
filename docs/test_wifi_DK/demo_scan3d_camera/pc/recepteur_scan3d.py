@@ -17,7 +17,7 @@ Aucune dépendance (Python 3 standard).
 Format : en-tête 20 octets <4s I I H H I> = magic, numéro, temps_ms, largeur, hauteur,
 taille ; puis largeur*hauteur zones de <H B B> = distance_mm, confiance, statut.
 """
-import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress, zlib, signal
+import socket, struct, sys, time, pathlib, os, hmac, hashlib, threading, re, subprocess, ipaddress, zlib, signal, select
 
 # --- Surveillance : le récepteur tourne dans un processus enfant, remplacé par un neuf après
 # une veille du Mac, ou après REPRISE_S secondes sans DK. Constaté deux fois : après une veille,
@@ -136,41 +136,53 @@ def decouverte(secret_txt, port_tcp, cible_balise="<broadcast>"):
                 time.sleep(3)
         u.settimeout(1.0)
         return u
-    u = ouvrir()
+    def ouvrir_libre():
+        # Second socket, sur un port quelconque : le 02/12, les questions du DK vers le port 5003
+        # n'arrivaient plus au récepteur, alors que la même balise envoyée depuis un port
+        # quelconque reconnectait le DK tout de suite (cause non trouvée). On appelle des deux.
+        v = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        v.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        v.bind(("0.0.0.0", 0))
+        return v
+    u, v = ouvrir(), ouvrir_libre()
     ouverte = time.monotonic()
     balise = b"S3DB" + struct.pack("<H", port_tcp)
     deja = set()
     prochaine = 0.0
     while True:
-        # Socket refaite toutes les 15 s tant que le DK n'est pas connecté : après une longue
-        # veille du Mac, l'ancienne ne menait plus à une connexion, une neuve si.
+        # Sockets refaites toutes les 15 s tant que le DK n'est pas connecté.
         if not connecte.is_set() and time.monotonic() - ouverte >= 15.0:
-            u.close()
-            u = ouvrir()
+            u.close(); v.close()
+            u, v = ouvrir(), ouvrir_libre()
             ouverte = time.monotonic()
         # Pas pendant le flux (le module Wi-Fi est fragile), et au plus une fois toutes les
         # 2 s : un message reçu ne doit pas relancer un balayage.
         if not connecte.is_set() and time.monotonic() >= prochaine:
             for cible in [cible_balise, *voisins(), *([dk_ip] if dk_ip else [])]:
-                try:
-                    u.sendto(balise, (cible, PORT_DECOUVERTE))
-                except OSError:
-                    pass   # pas de réseau, ou adresse sans machine : on continue
+                for s in (u, v):
+                    try:
+                        s.sendto(balise, (cible, PORT_DECOUVERTE))
+                    except OSError:
+                        pass   # pas de réseau, ou adresse sans machine : on continue
             prochaine = time.monotonic() + 2.0
         try:
-            msg, src = u.recvfrom(64)
-        except socket.timeout:
+            prets = select.select([u, v], [], [], 1.0)[0]
+        except (OSError, ValueError):
             continue
-        if len(msg) == 20 and msg[:4] == b"S3DQ":
+        for s in prets:
             try:
-                u.sendto(b"S3DA" + struct.pack("<H", port_tcp) + preuve(secret_txt, msg[4:], port_tcp), src)
-            except OSError as e:
-                print(f"Découverte : réponse à {src[0]} impossible ({e})")
+                msg, src = s.recvfrom(64)
+            except OSError:
                 continue
-            if src[0] not in deja:
-                print(f"Découverte : DK {src[0]} trouvé, réponse envoyée (TCP {port_tcp})")
-                deja.add(src[0])
-
+            if len(msg) == 20 and msg[:4] == b"S3DQ":
+                try:
+                    s.sendto(b"S3DA" + struct.pack("<H", port_tcp) + preuve(secret_txt, msg[4:], port_tcp), src)
+                except OSError as e:
+                    print(f"Découverte : réponse à {src[0]} impossible ({e})")
+                    continue
+                if src[0] not in deja:
+                    print(f"Découverte : DK {src[0]} trouvé, réponse envoyée (TCP {port_tcp})")
+                    deja.add(src[0])
 
 DEJA = ("Un récepteur tourne déjà sur ce Mac (port occupé). Ouvrir http://127.0.0.1:8080, ou l'arrêter avec :\n"
         "    pkill -f recepteur_scan3d.py\npuis relancer cette commande.")
