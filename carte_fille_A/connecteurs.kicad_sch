@@ -1783,17 +1783,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "BARRETTES ARDUINO UNO R3 (males) - la carte s enfiche SOUS le STM32N6570-DK (face opposee a l ecran).\nReperes du kit (photos du 03/11/2026, a confirmer) : CN8 alimentation, CN7 A0-A5, CN11 D0-D7, CN12 D8-D15.\nBroches du N6 d apres le schema MB1939 page 3 :\n  D0 PF6, D1 PD5, D2 PD0, D3 PE9, D4 PH5, D5 PE10, D6 PE13, D7 PD6\n  D8 PE7, D9 PE14, D10 PA3 (SPI5_NSS), D11 PG2 (SPI5_MOSI), D12 PH8 (SPI5_MISO), D13 PE15 (SPI5_SCK)\n  D14/D15 : I2C1 PC1/PH9 a priori (pull-ups 1,5k au VDDIO sur le kit), A4 PF3, A5 PB10\nI3C sur D14/D15 : verifie dans CubeMX le 03/11/2026. CN7 (A0-A5) ne sert qu a tenir la carte.\nEXTI : PD0 (ligne 0), PH5 (5), PE10 (10), PE14 (14). IMU INT2 sur D9 (PE14) et non D6 (PE13) :\n  la ligne EXTI 13 est prise par le bouton USER1 du kit (PC13).\nA VERIFIER : timer sur PE9 (SYNC_IN), autres peripheriques du kit sur le bus I2C1 (PH9/PC1).\nAlimentation : seul le 5 V du kit est utilise (LDO 3,3 V local). Le 3V3 du kit et VIN ne sont pas utilises."
-		(exclude_from_sim no)
-		(at 20.32 15.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "c4bddf0f-c9b9-4511-8466-6710326bbc2f")
-	)
 	(no_connect
 		(at 55.88 167.64)
 		(uuid "23efdc2d-0ee5-41ad-9bd9-b3c2e423070a")
@@ -2529,6 +2518,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "connector/pin_header_socket"
+			(at 50.8 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "a0ff4513-14fa-48dd-819b-fb7306c110a3")
 		)
@@ -2768,6 +2768,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x08, script generated"
+			(at 50.8 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "connector/pin_header_socket"
 			(at 50.8 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -3033,6 +3044,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "connector/pin_header_socket"
+			(at 152.4 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6103fb7d-08cf-4cfa-84e4-699b0f18cc48")
 		)
@@ -3278,6 +3300,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x10, script generated"
+			(at 152.4 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "connector/pin_header_socket"
 			(at 152.4 165.1 0)
 			(hide yes)
 			(show_name no)

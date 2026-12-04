@@ -1844,17 +1844,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "ALIMENTATION - tout vient du 5 V du kit (CN8 broche 5).\n+5V -> LD39150DT33 (LDO 1,5 A) -> +3V3 : Wi-Fi (VDD33 + VDDIO), lidar (AVDD, VBAT_LDD, VBAT_RX), IMU, translateurs cote kit.\n+3V3 -> LDK130-18 -> +1V8 (IOVDD lidar, oscillateur, translateurs cote lidar) | +3V3 -> LDK130-12 -> +1V2 (DVDD lidar).\nPics : lidar ~0,75 A + Wi-Fi ~0,4 A. LDO 3V3 : (5-3,3) x 0,5 A moyen = 0,85 W dans le DPAK -> plan de cuivre.\nA VERIFIER : courant disponible sur le 5 V de l Arduino du kit (sinon kit alimente par USB et 5 V suffisant ?)."
-		(exclude_from_sim no)
-		(at 20.32 15.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "6ddd7180-02e6-4321-a65b-9c929192caa3")
-	)
 	(no_connect
 		(at 160.02 96.52)
 		(uuid "b48a807f-59c7-4a91-8884-a506c687e009")
@@ -2855,6 +2844,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "package/TO_SOT/SMD"
+			(at 76.2 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6ab5d147-d473-480b-8e22-a3c261eea917")
 		)
@@ -3085,6 +3085,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 111.76 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 111.76 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -3800,6 +3811,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 127 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6cf86e1f-0302-4b51-b818-d5316e62401f")
 		)
@@ -4115,6 +4137,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 35.56 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f40aa8c3-2be3-467d-ac42-4feb91c67112")
 		)
@@ -4352,6 +4385,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 142.24 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "13beb5b7-b1bc-47f5-b45d-7a7238da8a4b")
 		)
@@ -4512,6 +4556,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 172.72 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 172.72 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -4749,6 +4804,17 @@
 			)
 		)
 		(property "Description" "300mA low dropout linear regulator, low quiescent current very, low noise, shutdown pin, 1.8V fixed positive output, SOT-23-5/SOT-353-5/SC-70-5"
+			(at 152.4 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "package/gullwing"
 			(at 152.4 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -5005,6 +5071,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 66.04 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "d9c8ef28-5c98-4c30-a148-27951c4a78ed")
 		)
@@ -5232,6 +5309,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 81.28 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 81.28 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -5557,6 +5645,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 50.8 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9670f1aa-12a0-4a81-a64d-4d583994ea64")
 		)
@@ -5706,6 +5805,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 20.32 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 20.32 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -6109,6 +6219,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "package/gullwing"
+			(at 228.6 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8174c892-9a88-48a5-9fad-da921ccf3648")
 		)
@@ -6189,6 +6310,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 96.52 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 96.52 154.94 0)
 			(hide yes)
 			(show_name no)

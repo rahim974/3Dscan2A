@@ -2475,17 +2475,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "LIDAR VL53L9CX - IOVDD = 1,8 V, DVDD = 1,2 V, AVDD = 3,3 V, VBAT_LDD / VBAT_RX = +3V3 (plage 2,8-4,8 V).\nLe kit est en 3,3 V : translateurs entre le kit et le lidar.\n  I3C SCL/SDA : TI TCA39306 (FET passif, I3C 12,5 MHz max), montage fig. 9-7 : VREF1 = +1V8, EN = VREF2 -> 200k -> +3V3, 100 pF sur VREF2.\n  Tirages 1k cote 1,8 V (R12, R13). Cote 3,3 V : tirages 1,5k deja sur le kit (I2C1). Demarrer l I3C push-pull vers 5 MHz et monter en verifiant les fronts.\n  XSHUT, SYNC_IN (kit -> lidar) et INTR (lidar -> kit) : SN74LVC1T45, sens fixe par DIR.\nBus I3C sur D14/D15 (verifie dans CubeMX). L IMU partage ce bus (le LSM6DSV16X accepte l I3C).\nAP_CLK : oscillateur 24 MHz 1,8 V dedie. MIPI CSI du lidar non utilise.\nDecouplage au plus pres des billes (figure 7 du datasheet), vias thermiques sous les VSS."
-		(exclude_from_sim no)
-		(at 20.32 15.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "1a37a043-f377-4148-8194-3fcbc7e185de")
-	)
 	(junction
 		(at 226.06 40.64)
 		(diameter 0)
@@ -2548,7 +2537,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 54.61) (xy 215.9 54.61)
+			(xy 218.44 54.61) (xy 204.47 54.61)
 		)
 		(stroke
 			(width 0)
@@ -2638,7 +2627,7 @@
 	)
 	(wire
 		(pts
-			(xy 109.22 134.62) (xy 109.22 137.16)
+			(xy 109.22 134.62) (xy 109.22 146.05)
 		)
 		(stroke
 			(width 0)
@@ -3238,6 +3227,16 @@
 	)
 	(wire
 		(pts
+			(xy 262.89 50.8) (xy 262.89 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f616659-027e-412f-9ff7-5e72e45637eb")
+	)
+	(wire
+		(pts
 			(xy 218.44 208.28) (xy 215.9 208.28)
 		)
 		(stroke
@@ -3697,7 +3696,7 @@
 		(uuid "0903c1f4-c87b-4483-ab75-75a3a07646d7")
 	)
 	(label "TCA_VREF2"
-		(at 276.86 38.1 0)
+		(at 276.86 38.1 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3747,12 +3746,12 @@
 		(uuid "3a8ae3ec-bd68-4330-807c-93f64fe0b3dc")
 	)
 	(label "LIDAR_SCL"
-		(at 287.02 43.18 0)
+		(at 287.02 43.18 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "3c87ae8e-d5d1-43f6-a501-f80ce10f7806")
 	)
@@ -3767,12 +3766,12 @@
 		(uuid "5af16127-f52d-492d-bb25-097cbc447e44")
 	)
 	(label "TCA_VREF2"
-		(at 266.7 43.18 0)
+		(at 262.89 50.8 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "65a31140-2355-42a9-8b5d-e4d16d9dd23c")
 	)
@@ -3797,12 +3796,12 @@
 		(uuid "7e2e90a4-60ee-4210-a706-7328628d3dee")
 	)
 	(label "LIDAR_E5"
-		(at 109.22 137.16 0)
+		(at 109.22 146.05 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "855b245c-342c-4c13-b5b6-8158ef843c69")
 	)
@@ -3817,12 +3816,12 @@
 		(uuid "8f1a6742-8ee0-4dab-badf-6c3586c665dd")
 	)
 	(label "LIDAR_SDA"
-		(at 297.18 43.18 0)
+		(at 297.18 43.18 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "907ff54f-2e4e-490c-bf30-742d0b38842d")
 	)
@@ -3837,7 +3836,7 @@
 		(uuid "9f188b66-e0d2-4945-b9c5-555037cd5303")
 	)
 	(label "TCA_VREF2"
-		(at 215.9 54.61 0)
+		(at 204.47 54.61 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3907,7 +3906,7 @@
 		(uuid "d794be21-b62a-4d7f-9467-66d72caf3abe")
 	)
 	(label "TCA_VREF2"
-		(at 226.06 39.37 0)
+		(at 226.06 39.37 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4143,6 +4142,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 20.32 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 20.32 332.74 0)
 			(hide yes)
 			(show_name no)
@@ -4468,6 +4478,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 96.52 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "1cce68ca-6944-4fdb-9187-b3c28b301f5c")
 		)
@@ -4773,6 +4794,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 66.04 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 66.04 332.74 0)
 			(hide yes)
 			(show_name no)
@@ -5221,6 +5253,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 127 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "36155a10-acea-46a4-921e-dc96f31746a9")
 		)
@@ -5526,6 +5569,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 142.24 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 142.24 381 0)
 			(hide yes)
 			(show_name no)
@@ -6241,6 +6295,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 50.8 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5c97bfa1-71d0-4afb-9d9f-2243a8cc7fca")
 		)
@@ -6400,6 +6465,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 50.8 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "42a91d7b-b047-4b64-b095-81404f05b981")
 		)
@@ -6471,6 +6547,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 66.04 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 66.04 254 0)
 			(hide yes)
 			(show_name no)
@@ -6664,7 +6751,7 @@
 		(dnp no)
 		(uuid "5087964c-c108-4ed7-aa76-2c02adce784a")
 		(property "Reference" "U5"
-			(at 218.44 26.91 0)
+			(at 216.154 26.924 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6675,7 +6762,7 @@
 			)
 		)
 		(property "Value" "TCA39306"
-			(at 218.44 28.91 0)
+			(at 212.852 29.718 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6708,6 +6795,17 @@
 			)
 		)
 		(property "Description" "Translateur de niveau I2C/I3C 2 bits TI (FET passif, 12,5 MHz I3C), VSSOP-8 DCU. VREF1 (bas) <= VREF2 - 0,6 V. Montage fig. 9-7 : EN relie a VREF2, 200k vers VDPU, 100 pF sur VREF2."
+			(at 228.6 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "package/gullwing"
 			(at 228.6 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -7129,6 +7227,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 50.8 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "e14570b2-eadb-4759-86dd-97900fb61b1e")
 		)
@@ -7278,6 +7387,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 96.52 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 96.52 381 0)
 			(hide yes)
 			(show_name no)
@@ -7603,6 +7723,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 157.48 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f7b1ec43-c2f0-45c0-8669-122e739df33c")
 		)
@@ -7840,6 +7971,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 157.48 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "bbd0be72-b13b-4530-869a-26ed6bd9eb03")
 		)
@@ -8067,6 +8209,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 35.56 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 35.56 381 0)
 			(hide yes)
 			(show_name no)
@@ -8401,6 +8554,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 20.32 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5a3da01e-745c-49d2-99e6-226e8479c927")
 		)
@@ -8706,6 +8870,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 287.02 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 287.02 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -9200,7 +9375,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 266.7 40.64 0)
+		(at 262.89 40.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9210,7 +9385,7 @@
 		(dnp no)
 		(uuid "82fa9a5a-7288-4c11-9d17-c11c6fa09a3a")
 		(property "Reference" "R11"
-			(at 268.2 39.64 0)
+			(at 264.39 39.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9221,7 +9396,7 @@
 			)
 		)
 		(property "Value" "200k"
-			(at 268.2 41.64 0)
+			(at 264.39 41.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9232,7 +9407,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 266.7 40.64 0)
+			(at 262.89 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9243,7 +9418,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 266.7 40.64 0)
+			(at 262.89 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9254,7 +9429,18 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 266.7 40.64 0)
+			(at 262.89 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 262.89 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9335,6 +9521,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 127 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 127 381 0)
 			(hide yes)
 			(show_name no)
@@ -9426,6 +9623,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 20.32 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "74c4a551-2344-472c-8213-988b2cd9b389")
 		)
@@ -9497,6 +9705,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 111.76 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 111.76 381 0)
 			(hide yes)
 			(show_name no)
@@ -9666,6 +9885,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "package/gullwing"
+			(at 228.6 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "2b4058c7-dc40-4f09-aba7-2695cf611961")
 		)
@@ -9772,6 +10002,84 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+1V8")
+		(at 66.04 259.08 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "91c9e624-9608-486d-af97-c7c09a60e755")
+		(property "Reference" "#PWR065"
+			(at 66.04 255.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+1V8"
+			(at 66.04 264.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 66.04 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 66.04 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+1V8\""
+			(at 66.04 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "32b0d88a-e8c2-49d9-8fb1-9b50a8b716d0")
+		)
+		(instances
+			(project "carte_fille_A"
+				(path "/c531a3e0-7215-4864-b475-07536daae0cb/14b336a9-9974-44cd-9309-eafb48a6f083"
+					(reference "#PWR065")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R_Small")
 		(at 35.56 254 0)
 		(unit 1)
@@ -9827,6 +10135,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 35.56 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 35.56 254 0)
 			(hide yes)
 			(show_name no)
@@ -10064,6 +10383,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 66.04 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 66.04 381 0)
 			(hide yes)
 			(show_name no)
@@ -10545,6 +10875,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 172.72 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "76fcca21-43c3-4332-ad4a-d0589060e753")
 		)
@@ -10626,6 +10967,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 276.86 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "4d3285f6-2055-4f33-a8d6-0d43b315c315")
 		)
@@ -10697,6 +11049,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 81.28 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 81.28 381 0)
 			(hide yes)
 			(show_name no)
@@ -12348,6 +12711,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 111.76 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8ec866cb-b156-423a-9c3f-1fb3b3abd293")
 		)
@@ -12575,6 +12949,17 @@
 			)
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
+			(at 228.6 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "package/gullwing"
 			(at 228.6 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -13067,6 +13452,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 81.28 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8461d926-0857-4b1a-ab2e-6eb8e8990725")
 		)
@@ -13138,6 +13534,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 297.18 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 297.18 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -13555,7 +13962,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 266.7 38.1 0)
+		(at 262.89 38.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13565,7 +13972,7 @@
 		(dnp no)
 		(uuid "ec5b4170-4447-458d-afae-bdc31d815e51")
 		(property "Reference" "#PWR172"
-			(at 266.7 38.1 0)
+			(at 262.89 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13576,7 +13983,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 266.7 34.29 0)
+			(at 262.89 34.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13586,7 +13993,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 266.7 38.1 0)
+			(at 262.89 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13597,7 +14004,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 266.7 38.1 0)
+			(at 262.89 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13608,7 +14015,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 266.7 38.1 0)
+			(at 262.89 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13943,84 +14350,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 66.04 259.08 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f44c3548-422e-4ba9-9c6d-f461c21c26f5")
-		(property "Reference" "#PWR092"
-			(at 66.04 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 66.04 262.48 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 66.04 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 66.04 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 66.04 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4785c8eb-bcaf-46c9-b109-74d959ef81ce")
-		)
-		(instances
-			(project "carte_fille_A"
-				(path "/c531a3e0-7215-4864-b475-07536daae0cb/14b336a9-9974-44cd-9309-eafb48a6f083"
-					(reference "#PWR092")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C_Small")
 		(at 35.56 332.74 0)
 		(unit 1)
@@ -14076,6 +14405,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 35.56 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 35.56 332.74 0)
 			(hide yes)
 			(show_name no)
@@ -14245,6 +14585,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 142.24 254 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7ccbba77-5e88-4c6a-8335-7d6a6b8b2a5e")
 		)
@@ -14394,6 +14745,17 @@
 			)
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
+			(at 228.6 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "package/gullwing"
 			(at 228.6 101.6 0)
 			(hide yes)
 			(show_name no)

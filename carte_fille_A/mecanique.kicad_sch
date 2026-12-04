@@ -109,17 +109,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Trous de fixation du module camera (B-CAMS-IMX, MB1854) a cote du lidar, vis M2.\nENTRAXE A MESURER sur le module. La nappe fait le tour du bord haut du kit (longueur verifiee)."
-		(exclude_from_sim no)
-		(at 20.32 15.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "ee90201c-5200-43d1-9749-8624eaa0fcc6")
-	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 76.2 63.5 0)

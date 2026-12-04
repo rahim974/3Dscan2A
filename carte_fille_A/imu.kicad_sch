@@ -820,17 +820,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "IMU LSM6DSV16X sur le bus D14/D15 du kit (3,3 V), adresse 0x6A (CS = VDDIO, SA0 = GND).\nPull-ups deja presentes sur le kit (1,5k sur I2C1) : pas de pull-ups sur la carte fille.\nINT1 -> D5 (PE10), INT2 -> D9 (PE14). Sensor hub inutilise (SDx/SCx a la masse).\nPlacer l IMU pres du lidar, sur la meme carte rigide, loin du LDO 3V3."
-		(exclude_from_sim no)
-		(at 20.32 15.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "d6f269ef-7f4a-4048-97d2-521b9e6db888")
-	)
 	(no_connect
 		(at 142.24 91.44)
 		(uuid "2e1429da-d8d0-4a41-bcb3-3de34c4d23b4")
@@ -2386,6 +2375,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 95.25 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b4c210c2-d3bc-4fd7-9109-524efb75720f")
 		)
@@ -2467,6 +2467,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 110.49 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7c0b8719-0e50-4679-a6af-df84e5f1882c")
 		)
@@ -2538,6 +2549,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 80.01 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 80.01 166.37 0)
 			(hide yes)
 			(show_name no)

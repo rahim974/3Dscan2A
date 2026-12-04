@@ -669,7 +669,7 @@
         "uuid": "c531a3e0-7215-4864-b475-07536daae0cb"
       }
     ],
-    "used_designators": "#FLG3-4",
+    "used_designators": "C13,#FLG3-4,#PWR65,#PWR102-103",
     "variants": []
   },
   "sheets": [
@@ -696,10 +696,6 @@
     [
       "c80bc5a4-8613-49b8-99a6-69d2b2677ab0",
       "WiFi BLE"
-    ],
-    [
-      "63086c44-5b8e-42be-a874-09d3a3f6a142",
-      "Mecanique"
     ]
   ],
   "text_variables": {},

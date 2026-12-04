@@ -9,17 +9,6 @@
 		(company "Projet 2A")
 	)
 	(lib_symbols)
-	(text "CARTE FILLE PROTOTYPE A - SCANNER 3D PORTABLE\n\nShield Arduino Uno R3 enfiche SOUS le STM32N6570-DK : lidar VL53L9CX (I3C via translateur TI TCA39306),\nIMU LSM6DSV16X, module Wi-Fi 6 / BLE ST67W611M1. Le calcul (IA sur NPU) et la camera sont sur le kit.\nLe lidar et le module camera sont sur la face exterieure et regardent la scene, a l oppose de l ecran.\nRails : +5V du kit -> LDO +3V3 -> LDO +1V8 / +1V2.\nSchema genere par generateur/design_A.py (base : schema du prototype 1), a reprendre a la main pour la mise en page."
-		(exclude_from_sim no)
-		(at 30.48 160.02 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "142b8aaf-5fdb-47f6-903e-881734177efe")
-	)
 	(sheet
 		(at 208.28 40.64)
 		(size 63.5 25.4)
@@ -62,52 +51,6 @@
 			(project "carte_fille_A"
 				(path "/c531a3e0-7215-4864-b475-07536daae0cb"
 					(page "4")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 119.38 91.44)
-		(size 63.5 25.4)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "63086c44-5b8e-42be-a874-09d3a3f6a142")
-		(property "Sheetname" "Mecanique"
-			(at 119.38 90.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "mecanique.kicad_sch"
-			(at 119.38 117.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "carte_fille_A"
-				(path "/c531a3e0-7215-4864-b475-07536daae0cb"
-					(page "7")
 				)
 			)
 		)
