@@ -21,8 +21,12 @@ if enMarche is "oui" then
 	end if
 else
 	do shell script "cd '$ICI'; nohup caffeinate -i /usr/bin/python3 -u '$ICI/recepteur_scan3d.py' 5002 --web --secrets '$SECRETS' > '$JOURNAL' 2>&1 < /dev/null &"
-	delay 3
-	set enMarche to (do shell script "lsof -nP -iTCP:8080 -sTCP:LISTEN >/dev/null 2>&1 && echo oui || echo non")
+	-- Python peut mettre plusieurs secondes à démarrer (premier lancement, port qui se libère)
+	repeat 15 times
+		delay 1
+		set enMarche to (do shell script "lsof -nP -iTCP:8080 -sTCP:LISTEN >/dev/null 2>&1 && echo oui || echo non")
+		if enMarche is "oui" then exit repeat
+	end repeat
 	if enMarche is "non" then
 		display dialog "Le récepteur n'a pas démarré. Journal : $JOURNAL" buttons {"OK"} with title "Scan3D" with icon caution
 		return

@@ -167,6 +167,12 @@ Le récepteur (`recepteur_scan3d.py --web`) affiche en direct, sur le Mac seulem
 
 *Cadence normale.* Le capteur simulé est revenu à *30 trames/s* par défaut, la cadence visée du lidar (la commande `s3d_cadence 1` retire la limite pour un test de marge). Essai : 29,8 trames/s, 2,17 Mbit/s, courbe plate, 0 trame abîmée. Le kit ne redémarre plus tant qu'aucun appareil n'est connecté à Scan3D-DK.
 
+*Endurance.* À 30 trames/s en point d'accès : *30 min 25 s* sur une seule connexion (batterie sur USB1, câble ST-LINK relié au Mac), puis *34 min 24 s* sur batterie seule (ST-LINK débranché) avec une seule reconnexion, rattrapée automatiquement. Dans les deux cas : 0 trame abîmée, environ 1,5 % de trames perdues.
+
+#limite[*Câble ST-LINK.* Débrancher le ST-LINK pendant que le kit tourne sur batterie le bloque : écran éteint, et le bouton RESET ne le relance pas. Cause probable (non prouvée) : le circuit ST-LINK, privé d'alimentation, tient mal la broche de reset (NRST) du STM32N6. Règle pratique : brancher le ST-LINK avant d'allumer, ou démarrer sans lui. Pour la carte fille, tirer NRST vers le haut (résistance et condensateur) près du STM32N6.]
+
+#limite[*Récepteur sur le Mac.* Après une coupure du flux, le récepteur déjà lancé peut ne plus recevoir les questions du kit (vu le 03/12). Le kit se relance alors toutes les 30 s sans succès ; relancer l'app Scan3D débloque. Piste : l'autorisation « Réseau local » de macOS. Correction envisagée : en point d'accès, l'adresse du kit étant fixe (10.19.96.1), le Mac se connecterait directement au kit.]
+
 = Comment la mémoire est découpée <memoire>
 
 Le STM32N6 n'a pas de Flash interne : le programme est rangé dans la Flash externe, copié en RAM au démarrage, puis exécuté en RAM. Tailles relevées sur le firmware actuel.
@@ -260,7 +266,8 @@ D'où l'idée : *le lidar apporte l'échelle, l'IA le détail*. La carte de l'IA
 
 = Reste à faire
 
-+ Une heure immobile sur batterie en point d'accès ; mesurer la portée (1, 5, 10 m).
++ Mesurer la portée du point d'accès (1, 5, 10 m).
++ Supprimer la recherche du PC en point d'accès (le Mac se connecte au kit, adresse fixe).
 + Vrai lidar à la place des trames simulées, calibration avec la caméra.
 + Choisir un premier réseau (détourage conseillé) et libérer la mémoire du NPU.
 + Comparer la profondeur devinée à des distances mesurées ; refaire la photogrammétrie avec un objet texturé et une mesure de référence.
