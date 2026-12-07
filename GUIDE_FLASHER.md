@@ -57,13 +57,19 @@ programming* : fichier `scan3d_kit-trusted.bin`, adresse `0x70000000`, cocher *V
    capuchon **JP2 sur 3-4**. Ne pas débrancher le câble ST-LINK pendant que le kit tourne :
    cela le bloque.
 2. Sur l'ordinateur, se connecter au Wi-Fi **Scan3D-DK** (mot de passe : **scan3d2026**). Il n'y a pas d'Internet sur ce réseau.
+   Sous Windows : s'il demande un code PIN, cliquer sur « Se connecter à l'aide d'une clé de
+   sécurité à la place » ; s'il repart sur un autre réseau, décocher « Se connecter
+   automatiquement » sur les autres réseaux.
 3. Lancer le récepteur, dans le dossier `kit_wifi/pc/` :
    - **Mac** : double-clic sur `Scan3D.command` (la première fois : clic droit → Ouvrir).
      Accepter si macOS demande l'accès au « Réseau local ».
-   - **Windows** : double-clic sur `Scan3D_Windows.py`. S'il s'ouvre dans un éditeur :
+   - **Windows** : extraire d'abord le ZIP (clic droit → *Extraire tout*),
+     puis double-clic sur `Scan3D_Windows.py`. S'il s'ouvre dans un éditeur :
      clic droit → *Ouvrir avec* → *Python*. Ou, dans l'Invite de commandes, depuis le
      dossier du dépôt : `py kit_wifi\pc\Scan3D_Windows.py`. Accepter si le pare-feu demande
      l'autorisation pour Python (réseaux privés et publics).
+     Commande validée sur un PC Windows le 07/12, depuis le dossier `pc` :
+     `py recepteur_scan3d.py 5002 --web --secret scan3d-code-yigkap`
 4. La page http://127.0.0.1:8080 s'ouvre : carte de profondeur, débit, photos. Un appui
    long (0,8 s) sur le bouton USER1 du kit prend une photo, enregistrée dans
    `scan3d_photos` (dossier personnel).
