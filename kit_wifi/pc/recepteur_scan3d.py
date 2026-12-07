@@ -49,8 +49,11 @@ secret = os.environ.get("SCAN3D_SECRET")
 # Par défaut : le code de démo du dépôt (firmware/wifi_secrets_demo.h), le même que dans
 # le firmware prêt à flasher (firmware_pret/). --secret ou --secrets pour un autre code.
 DEMO = pathlib.Path(__file__).resolve().parent.parent / "firmware" / "wifi_secrets_demo.h"
-if not secret and "--secret" not in args and "--secrets" not in args and DEMO.exists():
-    args += ["--secrets", str(DEMO)]
+if not secret and "--secret" not in args and "--secrets" not in args:
+    if DEMO.exists():
+        args += ["--secrets", str(DEMO)]
+    else:   # dossier pc/ copié seul : même code de démo, public
+        secret = "scan3d-code-yigkap"
 if "--secret" in args:
     i = args.index("--secret"); secret = args[i + 1]; del args[i:i + 2]
 if "--secrets" in args:
