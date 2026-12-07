@@ -21,7 +21,7 @@ firmware/wifi_secrets_template.h.
 """
 import pathlib, re, shutil, subprocess, sys
 
-ICI = pathlib.Path(__file__).resolve().parent
+ICI = pathlib.Path(__file__).resolve().parent.parent   # dossier kit_wifi/
 root = pathlib.Path(sys.argv[1]).resolve()
 secrets = pathlib.Path(sys.argv[2]).resolve()
 apps = root / "Projects/NUCLEO-N657X0-Q/Applications/ST67W6X"
