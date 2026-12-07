@@ -40,12 +40,17 @@ if os.environ.get("SCAN3D_ENFANT") != "1":
             sys.exit(code)
         time.sleep(0.5)
 
-sys.stdout.reconfigure(line_buffering=True)
+sys.stdout.reconfigure(line_buffering=True, encoding="utf-8", errors="replace")   # console Windows
 HDR = struct.Struct("<4sIIHHI")
 port = 5002
 save_dir = None
 args = sys.argv[1:]
 secret = os.environ.get("SCAN3D_SECRET")
+# Par défaut : le code de démo du dépôt (firmware/wifi_secrets_demo.h), le même que dans
+# le firmware prêt à flasher (firmware_pret/). --secret ou --secrets pour un autre code.
+DEMO = pathlib.Path(__file__).resolve().parent.parent / "firmware" / "wifi_secrets_demo.h"
+if not secret and "--secret" not in args and "--secrets" not in args and DEMO.exists():
+    args += ["--secrets", str(DEMO)]
 if "--secret" in args:
     i = args.index("--secret"); secret = args[i + 1]; del args[i:i + 2]
 if "--secrets" in args:
@@ -61,7 +66,9 @@ web = None
 if "--web" in args:
     args.remove("--web")
     import interface_scan3d as web
-dk_ip = None   # --dk IP : balise aussi envoyée en direct, si le partage ne relaie pas la diffusion
+# Adresse du kit sur son propre réseau Scan3D-DK (point d'accès) : la balise lui est toujours
+# envoyée en direct, ce qui suffit sous Windows (pas d'ifconfig). --dk IP pour une autre adresse.
+dk_ip = "10.19.96.1"
 if "--dk" in args:
     i = args.index("--dk"); dk_ip = args[i + 1]; del args[i:i + 2]
 if "--save" in args:
@@ -203,7 +210,7 @@ try:
     if web:
         web.demarrer()
 except OSError as e:
-    if e.errno not in (48, 98):     # EADDRINUSE macOS / Linux
+    if e.errno not in (48, 98, 10048):   # EADDRINUSE macOS / Linux / Windows
         raise
     sys.exit(DEJA)
 def surveiller():

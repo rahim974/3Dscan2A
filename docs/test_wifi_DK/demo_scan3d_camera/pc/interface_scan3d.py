@@ -4,7 +4,11 @@ Servie seulement sur cette machine (127.0.0.1). Aucune dépendance. Montre en di
 de profondeur reçue, le débit, le journal du récepteur et, si le DK est branché en USB,
 sa console (lecture seule).
 """
-import collections, fcntl, glob, http.server, json, os, select, struct, sys, termios, threading, time
+import collections, glob, http.server, json, os, select, struct, sys, threading, time
+try:                                   # console ST-LINK : Mac seulement (absente sous Windows)
+    import fcntl, termios
+except ImportError:
+    fcntl = termios = None
 
 verrou = threading.Lock()
 etat = {"connecte": False, "dk": "-", "debut": 0.0, "tps": 0.0, "mbps": 0.0, "trame": 0, "recues": 0,
@@ -163,7 +167,7 @@ def demarrer(port=8080, avec_console=True):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Page)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    if avec_console:
+    if avec_console and termios is not None and sys.platform == "darwin":
         threading.Thread(target=lire_console, daemon=True).start()
     print(f"Interface : http://127.0.0.1:{port}")
 

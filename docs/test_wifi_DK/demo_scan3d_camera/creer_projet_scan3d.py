@@ -74,7 +74,7 @@ camera = {c.rsplit("/", 1)[1]: seb(c) for c in CAM_C + CAM_H + CAM_LIB}
 shutil.copytree(src, dst, ignore=shutil.ignore_patterns("Release", "Debug"))
 app = dst / "FSBL/Appli/App"
 for f in (ICI / "firmware").iterdir():
-    if f.suffix in (".c", ".h") and f.name != "wifi_secrets_template.h":
+    if f.suffix in (".c", ".h") and not f.name.startswith("wifi_secrets"):
         shutil.copy(f, app)
 for nom, contenu in camera.items():
     (app / nom).write_bytes(contenu)

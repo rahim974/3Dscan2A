@@ -1,5 +1,7 @@
 # Démo « Scanner 3D », version caméra : écran discret et découverte du PC
 
+> **Pour flasher un kit et l'utiliser sans compiler (Mac et Windows) : [GUIDE_FLASHER.md](GUIDE_FLASHER.md).** Firmware prêt dans `firmware_pret/`, valeurs de démo dans `firmware/wifi_secrets_demo.h`.
+
 Cette version part de la v7 (`../demo_scan3d/`, qui n'est pas modifiée). Le flux Wi-Fi est identique : 30 trames lidar simulées par seconde en TCP, envoi continu, blocs de 1 520 octets, relance du module en cas d'échec. Trois changements :
 
 1. **Découverte du PC.** L'IP du PC n'est plus compilée. Le DK la trouve sur le réseau, et ne se connecte qu'à un PC qui connaît le code secret de `wifi_secrets.h`. Si l'IP du Mac change, il n'y a plus besoin de recompiler.
