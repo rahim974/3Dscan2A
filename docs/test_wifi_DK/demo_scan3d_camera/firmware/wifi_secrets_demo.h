@@ -6,7 +6,7 @@
 #define WIFI_SECRETS_H
 
 #define SCAN3D_AP_SSID        "Scan3D-DK"
-#define SCAN3D_AP_PASSWORD    "scan3d-demo-zseik6"   /* mot de passe du Wi-Fi Scan3D-DK */
+#define SCAN3D_AP_PASSWORD    "scan3d2026"   /* mot de passe du Wi-Fi Scan3D-DK */
 #define SCAN3D_SECRET         "scan3d-code-yigkap"   /* code partagé kit <-> récepteur */
 
 #endif /* WIFI_SECRETS_H */
