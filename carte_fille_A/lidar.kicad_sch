@@ -2507,7 +2507,7 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 251.46) (xy 157.48 248.92)
+			(xy 378.46 273.05) (xy 378.46 270.51)
 		)
 		(stroke
 			(width 0)
@@ -2527,7 +2527,7 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 213.36) (xy 228.6 215.9)
+			(xy 266.7 167.64) (xy 266.7 170.18)
 		)
 		(stroke
 			(width 0)
@@ -2547,7 +2547,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 256.54) (xy 142.24 259.08)
+			(xy 363.22 278.13) (xy 363.22 280.67)
 		)
 		(stroke
 			(width 0)
@@ -2617,7 +2617,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 378.46) (xy 96.52 375.92)
+			(xy 317.5 353.06) (xy 317.5 350.52)
 		)
 		(stroke
 			(width 0)
@@ -2647,7 +2647,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 256.54) (xy 50.8 259.08)
+			(xy 271.78 278.13) (xy 271.78 280.67)
 		)
 		(stroke
 			(width 0)
@@ -2657,7 +2657,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 251.46) (xy 66.04 248.92)
+			(xy 287.02 273.05) (xy 287.02 270.51)
 		)
 		(stroke
 			(width 0)
@@ -2667,7 +2667,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 383.54) (xy 20.32 386.08)
+			(xy 241.3 358.14) (xy 241.3 360.68)
 		)
 		(stroke
 			(width 0)
@@ -2677,7 +2677,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 378.46) (xy 142.24 375.92)
+			(xy 363.22 353.06) (xy 363.22 350.52)
 		)
 		(stroke
 			(width 0)
@@ -2697,7 +2697,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 91.44) (xy 226.06 88.9)
+			(xy 204.47 173.99) (xy 204.47 171.45)
 		)
 		(stroke
 			(width 0)
@@ -2707,7 +2707,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 251.46) (xy 81.28 248.92)
+			(xy 302.26 273.05) (xy 302.26 270.51)
 		)
 		(stroke
 			(width 0)
@@ -2717,7 +2717,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 256.54) (xy 127 259.08)
+			(xy 347.98 278.13) (xy 347.98 280.67)
 		)
 		(stroke
 			(width 0)
@@ -2727,7 +2727,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 378.46) (xy 111.76 375.92)
+			(xy 332.74 353.06) (xy 332.74 350.52)
 		)
 		(stroke
 			(width 0)
@@ -2767,7 +2767,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 251.46) (xy 142.24 248.92)
+			(xy 363.22 273.05) (xy 363.22 270.51)
 		)
 		(stroke
 			(width 0)
@@ -2817,7 +2817,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 157.48) (xy 215.9 157.48)
+			(xy 204.47 120.65) (xy 201.93 120.65)
 		)
 		(stroke
 			(width 0)
@@ -2837,7 +2837,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 152.4) (xy 241.3 152.4)
+			(xy 224.79 115.57) (xy 227.33 115.57)
 		)
 		(stroke
 			(width 0)
@@ -2847,7 +2847,7 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 111.76) (xy 228.6 114.3)
+			(xy 207.01 194.31) (xy 207.01 196.85)
 		)
 		(stroke
 			(width 0)
@@ -2857,7 +2857,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 335.28) (xy 20.32 337.82)
+			(xy 255.27 322.58) (xy 255.27 325.12)
 		)
 		(stroke
 			(width 0)
@@ -2867,7 +2867,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 203.2) (xy 241.3 203.2)
+			(xy 276.86 157.48) (xy 279.4 157.48)
 		)
 		(stroke
 			(width 0)
@@ -2877,7 +2877,7 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 383.54) (xy 157.48 386.08)
+			(xy 378.46 358.14) (xy 378.46 360.68)
 		)
 		(stroke
 			(width 0)
@@ -2887,7 +2887,7 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 330.2) (xy 35.56 327.66)
+			(xy 270.51 317.5) (xy 270.51 314.96)
 		)
 		(stroke
 			(width 0)
@@ -2907,7 +2907,7 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 256.54) (xy 157.48 259.08)
+			(xy 378.46 278.13) (xy 378.46 280.67)
 		)
 		(stroke
 			(width 0)
@@ -2917,7 +2917,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 378.46) (xy 172.72 375.92)
+			(xy 393.7 353.06) (xy 393.7 350.52)
 		)
 		(stroke
 			(width 0)
@@ -2937,7 +2937,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 335.28) (xy 50.8 337.82)
+			(xy 285.75 322.58) (xy 285.75 325.12)
 		)
 		(stroke
 			(width 0)
@@ -2947,7 +2947,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 251.46) (xy 111.76 248.92)
+			(xy 332.74 273.05) (xy 332.74 270.51)
 		)
 		(stroke
 			(width 0)
@@ -2957,7 +2957,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 335.28) (xy 66.04 337.82)
+			(xy 300.99 322.58) (xy 300.99 325.12)
 		)
 		(stroke
 			(width 0)
@@ -2967,7 +2967,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 256.54) (xy 81.28 259.08)
+			(xy 302.26 278.13) (xy 302.26 280.67)
 		)
 		(stroke
 			(width 0)
@@ -2977,7 +2977,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 193.04) (xy 226.06 190.5)
+			(xy 264.16 147.32) (xy 264.16 144.78)
 		)
 		(stroke
 			(width 0)
@@ -3007,7 +3007,7 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 251.46) (xy 35.56 248.92)
+			(xy 256.54 273.05) (xy 256.54 270.51)
 		)
 		(stroke
 			(width 0)
@@ -3027,7 +3027,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 256.54) (xy 111.76 259.08)
+			(xy 332.74 278.13) (xy 332.74 280.67)
 		)
 		(stroke
 			(width 0)
@@ -3047,7 +3047,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 378.46) (xy 50.8 375.92)
+			(xy 271.78 353.06) (xy 271.78 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3057,7 +3057,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 256.54) (xy 96.52 259.08)
+			(xy 317.5 278.13) (xy 317.5 280.67)
 		)
 		(stroke
 			(width 0)
@@ -3067,7 +3067,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 378.46) (xy 127 375.92)
+			(xy 347.98 353.06) (xy 347.98 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3077,7 +3077,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 251.46) (xy 96.52 248.92)
+			(xy 317.5 273.05) (xy 317.5 270.51)
 		)
 		(stroke
 			(width 0)
@@ -3097,7 +3097,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 378.46) (xy 20.32 375.92)
+			(xy 241.3 353.06) (xy 241.3 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3107,7 +3107,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 378.46) (xy 81.28 375.92)
+			(xy 302.26 353.06) (xy 302.26 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3127,7 +3127,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 383.54) (xy 142.24 386.08)
+			(xy 363.22 358.14) (xy 363.22 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3137,7 +3137,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 383.54) (xy 127 386.08)
+			(xy 347.98 358.14) (xy 347.98 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3147,7 +3147,7 @@
 	)
 	(wire
 		(pts
-			(xy 231.14 193.04) (xy 231.14 190.5)
+			(xy 269.24 147.32) (xy 269.24 144.78)
 		)
 		(stroke
 			(width 0)
@@ -3157,7 +3157,7 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 383.54) (xy 96.52 386.08)
+			(xy 317.5 358.14) (xy 317.5 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3167,7 +3167,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 383.54) (xy 66.04 386.08)
+			(xy 287.02 358.14) (xy 287.02 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3187,7 +3187,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 330.2) (xy 50.8 327.66)
+			(xy 285.75 317.5) (xy 285.75 314.96)
 		)
 		(stroke
 			(width 0)
@@ -3237,7 +3237,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 208.28) (xy 215.9 208.28)
+			(xy 256.54 162.56) (xy 254 162.56)
 		)
 		(stroke
 			(width 0)
@@ -3247,7 +3247,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 251.46) (xy 127 248.92)
+			(xy 347.98 273.05) (xy 347.98 270.51)
 		)
 		(stroke
 			(width 0)
@@ -3257,7 +3257,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 383.54) (xy 81.28 386.08)
+			(xy 302.26 358.14) (xy 302.26 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3277,7 +3277,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 152.4) (xy 215.9 152.4)
+			(xy 204.47 115.57) (xy 201.93 115.57)
 		)
 		(stroke
 			(width 0)
@@ -3307,7 +3307,7 @@
 	)
 	(wire
 		(pts
-			(xy 231.14 91.44) (xy 231.14 88.9)
+			(xy 209.55 173.99) (xy 209.55 171.45)
 		)
 		(stroke
 			(width 0)
@@ -3317,7 +3317,17 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 162.56) (xy 228.6 165.1)
+			(xy 393.7 278.13) (xy 393.7 280.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a155484d-e4ca-47cc-a7bd-77cd19fb135e")
+	)
+	(wire
+		(pts
+			(xy 214.63 125.73) (xy 214.63 128.27)
 		)
 		(stroke
 			(width 0)
@@ -3347,7 +3357,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 378.46) (xy 66.04 375.92)
+			(xy 287.02 353.06) (xy 287.02 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3367,7 +3377,7 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 383.54) (xy 35.56 386.08)
+			(xy 256.54 358.14) (xy 256.54 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3377,7 +3387,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 101.6) (xy 241.3 101.6)
+			(xy 217.17 184.15) (xy 219.71 184.15)
 		)
 		(stroke
 			(width 0)
@@ -3397,7 +3407,7 @@
 	)
 	(wire
 		(pts
-			(xy 231.14 142.24) (xy 231.14 139.7)
+			(xy 217.17 105.41) (xy 217.17 102.87)
 		)
 		(stroke
 			(width 0)
@@ -3407,7 +3417,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 383.54) (xy 111.76 386.08)
+			(xy 332.74 358.14) (xy 332.74 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3427,7 +3437,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 203.2) (xy 215.9 203.2)
+			(xy 256.54 157.48) (xy 254 157.48)
 		)
 		(stroke
 			(width 0)
@@ -3437,7 +3447,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 101.6) (xy 215.9 101.6)
+			(xy 196.85 184.15) (xy 194.31 184.15)
 		)
 		(stroke
 			(width 0)
@@ -3447,7 +3457,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 142.24) (xy 226.06 139.7)
+			(xy 212.09 105.41) (xy 212.09 102.87)
 		)
 		(stroke
 			(width 0)
@@ -3467,7 +3477,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 106.68) (xy 215.9 106.68)
+			(xy 196.85 189.23) (xy 194.31 189.23)
 		)
 		(stroke
 			(width 0)
@@ -3477,7 +3487,7 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 378.46) (xy 35.56 375.92)
+			(xy 256.54 353.06) (xy 256.54 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3497,7 +3507,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 256.54) (xy 20.32 259.08)
+			(xy 241.3 278.13) (xy 241.3 280.67)
 		)
 		(stroke
 			(width 0)
@@ -3507,13 +3517,23 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 251.46) (xy 20.32 248.92)
+			(xy 241.3 273.05) (xy 241.3 270.51)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "cb66d6fb-8473-4d83-bb4c-b42d104092b2")
+	)
+	(wire
+		(pts
+			(xy 393.7 273.05) (xy 393.7 270.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc51c607-13c3-4053-956f-d56c23c8569b")
 	)
 	(wire
 		(pts
@@ -3527,7 +3547,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 330.2) (xy 66.04 327.66)
+			(xy 300.99 317.5) (xy 300.99 314.96)
 		)
 		(stroke
 			(width 0)
@@ -3537,7 +3557,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 256.54) (xy 66.04 259.08)
+			(xy 287.02 278.13) (xy 287.02 280.67)
 		)
 		(stroke
 			(width 0)
@@ -3547,7 +3567,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 251.46) (xy 50.8 248.92)
+			(xy 271.78 273.05) (xy 271.78 270.51)
 		)
 		(stroke
 			(width 0)
@@ -3577,7 +3597,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 330.2) (xy 20.32 327.66)
+			(xy 255.27 317.5) (xy 255.27 314.96)
 		)
 		(stroke
 			(width 0)
@@ -3617,7 +3637,7 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 378.46) (xy 157.48 375.92)
+			(xy 378.46 353.06) (xy 378.46 350.52)
 		)
 		(stroke
 			(width 0)
@@ -3627,7 +3647,7 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 335.28) (xy 35.56 337.82)
+			(xy 270.51 322.58) (xy 270.51 325.12)
 		)
 		(stroke
 			(width 0)
@@ -3657,7 +3677,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 383.54) (xy 50.8 386.08)
+			(xy 271.78 358.14) (xy 271.78 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3667,7 +3687,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 383.54) (xy 172.72 386.08)
+			(xy 393.7 358.14) (xy 393.7 360.68)
 		)
 		(stroke
 			(width 0)
@@ -3677,7 +3697,7 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 256.54) (xy 35.56 259.08)
+			(xy 256.54 278.13) (xy 256.54 280.67)
 		)
 		(stroke
 			(width 0)
@@ -3686,7 +3706,7 @@
 		(uuid "fcc49f99-159f-4b45-a23b-ba19b4ba00c2")
 	)
 	(label "LIDAR_E5"
-		(at 157.48 248.92 0)
+		(at 378.46 270.51 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3706,7 +3726,7 @@
 		(uuid "164625b8-b0ab-4656-9260-31ddecb0cccc")
 	)
 	(label "LIDAR_INT"
-		(at 81.28 248.92 90)
+		(at 302.26 270.51 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3726,7 +3746,7 @@
 		(uuid "2de4721b-8720-40fe-9647-3fe05c6934c8")
 	)
 	(label "OSC_24M"
-		(at 20.32 248.92 90)
+		(at 241.3 270.51 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3756,7 +3776,7 @@
 		(uuid "3c87ae8e-d5d1-43f6-a501-f80ce10f7806")
 	)
 	(label "LIDAR_INT"
-		(at 215.9 203.2 180)
+		(at 254 157.48 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3846,7 +3866,7 @@
 		(uuid "a0f982d9-263a-4c85-b8e4-168a15143413")
 	)
 	(label "LIDAR_APCLK"
-		(at 20.32 259.08 270)
+		(at 241.3 280.67 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3856,7 +3876,7 @@
 		(uuid "a34aad4a-cf33-429b-bf33-04d95c3f7efb")
 	)
 	(label "LIDAR_XSHUT"
-		(at 241.3 101.6 0)
+		(at 219.71 184.15 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3886,7 +3906,7 @@
 		(uuid "bec9cdf7-1532-4dd5-aa8b-583a86ef13b1")
 	)
 	(label "LIDAR_SYNC"
-		(at 241.3 152.4 0)
+		(at 227.33 115.57 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3896,7 +3916,7 @@
 		(uuid "c643fb2c-cef9-4710-a567-7ef4348d81b3")
 	)
 	(label "LIDAR_XSHUT"
-		(at 50.8 248.92 90)
+		(at 271.78 270.51 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3927,7 +3947,7 @@
 	)
 	(global_label "LIDAR_XSHUT_3V3"
 		(shape passive)
-		(at 215.9 101.6 180)
+		(at 194.31 184.15 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3937,7 +3957,7 @@
 		)
 		(uuid "0b90b49d-eac1-4c17-b67d-9f7098cf28c7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 215.9 101.6 180)
+			(at 194.31 184.15 180)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3950,7 +3970,7 @@
 	)
 	(global_label "LIDAR_XSHUT_3V3"
 		(shape passive)
-		(at 35.56 248.92 90)
+		(at 256.54 270.51 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3960,7 +3980,7 @@
 		)
 		(uuid "2706963f-b10d-4cd0-b5a4-6ae44f99473c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 35.56 248.92 90)
+			(at 256.54 270.51 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3996,7 +4016,7 @@
 	)
 	(global_label "LIDAR_INT_3V3"
 		(shape passive)
-		(at 241.3 203.2 0)
+		(at 279.4 157.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4006,7 +4026,7 @@
 		)
 		(uuid "77185faa-d035-4bf5-bfc6-8e15fec40580")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 241.3 203.2 0)
+			(at 279.4 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4042,7 +4062,7 @@
 	)
 	(global_label "LIDAR_SYNC_3V3"
 		(shape passive)
-		(at 66.04 248.92 90)
+		(at 287.02 270.51 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4052,7 +4072,7 @@
 		)
 		(uuid "a939c407-8893-4f67-b6f4-e01785c28945")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 66.04 248.92 90)
+			(at 287.02 270.51 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4065,7 +4085,7 @@
 	)
 	(global_label "LIDAR_SYNC_3V3"
 		(shape passive)
-		(at 215.9 152.4 180)
+		(at 201.93 115.57 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4075,7 +4095,7 @@
 		)
 		(uuid "b9bdd222-22d1-48c1-9cee-f1ae2b39c810")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 215.9 152.4 180)
+			(at 201.93 115.57 180)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4088,7 +4108,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 20.32 332.74 0)
+		(at 255.27 320.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4098,7 +4118,7 @@
 		(dnp no)
 		(uuid "0636b945-770b-40f2-b19c-ad509c6319d9")
 		(property "Reference" "C14"
-			(at 21.82 331.74 0)
+			(at 256.77 319.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4109,7 +4129,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 21.82 333.74 0)
+			(at 256.77 321.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4120,7 +4140,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 20.32 332.74 0)
+			(at 255.27 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4131,7 +4151,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 332.74 0)
+			(at 255.27 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4142,7 +4162,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 20.32 332.74 0)
+			(at 255.27 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4153,7 +4173,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 20.32 332.74 0)
+			(at 255.27 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4258,7 +4278,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 35.56 259.08 0)
+		(at 256.54 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4268,7 +4288,7 @@
 		(dnp no)
 		(uuid "094f7943-bf41-42db-910a-9ebc81a4a49c")
 		(property "Reference" "#PWR090"
-			(at 35.56 259.08 0)
+			(at 256.54 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4279,7 +4299,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 35.56 262.48 90)
+			(at 256.54 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4290,7 +4310,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 259.08 0)
+			(at 256.54 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4301,7 +4321,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 259.08 0)
+			(at 256.54 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4312,7 +4332,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 35.56 259.08 0)
+			(at 256.54 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4414,7 +4434,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 96.52 254 0)
+		(at 317.5 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4424,7 +4444,7 @@
 		(dnp no)
 		(uuid "0df24c64-a99c-42c2-b434-6cf3c75b112b")
 		(property "Reference" "C9"
-			(at 98.02 253 0)
+			(at 319 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4435,7 +4455,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 98.02 255 0)
+			(at 319 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4446,7 +4466,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 96.52 254 0)
+			(at 317.5 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4457,7 +4477,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 254 0)
+			(at 317.5 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4468,7 +4488,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 96.52 254 0)
+			(at 317.5 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4479,7 +4499,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 96.52 254 0)
+			(at 317.5 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4506,7 +4526,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 35.56 327.66 0)
+		(at 270.51 314.96 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4516,7 +4536,7 @@
 		(dnp no)
 		(uuid "0f858860-4e76-486b-8a88-5ee65ddc1f1b")
 		(property "Reference" "#PWR106"
-			(at 35.56 327.66 0)
+			(at 270.51 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4527,7 +4547,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 35.56 324.26 90)
+			(at 270.51 311.56 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4538,7 +4558,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 327.66 0)
+			(at 270.51 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4549,7 +4569,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 327.66 0)
+			(at 270.51 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4560,7 +4580,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 35.56 327.66 0)
+			(at 270.51 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4740,7 +4760,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 66.04 332.74 0)
+		(at 300.99 320.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4750,7 +4770,7 @@
 		(dnp no)
 		(uuid "14bc8c26-e777-45bb-9774-61333a39d29c")
 		(property "Reference" "C17"
-			(at 67.54 331.74 0)
+			(at 302.49 319.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4761,7 +4781,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 67.54 333.74 0)
+			(at 302.49 321.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4772,7 +4792,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 66.04 332.74 0)
+			(at 300.99 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4783,7 +4803,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 332.74 0)
+			(at 300.99 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4794,7 +4814,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 66.04 332.74 0)
+			(at 300.99 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4805,7 +4825,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 66.04 332.74 0)
+			(at 300.99 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4832,7 +4852,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 215.9 106.68 90)
+		(at 194.31 189.23 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4842,7 +4862,7 @@
 		(dnp no)
 		(uuid "167c6d1e-442b-4c5c-84b6-41f801acdbc0")
 		(property "Reference" "#PWR077"
-			(at 215.9 106.68 0)
+			(at 194.31 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4853,7 +4873,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 212.7 106.68 90)
+			(at 191.11 189.23 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4864,7 +4884,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 215.9 106.68 0)
+			(at 194.31 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4875,7 +4895,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 106.68 0)
+			(at 194.31 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4886,7 +4906,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 215.9 106.68 0)
+			(at 194.31 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5111,7 +5131,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 20.32 375.92 0)
+		(at 241.3 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5121,7 +5141,7 @@
 		(dnp no)
 		(uuid "25dfa0ae-5d0a-4d24-ba8f-1aa9965006a2")
 		(property "Reference" "#PWR112"
-			(at 20.32 375.92 0)
+			(at 241.3 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5132,7 +5152,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 20.32 372.52 90)
+			(at 241.3 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5143,7 +5163,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 20.32 375.92 0)
+			(at 241.3 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5154,7 +5174,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 375.92 0)
+			(at 241.3 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5165,7 +5185,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 20.32 375.92 0)
+			(at 241.3 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5189,7 +5209,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 127 254 0)
+		(at 347.98 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5199,7 +5219,7 @@
 		(dnp no)
 		(uuid "28dc61f8-d420-4323-9532-89d2f30ae657")
 		(property "Reference" "C11"
-			(at 128.5 253 0)
+			(at 349.48 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5210,7 +5230,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 128.5 255 0)
+			(at 349.48 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5221,7 +5241,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 127 254 0)
+			(at 347.98 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5232,7 +5252,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 254 0)
+			(at 347.98 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5243,7 +5263,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 127 254 0)
+			(at 347.98 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5254,7 +5274,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 127 254 0)
+			(at 347.98 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5515,7 +5535,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 142.24 381 0)
+		(at 363.22 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5525,7 +5545,7 @@
 		(dnp no)
 		(uuid "2e90c422-25d0-4124-bfc9-14906e167ae1")
 		(property "Reference" "C26"
-			(at 143.74 380 0)
+			(at 364.72 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5536,7 +5556,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 143.74 382 0)
+			(at 364.72 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5547,7 +5567,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 142.24 381 0)
+			(at 363.22 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5558,7 +5578,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 381 0)
+			(at 363.22 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5569,7 +5589,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 142.24 381 0)
+			(at 363.22 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5580,7 +5600,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 142.24 381 0)
+			(at 363.22 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5685,7 +5705,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 127 259.08 0)
+		(at 347.98 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5695,7 +5715,7 @@
 		(dnp no)
 		(uuid "32816e54-1177-4d1f-9dc1-7395c3339c54")
 		(property "Reference" "#PWR099"
-			(at 127 259.08 0)
+			(at 347.98 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5706,7 +5726,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 127 262.48 90)
+			(at 347.98 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5717,7 +5737,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 127 259.08 0)
+			(at 347.98 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5728,7 +5748,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 259.08 0)
+			(at 347.98 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5739,7 +5759,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 127 259.08 0)
+			(at 347.98 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5763,7 +5783,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 215.9 157.48 90)
+		(at 201.93 120.65 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5773,7 +5793,7 @@
 		(dnp no)
 		(uuid "34097b58-03e3-4e5b-88b0-c8d67ad74e85")
 		(property "Reference" "#PWR081"
-			(at 215.9 157.48 0)
+			(at 201.93 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5784,7 +5804,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 212.7 157.48 90)
+			(at 198.73 120.65 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5795,7 +5815,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 215.9 157.48 0)
+			(at 201.93 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5806,7 +5826,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 157.48 0)
+			(at 201.93 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5817,7 +5837,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 215.9 157.48 0)
+			(at 201.93 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5841,7 +5861,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 81.28 259.08 180)
+		(at 302.26 280.67 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5851,7 +5871,7 @@
 		(dnp no)
 		(uuid "348bfbf0-2632-4078-85dc-9cccb062dd8a")
 		(property "Reference" "#PWR093"
-			(at 81.28 259.08 0)
+			(at 302.26 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5862,7 +5882,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 81.28 262.48 90)
+			(at 302.26 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5873,7 +5893,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 259.08 0)
+			(at 302.26 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5884,7 +5904,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 259.08 0)
+			(at 302.26 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5895,7 +5915,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 81.28 259.08 0)
+			(at 302.26 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5997,6 +6017,84 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 393.7 280.67 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "361c05dc-be13-4dc6-9e60-4b82dcba6ddf")
+		(property "Reference" "#PWR202"
+			(at 393.7 280.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 393.7 284.07 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 393.7 280.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 393.7 280.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 393.7 280.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "be0bbe92-43b3-491a-9a76-40276c2bf760")
+		)
+		(instances
+			(project "carte_fille_A"
+				(path "/c531a3e0-7215-4864-b475-07536daae0cb/14b336a9-9974-44cd-9309-eafb48a6f083"
+					(reference "#PWR202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 104.14 137.16 0)
 		(unit 1)
 		(body_style 1)
@@ -6075,7 +6173,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 20.32 337.82 0)
+		(at 255.27 325.12 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6085,7 +6183,7 @@
 		(dnp no)
 		(uuid "49155544-1926-4bcd-a999-ccc8710f109b")
 		(property "Reference" "#PWR105"
-			(at 20.32 337.82 0)
+			(at 255.27 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6096,7 +6194,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 20.32 341.22 90)
+			(at 255.27 328.52 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6107,7 +6205,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 20.32 337.82 0)
+			(at 255.27 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6118,7 +6216,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 337.82 0)
+			(at 255.27 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6129,7 +6227,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 20.32 337.82 0)
+			(at 255.27 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6153,7 +6251,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 66.04 386.08 0)
+		(at 287.02 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6163,7 +6261,7 @@
 		(dnp no)
 		(uuid "49a87e8d-9a96-48f6-a965-8a0ff903d3f1")
 		(property "Reference" "#PWR119"
-			(at 66.04 386.08 0)
+			(at 287.02 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6174,7 +6272,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 66.04 389.48 90)
+			(at 287.02 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6185,7 +6283,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 386.08 0)
+			(at 287.02 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6196,7 +6294,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 386.08 0)
+			(at 287.02 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6207,7 +6305,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 66.04 386.08 0)
+			(at 287.02 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6231,7 +6329,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 50.8 381 0)
+		(at 271.78 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6241,7 +6339,7 @@
 		(dnp no)
 		(uuid "49d447ea-f6ff-43a2-9fb4-23144c1bbade")
 		(property "Reference" "C20"
-			(at 52.3 380 0)
+			(at 273.28 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6252,7 +6350,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 52.3 382 0)
+			(at 273.28 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6263,7 +6361,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 50.8 381 0)
+			(at 271.78 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6274,7 +6372,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 381 0)
+			(at 271.78 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6285,7 +6383,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 50.8 381 0)
+			(at 271.78 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6296,7 +6394,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 50.8 381 0)
+			(at 271.78 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6323,7 +6421,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 111.76 375.92 0)
+		(at 332.74 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6333,7 +6431,7 @@
 		(dnp no)
 		(uuid "4a656486-1cc7-45ca-81b7-8ed7308c0393")
 		(property "Reference" "#PWR124"
-			(at 111.76 375.92 0)
+			(at 332.74 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6344,7 +6442,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 111.76 372.52 90)
+			(at 332.74 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6355,7 +6453,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 111.76 375.92 0)
+			(at 332.74 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6366,7 +6464,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 375.92 0)
+			(at 332.74 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6377,7 +6475,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 111.76 375.92 0)
+			(at 332.74 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6401,7 +6499,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 50.8 332.74 0)
+		(at 285.75 320.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6411,7 +6509,7 @@
 		(dnp no)
 		(uuid "4c1bc15f-42d5-4950-891c-16580d627d26")
 		(property "Reference" "C16"
-			(at 52.3 331.74 0)
+			(at 287.25 319.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6422,7 +6520,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 52.3 333.74 0)
+			(at 287.25 321.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6433,7 +6531,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 50.8 332.74 0)
+			(at 285.75 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6444,7 +6542,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 332.74 0)
+			(at 285.75 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6455,7 +6553,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 50.8 332.74 0)
+			(at 285.75 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6466,7 +6564,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 50.8 332.74 0)
+			(at 285.75 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6493,7 +6591,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 66.04 254 0)
+		(at 287.02 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6503,7 +6601,7 @@
 		(dnp no)
 		(uuid "4c55d454-7c16-4258-8154-eb48b0d8fe57")
 		(property "Reference" "R5"
-			(at 67.54 253 0)
+			(at 288.52 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6514,7 +6612,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 67.54 255 0)
+			(at 288.52 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6525,7 +6623,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 66.04 254 0)
+			(at 287.02 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6536,7 +6634,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 254 0)
+			(at 287.02 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6547,7 +6645,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 66.04 254 0)
+			(at 287.02 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6558,7 +6656,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 66.04 254 0)
+			(at 287.02 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6663,7 +6761,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 35.56 375.92 0)
+		(at 256.54 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6673,7 +6771,7 @@
 		(dnp no)
 		(uuid "4d64b77d-6af1-40dc-909e-b41d0eb6a79d")
 		(property "Reference" "#PWR114"
-			(at 35.56 375.92 0)
+			(at 256.54 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6684,7 +6782,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 35.56 372.52 90)
+			(at 256.54 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6695,7 +6793,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 375.92 0)
+			(at 256.54 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6706,7 +6804,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 375.92 0)
+			(at 256.54 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6717,7 +6815,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 35.56 375.92 0)
+			(at 256.54 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7085,7 +7183,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 172.72 375.92 0)
+		(at 393.7 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7095,7 +7193,7 @@
 		(dnp no)
 		(uuid "55650083-7d78-49b8-a547-7fc3e0c0d8d7")
 		(property "Reference" "#PWR132"
-			(at 172.72 375.92 0)
+			(at 393.7 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7106,7 +7204,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 172.72 372.52 90)
+			(at 393.7 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7117,7 +7215,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 172.72 375.92 0)
+			(at 393.7 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7128,7 +7226,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 172.72 375.92 0)
+			(at 393.7 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7139,7 +7237,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 172.72 375.92 0)
+			(at 393.7 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7163,7 +7261,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 50.8 254 0)
+		(at 271.78 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7173,7 +7271,7 @@
 		(dnp no)
 		(uuid "58500e48-6d1b-4d50-a30a-79eba596901a")
 		(property "Reference" "R4"
-			(at 52.3 253 0)
+			(at 273.28 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7184,7 +7282,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 52.3 255 0)
+			(at 273.28 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7195,7 +7293,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 50.8 254 0)
+			(at 271.78 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7206,7 +7304,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 254 0)
+			(at 271.78 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7217,7 +7315,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 50.8 254 0)
+			(at 271.78 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7228,7 +7326,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 50.8 254 0)
+			(at 271.78 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7255,7 +7353,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 215.9 208.28 90)
+		(at 254 162.56 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7265,7 +7363,7 @@
 		(dnp no)
 		(uuid "58e24718-644e-49ef-a287-1faae223d10e")
 		(property "Reference" "#PWR085"
-			(at 215.9 208.28 0)
+			(at 254 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7276,7 +7374,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 212.7 208.28 90)
+			(at 250.8 162.56 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7287,7 +7385,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 215.9 208.28 0)
+			(at 254 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7298,7 +7396,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 208.28 0)
+			(at 254 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7309,7 +7407,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 215.9 208.28 0)
+			(at 254 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7333,7 +7431,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 96.52 381 0)
+		(at 317.5 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7343,7 +7441,7 @@
 		(dnp no)
 		(uuid "5a569ad9-fdc4-41b3-9aa2-7fbf74747e4c")
 		(property "Reference" "C23"
-			(at 98.02 380 0)
+			(at 319 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7354,7 +7452,7 @@
 			)
 		)
 		(property "Value" "4.7uF"
-			(at 98.02 382 0)
+			(at 319 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7365,7 +7463,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 96.52 381 0)
+			(at 317.5 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7376,7 +7474,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 381 0)
+			(at 317.5 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7387,7 +7485,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 96.52 381 0)
+			(at 317.5 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7398,7 +7496,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 96.52 381 0)
+			(at 317.5 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7425,7 +7523,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 50.8 259.08 0)
+		(at 271.78 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7435,7 +7533,7 @@
 		(dnp no)
 		(uuid "5dd189e4-25c8-408a-9000-755f0838ef37")
 		(property "Reference" "#PWR091"
-			(at 50.8 259.08 0)
+			(at 271.78 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7446,7 +7544,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 50.8 262.48 90)
+			(at 271.78 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7457,7 +7555,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 50.8 259.08 0)
+			(at 271.78 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7468,7 +7566,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 259.08 0)
+			(at 271.78 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7479,7 +7577,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 50.8 259.08 0)
+			(at 271.78 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7581,7 +7679,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 81.28 386.08 0)
+		(at 302.26 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7591,7 +7689,7 @@
 		(dnp no)
 		(uuid "62a0a49c-4607-42e7-9cfe-a96881df04fc")
 		(property "Reference" "#PWR121"
-			(at 81.28 386.08 0)
+			(at 302.26 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7602,7 +7700,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 81.28 389.48 90)
+			(at 302.26 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7613,7 +7711,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 386.08 0)
+			(at 302.26 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7624,7 +7722,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 386.08 0)
+			(at 302.26 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7635,7 +7733,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 81.28 386.08 0)
+			(at 302.26 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7659,7 +7757,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 157.48 381 0)
+		(at 378.46 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7669,7 +7767,7 @@
 		(dnp no)
 		(uuid "63b96fcf-17ee-4a21-9614-fcfddc185c97")
 		(property "Reference" "C27"
-			(at 158.98 380 0)
+			(at 379.96 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7680,7 +7778,7 @@
 			)
 		)
 		(property "Value" "1uF"
-			(at 158.98 382 0)
+			(at 379.96 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7691,7 +7789,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 157.48 381 0)
+			(at 378.46 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7702,7 +7800,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 381 0)
+			(at 378.46 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7713,7 +7811,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 157.48 381 0)
+			(at 378.46 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7724,7 +7822,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 157.48 381 0)
+			(at 378.46 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7750,8 +7848,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 96.52 386.08 0)
+		(lib_id "power:+3V3")
+		(at 393.7 270.51 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7759,9 +7857,9 @@
 		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "64f2f739-24c2-4816-9c83-fee1d894ab68")
-		(property "Reference" "#PWR123"
-			(at 96.52 386.08 0)
+		(uuid "63cdb579-620b-4ece-b60a-9617fda45dc4")
+		(property "Reference" "#PWR201"
+			(at 393.7 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7771,19 +7869,19 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 96.52 389.48 90)
+		(property "Value" "+3V3"
+			(at 393.7 267.11 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 386.08 0)
+			(at 393.7 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7794,7 +7892,85 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 386.08 0)
+			(at 393.7 270.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 393.7 270.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cb03eee8-c0b4-4bde-864d-fac95c4eee4c")
+		)
+		(instances
+			(project "carte_fille_A"
+				(path "/c531a3e0-7215-4864-b475-07536daae0cb/14b336a9-9974-44cd-9309-eafb48a6f083"
+					(reference "#PWR201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 317.5 360.68 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "64f2f739-24c2-4816-9c83-fee1d894ab68")
+		(property "Reference" "#PWR123"
+			(at 317.5 360.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 317.5 364.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 317.5 360.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 317.5 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7805,7 +7981,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 96.52 386.08 0)
+			(at 317.5 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7829,7 +8005,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 226.06 88.9 0)
+		(at 204.47 171.45 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7839,7 +8015,7 @@
 		(dnp no)
 		(uuid "6a1acfd3-da37-426b-9e62-23552c88e4af")
 		(property "Reference" "#PWR075"
-			(at 226.06 88.9 0)
+			(at 204.47 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7850,7 +8026,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 226.06 85.5 90)
+			(at 204.47 168.05 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7861,7 +8037,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 226.06 88.9 0)
+			(at 204.47 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7872,7 +8048,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 226.06 88.9 0)
+			(at 204.47 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7883,7 +8059,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 226.06 88.9 0)
+			(at 204.47 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7907,7 +8083,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 157.48 254 0)
+		(at 378.46 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7917,7 +8093,7 @@
 		(dnp no)
 		(uuid "6cb3b447-9863-4cc2-942f-25baecc273e3")
 		(property "Reference" "R14"
-			(at 158.98 253 0)
+			(at 379.96 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7928,7 +8104,7 @@
 			)
 		)
 		(property "Value" "0R"
-			(at 158.98 255 0)
+			(at 379.96 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7939,7 +8115,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 157.48 254 0)
+			(at 378.46 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7950,7 +8126,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 254 0)
+			(at 378.46 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7961,7 +8137,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 157.48 254 0)
+			(at 378.46 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7972,7 +8148,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 157.48 254 0)
+			(at 378.46 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7999,7 +8175,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 231.14 139.7 0)
+		(at 217.17 102.87 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8009,7 +8185,7 @@
 		(dnp no)
 		(uuid "6db403d8-2947-4afb-ab34-4f67cc7674ae")
 		(property "Reference" "#PWR082"
-			(at 231.14 139.7 0)
+			(at 217.17 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8020,7 +8196,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 231.14 136.3 90)
+			(at 217.17 99.47 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8031,7 +8207,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 231.14 139.7 0)
+			(at 217.17 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8042,7 +8218,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 231.14 139.7 0)
+			(at 217.17 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8053,7 +8229,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 231.14 139.7 0)
+			(at 217.17 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8155,7 +8331,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 35.56 381 0)
+		(at 256.54 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8165,7 +8341,7 @@
 		(dnp no)
 		(uuid "6ea2aab3-920a-4c94-9535-98f12a8ff2ff")
 		(property "Reference" "C19"
-			(at 37.06 380 0)
+			(at 258.04 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8176,7 +8352,7 @@
 			)
 		)
 		(property "Value" "22uF"
-			(at 37.06 382 0)
+			(at 258.04 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8187,7 +8363,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 35.56 381 0)
+			(at 256.54 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8198,7 +8374,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 381 0)
+			(at 256.54 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8209,7 +8385,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 35.56 381 0)
+			(at 256.54 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8220,7 +8396,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 35.56 381 0)
+			(at 256.54 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8412,7 +8588,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 226.06 139.7 0)
+		(at 212.09 102.87 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8422,7 +8598,7 @@
 		(dnp no)
 		(uuid "733fb330-19da-432e-bb78-efcea371b5a0")
 		(property "Reference" "#PWR079"
-			(at 226.06 139.7 0)
+			(at 212.09 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8433,7 +8609,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 226.06 136.3 90)
+			(at 212.09 99.47 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8444,7 +8620,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 226.06 139.7 0)
+			(at 212.09 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8455,7 +8631,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 226.06 139.7 0)
+			(at 212.09 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8466,7 +8642,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 226.06 139.7 0)
+			(at 212.09 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8490,7 +8666,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 20.32 381 0)
+		(at 241.3 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8500,7 +8676,7 @@
 		(dnp no)
 		(uuid "73813a8d-f743-4a1f-852e-16b8237f0e88")
 		(property "Reference" "C18"
-			(at 21.82 380 0)
+			(at 242.8 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8511,7 +8687,7 @@
 			)
 		)
 		(property "Value" "22uF"
-			(at 21.82 382 0)
+			(at 242.8 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8522,7 +8698,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 20.32 381 0)
+			(at 241.3 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8533,7 +8709,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 381 0)
+			(at 241.3 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8544,7 +8720,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 20.32 381 0)
+			(at 241.3 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8555,7 +8731,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 20.32 381 0)
+			(at 241.3 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8582,7 +8758,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 231.14 190.5 0)
+		(at 269.24 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8592,7 +8768,7 @@
 		(dnp no)
 		(uuid "738fbef1-2d48-492d-8bf0-b486ebba0514")
 		(property "Reference" "#PWR086"
-			(at 231.14 190.5 0)
+			(at 269.24 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8603,7 +8779,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 231.14 187.1 90)
+			(at 269.24 141.38 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8614,7 +8790,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 231.14 190.5 0)
+			(at 269.24 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8625,7 +8801,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 231.14 190.5 0)
+			(at 269.24 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8636,7 +8812,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 231.14 190.5 0)
+			(at 269.24 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8660,7 +8836,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 50.8 337.82 0)
+		(at 285.75 325.12 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8670,7 +8846,7 @@
 		(dnp no)
 		(uuid "751a5750-da75-48f0-8dbb-2929292846bf")
 		(property "Reference" "#PWR109"
-			(at 50.8 337.82 0)
+			(at 285.75 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8681,7 +8857,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 50.8 341.22 90)
+			(at 285.75 328.52 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8692,7 +8868,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 50.8 337.82 0)
+			(at 285.75 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8703,7 +8879,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 337.82 0)
+			(at 285.75 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8714,7 +8890,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 50.8 337.82 0)
+			(at 285.75 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8738,7 +8914,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 96.52 248.92 0)
+		(at 317.5 270.51 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8748,7 +8924,7 @@
 		(dnp no)
 		(uuid "7613b913-37f9-43a1-930f-8fb6160c4cee")
 		(property "Reference" "#PWR094"
-			(at 96.52 248.92 0)
+			(at 317.5 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8759,7 +8935,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 96.52 245.52 90)
+			(at 317.5 267.11 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8770,7 +8946,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 248.92 0)
+			(at 317.5 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8781,7 +8957,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 248.92 0)
+			(at 317.5 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8792,7 +8968,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 96.52 248.92 0)
+			(at 317.5 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8985,7 +9161,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 20.32 327.66 0)
+		(at 255.27 314.96 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8995,7 +9171,7 @@
 		(dnp no)
 		(uuid "7ab4c637-768a-4a3a-9278-7661d959fcb0")
 		(property "Reference" "#PWR104"
-			(at 20.32 327.66 0)
+			(at 255.27 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9006,7 +9182,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 20.32 324.26 90)
+			(at 255.27 311.56 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9017,7 +9193,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 20.32 327.66 0)
+			(at 255.27 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9028,7 +9204,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 327.66 0)
+			(at 255.27 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9039,7 +9215,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 20.32 327.66 0)
+			(at 255.27 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9219,7 +9395,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 226.06 190.5 0)
+		(at 264.16 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9229,7 +9405,7 @@
 		(dnp no)
 		(uuid "7e37331d-1a8c-4a27-bea2-8f4d15b26f43")
 		(property "Reference" "#PWR083"
-			(at 226.06 190.5 0)
+			(at 264.16 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9240,7 +9416,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 226.06 187.1 90)
+			(at 264.16 141.38 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9251,7 +9427,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 226.06 190.5 0)
+			(at 264.16 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9262,7 +9438,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 226.06 190.5 0)
+			(at 264.16 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9273,7 +9449,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 226.06 190.5 0)
+			(at 264.16 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9297,7 +9473,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 50.8 327.66 0)
+		(at 285.75 314.96 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9307,7 +9483,7 @@
 		(dnp no)
 		(uuid "7ed1ef96-9c4e-4d06-932d-cc5663b93bde")
 		(property "Reference" "#PWR108"
-			(at 50.8 327.66 0)
+			(at 285.75 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9318,7 +9494,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 50.8 324.26 90)
+			(at 285.75 311.56 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9329,7 +9505,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 50.8 327.66 0)
+			(at 285.75 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9340,7 +9516,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 327.66 0)
+			(at 285.75 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9351,7 +9527,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 50.8 327.66 0)
+			(at 285.75 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9467,7 +9643,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 127 381 0)
+		(at 347.98 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9477,7 +9653,7 @@
 		(dnp no)
 		(uuid "85300b2c-def5-4711-b17b-a02100ba9e43")
 		(property "Reference" "C25"
-			(at 128.5 380 0)
+			(at 349.48 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9488,7 +9664,7 @@
 			)
 		)
 		(property "Value" "4.7uF"
-			(at 128.5 382 0)
+			(at 349.48 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9499,7 +9675,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 127 381 0)
+			(at 347.98 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9510,7 +9686,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 381 0)
+			(at 347.98 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9521,7 +9697,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 127 381 0)
+			(at 347.98 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9532,7 +9708,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 127 381 0)
+			(at 347.98 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9559,7 +9735,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 20.32 254 0)
+		(at 241.3 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9569,7 +9745,7 @@
 		(dnp no)
 		(uuid "89ab7afa-6428-45b1-9e87-6e38e83c06ff")
 		(property "Reference" "R2"
-			(at 21.82 253 0)
+			(at 242.8 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9580,7 +9756,7 @@
 			)
 		)
 		(property "Value" "33R"
-			(at 21.82 255 0)
+			(at 242.8 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9591,7 +9767,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 20.32 254 0)
+			(at 241.3 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9602,7 +9778,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 254 0)
+			(at 241.3 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9613,7 +9789,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 20.32 254 0)
+			(at 241.3 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9624,7 +9800,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 20.32 254 0)
+			(at 241.3 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9651,7 +9827,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 111.76 381 0)
+		(at 332.74 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9661,7 +9837,7 @@
 		(dnp no)
 		(uuid "8d763328-06dd-4c31-acc1-c4fb37b53b1a")
 		(property "Reference" "C24"
-			(at 113.26 380 0)
+			(at 334.24 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9672,7 +9848,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 113.26 382 0)
+			(at 334.24 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9683,7 +9859,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 111.76 381 0)
+			(at 332.74 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9694,7 +9870,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 381 0)
+			(at 332.74 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9705,7 +9881,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 111.76 381 0)
+			(at 332.74 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9716,7 +9892,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 111.76 381 0)
+			(at 332.74 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9821,7 +9997,7 @@
 	)
 	(symbol
 		(lib_id "Logic_LevelTranslator:SN74LVC1T45DBV")
-		(at 228.6 203.2 0)
+		(at 266.7 157.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9831,7 +10007,7 @@
 		(dnp no)
 		(uuid "908f88dd-b73e-43e6-8442-4589e3bcdb3e")
 		(property "Reference" "U8"
-			(at 218.44 178.04 0)
+			(at 256.54 132.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9842,7 +10018,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1T45 INTR"
-			(at 218.44 180.04 0)
+			(at 256.54 134.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9853,7 +10029,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 228.6 203.2 0)
+			(at 266.7 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9864,7 +10040,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf"
-			(at 228.6 203.2 0)
+			(at 266.7 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9875,7 +10051,7 @@
 			)
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
-			(at 228.6 203.2 0)
+			(at 266.7 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9886,7 +10062,7 @@
 			)
 		)
 		(property "KiLib_Generator" "package/gullwing"
-			(at 228.6 203.2 0)
+			(at 266.7 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10002,8 +10178,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+1V8")
-		(at 66.04 259.08 180)
+		(lib_id "power:+3V3")
+		(at 287.02 280.67 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10014,7 +10190,7 @@
 		(fields_autoplaced yes)
 		(uuid "91c9e624-9608-486d-af97-c7c09a60e755")
 		(property "Reference" "#PWR065"
-			(at 66.04 255.27 0)
+			(at 287.02 276.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10024,8 +10200,8 @@
 				)
 			)
 		)
-		(property "Value" "+1V8"
-			(at 66.04 264.16 0)
+		(property "Value" "+3V3"
+			(at 287.02 285.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10035,7 +10211,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 259.08 0)
+			(at 287.02 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10046,7 +10222,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 259.08 0)
+			(at 287.02 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10056,8 +10232,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 66.04 259.08 0)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 287.02 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10081,7 +10257,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 35.56 254 0)
+		(at 256.54 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10091,7 +10267,7 @@
 		(dnp no)
 		(uuid "93234d72-b2b8-47b2-9c89-5305002ed3fd")
 		(property "Reference" "R3"
-			(at 37.06 253 0)
+			(at 258.04 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10102,7 +10278,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 37.06 255 0)
+			(at 258.04 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10113,7 +10289,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 35.56 254 0)
+			(at 256.54 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10124,7 +10300,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 254 0)
+			(at 256.54 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10135,7 +10311,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 35.56 254 0)
+			(at 256.54 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10146,7 +10322,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 35.56 254 0)
+			(at 256.54 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10251,7 +10427,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 50.8 375.92 0)
+		(at 271.78 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10261,7 +10437,7 @@
 		(dnp no)
 		(uuid "93ef5943-c35f-45f7-8857-805ad9965ef6")
 		(property "Reference" "#PWR116"
-			(at 50.8 375.92 0)
+			(at 271.78 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10272,7 +10448,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 50.8 372.52 90)
+			(at 271.78 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10283,7 +10459,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 50.8 375.92 0)
+			(at 271.78 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10294,7 +10470,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 375.92 0)
+			(at 271.78 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10305,7 +10481,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 50.8 375.92 0)
+			(at 271.78 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10329,7 +10505,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 66.04 381 0)
+		(at 287.02 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10339,7 +10515,7 @@
 		(dnp no)
 		(uuid "9c827e41-5ccd-47dd-a07a-ea4df98438b9")
 		(property "Reference" "C21"
-			(at 67.54 380 0)
+			(at 288.52 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10350,7 +10526,7 @@
 			)
 		)
 		(property "Value" "10uF"
-			(at 67.54 382 0)
+			(at 288.52 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10361,7 +10537,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 66.04 381 0)
+			(at 287.02 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10372,7 +10548,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 381 0)
+			(at 287.02 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10383,7 +10559,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 66.04 381 0)
+			(at 287.02 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10394,7 +10570,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 66.04 381 0)
+			(at 287.02 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10421,7 +10597,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 96.52 259.08 0)
+		(at 317.5 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10431,7 +10607,7 @@
 		(dnp no)
 		(uuid "9ca6e8ad-0868-4920-b07f-4fae78998ccb")
 		(property "Reference" "#PWR095"
-			(at 96.52 259.08 0)
+			(at 317.5 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10442,7 +10618,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 96.52 262.48 90)
+			(at 317.5 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10453,7 +10629,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 259.08 0)
+			(at 317.5 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10464,7 +10640,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 259.08 0)
+			(at 317.5 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10475,7 +10651,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 96.52 259.08 0)
+			(at 317.5 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10733,7 +10909,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 228.6 165.1 0)
+		(at 214.63 128.27 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10743,7 +10919,7 @@
 		(dnp no)
 		(uuid "a8c66150-ce37-4c84-8d74-a4feac85164c")
 		(property "Reference" "#PWR080"
-			(at 228.6 165.1 0)
+			(at 214.63 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10754,7 +10930,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 228.6 168.5 90)
+			(at 214.63 131.67 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10765,7 +10941,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 228.6 165.1 0)
+			(at 214.63 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10776,7 +10952,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 228.6 165.1 0)
+			(at 214.63 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10787,7 +10963,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 228.6 165.1 0)
+			(at 214.63 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10811,7 +10987,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 172.72 381 0)
+		(at 393.7 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10821,7 +10997,7 @@
 		(dnp no)
 		(uuid "ae288afd-b38c-4aa6-b682-5e5eda8a4aff")
 		(property "Reference" "C28"
-			(at 174.22 380 0)
+			(at 395.2 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10832,7 +11008,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 174.22 382 0)
+			(at 395.2 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10843,7 +11019,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 172.72 381 0)
+			(at 393.7 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10854,7 +11030,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 172.72 381 0)
+			(at 393.7 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10865,7 +11041,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 172.72 381 0)
+			(at 393.7 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10876,7 +11052,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 172.72 381 0)
+			(at 393.7 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10995,7 +11171,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 81.28 381 0)
+		(at 302.26 355.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11005,7 +11181,7 @@
 		(dnp no)
 		(uuid "afbeb964-632e-4bec-9fd8-fbfdf9fb46cc")
 		(property "Reference" "C22"
-			(at 82.78 380 0)
+			(at 303.76 354.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11016,7 +11192,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 82.78 382 0)
+			(at 303.76 356.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11027,7 +11203,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 81.28 381 0)
+			(at 302.26 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11038,7 +11214,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 381 0)
+			(at 302.26 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11049,7 +11225,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 81.28 381 0)
+			(at 302.26 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11060,7 +11236,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 81.28 381 0)
+			(at 302.26 355.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11087,7 +11263,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 20.32 386.08 0)
+		(at 241.3 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11097,7 +11273,7 @@
 		(dnp no)
 		(uuid "b24f8efa-fd58-485b-a395-4187cbcf03cc")
 		(property "Reference" "#PWR113"
-			(at 20.32 386.08 0)
+			(at 241.3 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11108,7 +11284,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 20.32 389.48 90)
+			(at 241.3 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11119,7 +11295,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 20.32 386.08 0)
+			(at 241.3 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11130,7 +11306,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 386.08 0)
+			(at 241.3 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11141,7 +11317,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 20.32 386.08 0)
+			(at 241.3 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11165,7 +11341,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 157.48 248.92 0)
+		(at 378.46 270.51 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11176,7 +11352,7 @@
 		(fields_autoplaced yes)
 		(uuid "b26af72a-e349-4f99-b474-684706f47bc9")
 		(property "Reference" "#FLG04"
-			(at 157.48 247.015 0)
+			(at 378.46 268.605 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11187,7 +11363,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 157.48 243.84 0)
+			(at 378.46 265.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11197,7 +11373,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 157.48 248.92 0)
+			(at 378.46 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11208,7 +11384,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 248.92 0)
+			(at 378.46 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11219,7 +11395,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 157.48 248.92 0)
+			(at 378.46 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11243,7 +11419,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 111.76 259.08 0)
+		(at 332.74 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11253,7 +11429,7 @@
 		(dnp no)
 		(uuid "b2e2edee-e09f-43ff-bdbd-a5ed5fcc548a")
 		(property "Reference" "#PWR097"
-			(at 111.76 259.08 0)
+			(at 332.74 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11264,7 +11440,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 111.76 262.48 90)
+			(at 332.74 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11275,7 +11451,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 111.76 259.08 0)
+			(at 332.74 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11286,7 +11462,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 259.08 0)
+			(at 332.74 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11297,7 +11473,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 111.76 259.08 0)
+			(at 332.74 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11321,7 +11497,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 66.04 337.82 0)
+		(at 300.99 325.12 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11331,7 +11507,7 @@
 		(dnp no)
 		(uuid "b315ce0f-2cc4-43a6-95eb-0019cc880cbd")
 		(property "Reference" "#PWR111"
-			(at 66.04 337.82 0)
+			(at 300.99 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11342,7 +11518,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 66.04 341.22 90)
+			(at 300.99 328.52 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11353,7 +11529,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 337.82 0)
+			(at 300.99 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11364,7 +11540,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 337.82 0)
+			(at 300.99 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11375,7 +11551,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 66.04 337.82 0)
+			(at 300.99 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11399,7 +11575,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 127 386.08 0)
+		(at 347.98 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11409,7 +11585,7 @@
 		(dnp no)
 		(uuid "b352ba38-e62e-4857-a47a-e81b9fd3bce2")
 		(property "Reference" "#PWR127"
-			(at 127 386.08 0)
+			(at 347.98 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11420,7 +11596,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 127 389.48 90)
+			(at 347.98 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11431,7 +11607,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 127 386.08 0)
+			(at 347.98 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11442,7 +11618,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 386.08 0)
+			(at 347.98 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11453,7 +11629,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 127 386.08 0)
+			(at 347.98 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11477,7 +11653,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V2")
-		(at 142.24 375.92 0)
+		(at 363.22 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11487,7 +11663,7 @@
 		(dnp no)
 		(uuid "b607bef3-2c21-4e75-b425-f303a9be8114")
 		(property "Reference" "#PWR128"
-			(at 142.24 375.92 0)
+			(at 363.22 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11498,7 +11674,7 @@
 			)
 		)
 		(property "Value" "+1V2"
-			(at 142.24 372.52 90)
+			(at 363.22 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11509,7 +11685,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 142.24 375.92 0)
+			(at 363.22 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11520,7 +11696,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 375.92 0)
+			(at 363.22 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11531,7 +11707,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V2\""
-			(at 142.24 375.92 0)
+			(at 363.22 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11555,7 +11731,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 81.28 375.92 0)
+		(at 302.26 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11565,7 +11741,7 @@
 		(dnp no)
 		(uuid "b6bd24b8-6168-4192-bb24-73556dbe7c0e")
 		(property "Reference" "#PWR120"
-			(at 81.28 375.92 0)
+			(at 302.26 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11576,7 +11752,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 81.28 372.52 90)
+			(at 302.26 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11587,7 +11763,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 375.92 0)
+			(at 302.26 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11598,7 +11774,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 375.92 0)
+			(at 302.26 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11609,7 +11785,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 81.28 375.92 0)
+			(at 302.26 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11633,7 +11809,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 228.6 114.3 0)
+		(at 207.01 196.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11643,7 +11819,7 @@
 		(dnp no)
 		(uuid "b752b3ca-1d49-4467-995b-53a322c13f93")
 		(property "Reference" "#PWR076"
-			(at 228.6 114.3 0)
+			(at 207.01 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11654,7 +11830,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 228.6 117.7 90)
+			(at 207.01 200.25 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11665,7 +11841,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 228.6 114.3 0)
+			(at 207.01 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11676,7 +11852,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 228.6 114.3 0)
+			(at 207.01 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11687,7 +11863,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 228.6 114.3 0)
+			(at 207.01 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11789,7 +11965,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 66.04 327.66 0)
+		(at 300.99 314.96 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11799,7 +11975,7 @@
 		(dnp no)
 		(uuid "ba975834-c4f1-4e35-8db8-943ce169413b")
 		(property "Reference" "#PWR110"
-			(at 66.04 327.66 0)
+			(at 300.99 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11810,7 +11986,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 66.04 324.26 90)
+			(at 300.99 311.56 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11821,7 +11997,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 327.66 0)
+			(at 300.99 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11832,7 +12008,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 327.66 0)
+			(at 300.99 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11843,7 +12019,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 66.04 327.66 0)
+			(at 300.99 314.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11866,40 +12042,40 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 50.8 386.08 0)
+		(lib_id "Device:C_Small")
+		(at 393.7 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
+		(in_bom yes)
+		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bdba5c09-a4f2-4ef4-97fc-0fcf7dbfcbcd")
-		(property "Reference" "#PWR117"
-			(at 50.8 386.08 0)
-			(hide yes)
+		(uuid "bc16b53c-4c2a-454b-8809-be54b7f2c2d6")
+		(property "Reference" "C13"
+			(at 395.2 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "GND"
-			(at 50.8 389.48 90)
+		(property "Value" "100nF"
+			(at 395.2 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 50.8 386.08 0)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 393.7 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11910,7 +12086,99 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 386.08 0)
+			(at 393.7 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 393.7 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 393.7 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a511cad2-c3fe-4f37-8c3c-5db5053fe9e2")
+		)
+		(pin "2"
+			(uuid "928a3746-30d3-4385-ad9a-70b34c480149")
+		)
+		(instances
+			(project "carte_fille_A"
+				(path "/c531a3e0-7215-4864-b475-07536daae0cb/14b336a9-9974-44cd-9309-eafb48a6f083"
+					(reference "C13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 271.78 360.68 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bdba5c09-a4f2-4ef4-97fc-0fcf7dbfcbcd")
+		(property "Reference" "#PWR117"
+			(at 271.78 360.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 271.78 364.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 360.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11921,7 +12189,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 50.8 386.08 0)
+			(at 271.78 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11945,7 +12213,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 96.52 375.92 0)
+		(at 317.5 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11955,7 +12223,7 @@
 		(dnp no)
 		(uuid "c004c479-a87d-4750-bd90-2453a468cb36")
 		(property "Reference" "#PWR122"
-			(at 96.52 375.92 0)
+			(at 317.5 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11966,7 +12234,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 96.52 372.52 90)
+			(at 317.5 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11977,7 +12245,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 375.92 0)
+			(at 317.5 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11988,7 +12256,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 375.92 0)
+			(at 317.5 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11999,7 +12267,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 96.52 375.92 0)
+			(at 317.5 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12023,7 +12291,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 111.76 386.08 0)
+		(at 332.74 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12033,7 +12301,7 @@
 		(dnp no)
 		(uuid "c1d91266-b5b5-4a05-833d-8fc9d27e51ac")
 		(property "Reference" "#PWR125"
-			(at 111.76 386.08 0)
+			(at 332.74 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12044,7 +12312,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 111.76 389.48 90)
+			(at 332.74 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12055,7 +12323,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 111.76 386.08 0)
+			(at 332.74 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12066,7 +12334,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 386.08 0)
+			(at 332.74 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12077,7 +12345,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 111.76 386.08 0)
+			(at 332.74 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12101,7 +12369,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 111.76 248.92 0)
+		(at 332.74 270.51 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12111,7 +12379,7 @@
 		(dnp no)
 		(uuid "c49571ec-d45f-4320-879d-db58d9d0e7d2")
 		(property "Reference" "#PWR096"
-			(at 111.76 248.92 0)
+			(at 332.74 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12122,7 +12390,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 111.76 245.52 90)
+			(at 332.74 267.11 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12133,7 +12401,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 111.76 248.92 0)
+			(at 332.74 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12144,7 +12412,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 248.92 0)
+			(at 332.74 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12155,7 +12423,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 111.76 248.92 0)
+			(at 332.74 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12179,7 +12447,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 35.56 386.08 0)
+		(at 256.54 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12189,7 +12457,7 @@
 		(dnp no)
 		(uuid "c4df9cd1-a072-4bd4-840e-a5507e124947")
 		(property "Reference" "#PWR115"
-			(at 35.56 386.08 0)
+			(at 256.54 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12200,7 +12468,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 35.56 389.48 90)
+			(at 256.54 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12211,7 +12479,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 386.08 0)
+			(at 256.54 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12222,7 +12490,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 386.08 0)
+			(at 256.54 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12233,7 +12501,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 35.56 386.08 0)
+			(at 256.54 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12569,7 +12837,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 66.04 375.92 0)
+		(at 287.02 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12579,7 +12847,7 @@
 		(dnp no)
 		(uuid "ce099aa7-2875-4b92-8f95-149421abee39")
 		(property "Reference" "#PWR118"
-			(at 66.04 375.92 0)
+			(at 287.02 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12590,7 +12858,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 66.04 372.52 90)
+			(at 287.02 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12601,7 +12869,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 375.92 0)
+			(at 287.02 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12612,7 +12880,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 375.92 0)
+			(at 287.02 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12623,7 +12891,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 66.04 375.92 0)
+			(at 287.02 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12647,7 +12915,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 111.76 254 0)
+		(at 332.74 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12657,7 +12925,7 @@
 		(dnp no)
 		(uuid "d18faa5f-c9d8-4d99-8b63-e94531ce3f22")
 		(property "Reference" "C10"
-			(at 113.26 253 0)
+			(at 334.24 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12668,7 +12936,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 113.26 255 0)
+			(at 334.24 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12679,7 +12947,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 111.76 254 0)
+			(at 332.74 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12690,7 +12958,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 254 0)
+			(at 332.74 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12701,7 +12969,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 111.76 254 0)
+			(at 332.74 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12712,7 +12980,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 111.76 254 0)
+			(at 332.74 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12817,7 +13085,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 142.24 259.08 0)
+		(at 363.22 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12827,7 +13095,7 @@
 		(dnp no)
 		(uuid "d220d836-2140-4bd8-8019-c8431b9bc0b4")
 		(property "Reference" "#PWR101"
-			(at 142.24 259.08 0)
+			(at 363.22 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12838,7 +13106,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 142.24 262.48 90)
+			(at 363.22 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12849,7 +13117,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 142.24 259.08 0)
+			(at 363.22 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12860,7 +13128,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 259.08 0)
+			(at 363.22 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12871,7 +13139,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 142.24 259.08 0)
+			(at 363.22 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12895,7 +13163,7 @@
 	)
 	(symbol
 		(lib_id "Logic_LevelTranslator:SN74LVC1T45DBV")
-		(at 228.6 152.4 0)
+		(at 214.63 115.57 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12905,7 +13173,7 @@
 		(dnp no)
 		(uuid "d2552257-734c-46de-b834-c5421cc9f580")
 		(property "Reference" "U7"
-			(at 218.44 127.24 0)
+			(at 204.47 90.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12916,7 +13184,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1T45 SYNC"
-			(at 218.44 129.24 0)
+			(at 204.47 92.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12927,7 +13195,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 228.6 152.4 0)
+			(at 214.63 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12938,7 +13206,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf"
-			(at 228.6 152.4 0)
+			(at 214.63 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12949,7 +13217,7 @@
 			)
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
-			(at 228.6 152.4 0)
+			(at 214.63 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12960,7 +13228,7 @@
 			)
 		)
 		(property "KiLib_Generator" "package/gullwing"
-			(at 228.6 152.4 0)
+			(at 214.63 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12999,7 +13267,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 142.24 248.92 0)
+		(at 363.22 270.51 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13009,7 +13277,7 @@
 		(dnp no)
 		(uuid "d3965f51-93a4-42ec-b48b-ab53f3ca2cd0")
 		(property "Reference" "#PWR100"
-			(at 142.24 248.92 0)
+			(at 363.22 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13020,7 +13288,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 142.24 245.52 90)
+			(at 363.22 267.11 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13031,7 +13299,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 142.24 248.92 0)
+			(at 363.22 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13042,7 +13310,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 248.92 0)
+			(at 363.22 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13053,7 +13321,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 142.24 248.92 0)
+			(at 363.22 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13077,7 +13345,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 228.6 215.9 0)
+		(at 266.7 170.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13087,7 +13355,7 @@
 		(dnp no)
 		(uuid "d533e1b2-36c7-4318-9e84-8ae5b3e502f6")
 		(property "Reference" "#PWR084"
-			(at 228.6 215.9 0)
+			(at 266.7 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13098,7 +13366,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 228.6 219.3 90)
+			(at 266.7 173.58 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13109,7 +13377,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 228.6 215.9 0)
+			(at 266.7 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13120,7 +13388,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 228.6 215.9 0)
+			(at 266.7 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13131,7 +13399,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 228.6 215.9 0)
+			(at 266.7 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13233,7 +13501,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 35.56 337.82 0)
+		(at 270.51 325.12 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13243,7 +13511,7 @@
 		(dnp no)
 		(uuid "d884003f-b28a-4e57-a354-683ee61ab963")
 		(property "Reference" "#PWR107"
-			(at 35.56 337.82 0)
+			(at 270.51 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13254,7 +13522,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 35.56 341.22 90)
+			(at 270.51 328.52 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13265,7 +13533,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 337.82 0)
+			(at 270.51 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13276,7 +13544,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 337.82 0)
+			(at 270.51 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13287,7 +13555,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 35.56 337.82 0)
+			(at 270.51 325.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13388,7 +13656,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 81.28 254 0)
+		(at 302.26 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13398,7 +13666,7 @@
 		(dnp no)
 		(uuid "db29327f-8a06-4fac-ae0e-a93fe52dfbbd")
 		(property "Reference" "R6"
-			(at 82.78 253 0)
+			(at 303.76 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13409,7 +13677,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 82.78 255 0)
+			(at 303.76 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13420,7 +13688,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 81.28 254 0)
+			(at 302.26 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13431,7 +13699,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 254 0)
+			(at 302.26 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13442,7 +13710,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 81.28 254 0)
+			(at 302.26 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13453,7 +13721,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 81.28 254 0)
+			(at 302.26 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13572,7 +13840,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 157.48 375.92 0)
+		(at 378.46 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13582,7 +13850,7 @@
 		(dnp no)
 		(uuid "dd179076-0919-40e9-af57-dda66c2645c5")
 		(property "Reference" "#PWR130"
-			(at 157.48 375.92 0)
+			(at 378.46 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13593,7 +13861,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 157.48 372.52 90)
+			(at 378.46 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13604,7 +13872,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 157.48 375.92 0)
+			(at 378.46 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13615,7 +13883,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 375.92 0)
+			(at 378.46 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13626,7 +13894,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 157.48 375.92 0)
+			(at 378.46 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13728,7 +13996,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 157.48 386.08 0)
+		(at 378.46 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13738,7 +14006,7 @@
 		(dnp no)
 		(uuid "e0eb2d90-e470-4147-803f-dd5d55020e34")
 		(property "Reference" "#PWR131"
-			(at 157.48 386.08 0)
+			(at 378.46 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13749,7 +14017,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 157.48 389.48 90)
+			(at 378.46 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13760,7 +14028,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 157.48 386.08 0)
+			(at 378.46 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13771,7 +14039,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 386.08 0)
+			(at 378.46 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13782,7 +14050,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 157.48 386.08 0)
+			(at 378.46 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13806,7 +14074,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 231.14 88.9 0)
+		(at 209.55 171.45 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13816,7 +14084,7 @@
 		(dnp no)
 		(uuid "e134e2b1-04c0-41bf-b2fa-6a3f4747f1cf")
 		(property "Reference" "#PWR078"
-			(at 231.14 88.9 0)
+			(at 209.55 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13827,7 +14095,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 231.14 85.5 90)
+			(at 209.55 168.05 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13838,7 +14106,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 231.14 88.9 0)
+			(at 209.55 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13849,7 +14117,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 231.14 88.9 0)
+			(at 209.55 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13860,7 +14128,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 231.14 88.9 0)
+			(at 209.55 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13884,7 +14152,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 142.24 386.08 0)
+		(at 363.22 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13894,7 +14162,7 @@
 		(dnp no)
 		(uuid "e76fa6ff-fe9e-4179-ad69-cf496d05912a")
 		(property "Reference" "#PWR129"
-			(at 142.24 386.08 0)
+			(at 363.22 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13905,7 +14173,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 142.24 389.48 90)
+			(at 363.22 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13916,7 +14184,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 142.24 386.08 0)
+			(at 363.22 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13927,7 +14195,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 386.08 0)
+			(at 363.22 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13938,7 +14206,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 142.24 386.08 0)
+			(at 363.22 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14117,7 +14385,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 157.48 259.08 0)
+		(at 378.46 280.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14127,7 +14395,7 @@
 		(dnp no)
 		(uuid "ef5becad-b749-43b6-b71c-d2053e442982")
 		(property "Reference" "#PWR176"
-			(at 157.48 259.08 0)
+			(at 378.46 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14138,7 +14406,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 157.48 262.48 90)
+			(at 378.46 284.07 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14149,7 +14417,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 157.48 259.08 0)
+			(at 378.46 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14160,7 +14428,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 259.08 0)
+			(at 378.46 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14171,7 +14439,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 157.48 259.08 0)
+			(at 378.46 280.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14195,7 +14463,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V2")
-		(at 127 375.92 0)
+		(at 347.98 350.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14205,7 +14473,7 @@
 		(dnp no)
 		(uuid "f209f886-a2ac-4853-b400-916ef204ddf2")
 		(property "Reference" "#PWR126"
-			(at 127 375.92 0)
+			(at 347.98 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14216,7 +14484,7 @@
 			)
 		)
 		(property "Value" "+1V2"
-			(at 127 372.52 90)
+			(at 347.98 347.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14227,7 +14495,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 127 375.92 0)
+			(at 347.98 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14238,7 +14506,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 375.92 0)
+			(at 347.98 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14249,7 +14517,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V2\""
-			(at 127 375.92 0)
+			(at 347.98 350.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14351,7 +14619,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 35.56 332.74 0)
+		(at 270.51 320.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14361,7 +14629,7 @@
 		(dnp no)
 		(uuid "f79c7cd6-11ee-42f4-93c7-302764c8824f")
 		(property "Reference" "C15"
-			(at 37.06 331.74 0)
+			(at 272.01 319.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14372,7 +14640,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 37.06 333.74 0)
+			(at 272.01 321.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14383,7 +14651,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 35.56 332.74 0)
+			(at 270.51 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14394,7 +14662,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 332.74 0)
+			(at 270.51 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14405,7 +14673,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 35.56 332.74 0)
+			(at 270.51 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14416,7 +14684,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 35.56 332.74 0)
+			(at 270.51 320.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14521,7 +14789,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 142.24 254 0)
+		(at 363.22 275.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14531,7 +14799,7 @@
 		(dnp no)
 		(uuid "f910d66d-ad37-49f7-b16b-d5c74f28e6f3")
 		(property "Reference" "C12"
-			(at 143.74 253 0)
+			(at 364.72 274.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14542,7 +14810,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 143.74 255 0)
+			(at 364.72 276.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14553,7 +14821,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 142.24 254 0)
+			(at 363.22 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14564,7 +14832,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 254 0)
+			(at 363.22 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14575,7 +14843,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 142.24 254 0)
+			(at 363.22 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14586,7 +14854,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 142.24 254 0)
+			(at 363.22 275.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14613,7 +14881,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 172.72 386.08 0)
+		(at 393.7 360.68 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14623,7 +14891,7 @@
 		(dnp no)
 		(uuid "f9630c78-26b5-425c-94e9-79740d9a1d3a")
 		(property "Reference" "#PWR133"
-			(at 172.72 386.08 0)
+			(at 393.7 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14634,7 +14902,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 172.72 389.48 90)
+			(at 393.7 364.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14645,7 +14913,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 172.72 386.08 0)
+			(at 393.7 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14656,7 +14924,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 172.72 386.08 0)
+			(at 393.7 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14667,7 +14935,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 172.72 386.08 0)
+			(at 393.7 360.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14691,7 +14959,7 @@
 	)
 	(symbol
 		(lib_id "Logic_LevelTranslator:SN74LVC1T45DBV")
-		(at 228.6 101.6 0)
+		(at 207.01 184.15 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14701,7 +14969,7 @@
 		(dnp no)
 		(uuid "fe54cb41-7a3e-402a-addd-f4c060e1982b")
 		(property "Reference" "U6"
-			(at 218.44 76.44 0)
+			(at 196.85 158.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14712,7 +14980,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1T45 XSHUT"
-			(at 218.44 78.44 0)
+			(at 196.85 160.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14723,7 +14991,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 228.6 101.6 0)
+			(at 207.01 184.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14734,7 +15002,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf"
-			(at 228.6 101.6 0)
+			(at 207.01 184.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14745,7 +15013,7 @@
 			)
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
-			(at 228.6 101.6 0)
+			(at 207.01 184.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14756,7 +15024,7 @@
 			)
 		)
 		(property "KiLib_Generator" "package/gullwing"
-			(at 228.6 101.6 0)
+			(at 207.01 184.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14795,7 +15063,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 127 248.92 0)
+		(at 347.98 270.51 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14805,7 +15073,7 @@
 		(dnp no)
 		(uuid "ff0a4418-23ea-423e-a5a1-d3447f8f7e97")
 		(property "Reference" "#PWR098"
-			(at 127 248.92 0)
+			(at 347.98 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14816,7 +15084,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 127 245.52 90)
+			(at 347.98 267.11 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14827,7 +15095,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 127 248.92 0)
+			(at 347.98 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14838,7 +15106,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 248.92 0)
+			(at 347.98 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14849,7 +15117,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 127 248.92 0)
+			(at 347.98 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

@@ -42,9 +42,9 @@ Composants du schéma `carte_fille_A.kicad_sch`, état du 03/11/2026. Tous les c
 | R2 | 33 Ω | 0402 | Résistance série sur l'horloge : limite les rebonds et le rayonnement |
 | R3 | 10 kΩ | 0402 | Tire XSHUT à 0 côté kit : lidar éteint tant que le N6 ne l'allume pas |
 | R4 | 10 kΩ | 0402 | Même rôle côté lidar, quand le translateur n'est pas alimenté |
-| R5 | 10 kΩ | 0402 | Tire SYNC_IN à 0 au repos |
+| R5 | 10 kΩ | 0402 | Pull-up de SYNC_IN côté kit au **+3V3** : SYNC_IN reste à 1 au repos (un 0 déclenche une trame) |
 | R6 | 10 kΩ | 0402 | Pull-up de INTR (sortie open-drain du lidar) au +1V8 |
-| C9 à C11 | 100 nF | 0402 | Découplage côté 3,3 V des SN74LVC1T45 |
+| C9 à C11, C13 | 100 nF | 0402 | Découplage côté 3,3 V des SN74LVC1T45 (C13 contre la broche 6 de U8) |
 | C12 | 100 nF | 0402 | Découplage de l'oscillateur Y1, sur le **+1V8** (au plus près de sa broche 4) |
 | R11 | 200 kΩ | 0402 | Relie VREF2/EN du TCA39306 au +3V3 (obligatoire, fig. 9-7 du datasheet) |
 | C36 | 100 pF | 0402 | Filtre sur VREF2 du TCA39306, au plus près de la broche |
