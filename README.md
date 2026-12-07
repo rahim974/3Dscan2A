@@ -10,7 +10,7 @@
 | [`GUIDE_FLASHER.md`](GUIDE_FLASHER.md) | Flasher le firmware prêt à l'emploi, puis utiliser le kit |
 | [`kit_wifi/`](kit_wifi) | Démo Wi-Fi du kit (carte X-NUCLEO-67W61M1) |
 | `kit_wifi/firmware_pret/` | Le fichier à flasher (`scan3d_kit-trusted.bin`) |
-| `kit_wifi/pc/` | Récepteur et interface web : `Scan3D.command` (Mac), `Scan3D.bat` (Windows) |
+| `kit_wifi/pc/` | Récepteur et interface web : `Scan3D.command` (Mac), `Scan3D_Windows.py` (Windows) |
 | `kit_wifi/firmware/` | Sources C du firmware (Wi-Fi, découverte du PC, écran, caméra) |
 | `kit_wifi/outils/` | Scripts pour recompiler depuis le pack ST, voir [`kit_wifi/DEVELOPPER.md`](kit_wifi/DEVELOPPER.md) |
 | [`rapports/`](rapports) | Comptes rendus de séance (PDF et source Typst) |

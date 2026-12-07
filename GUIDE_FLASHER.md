@@ -60,7 +60,9 @@ programming* : fichier `scan3d_kit-trusted.bin`, adresse `0x70000000`, cocher *V
 3. Lancer le récepteur, dans le dossier `kit_wifi/pc/` :
    - **Mac** : double-clic sur `Scan3D.command` (la première fois : clic droit → Ouvrir).
      Accepter si macOS demande l'accès au « Réseau local ».
-   - **Windows** : double-clic sur `Scan3D.bat`. Accepter si le pare-feu demande
+   - **Windows** : double-clic sur `Scan3D_Windows.py`. S'il s'ouvre dans un éditeur :
+     clic droit → *Ouvrir avec* → *Python*. Ou, dans l'Invite de commandes, depuis le
+     dossier du dépôt : `py kit_wifi\pc\Scan3D_Windows.py`. Accepter si le pare-feu demande
      l'autorisation pour Python (réseaux privés et publics).
 4. La page http://127.0.0.1:8080 s'ouvre : carte de profondeur, débit, photos. Un appui
    long (0,8 s) sur le bouton USER1 du kit prend une photo, enregistrée dans
