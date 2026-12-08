@@ -30,7 +30,8 @@ Les trois partagent le même code : `imu.c` et `lidar.c` sont indépendants, et 
 | `Src/vl53l9_platform_n6.c`, `Src/vl53l9_device.c` | Liaison entre le pilote ST et la STM32N6 |
 | `ST/` | Pilote et étalonnage du lidar, paquet ST X-CUBE-53L9A1 v1.1.0 |
 | `compiler.sh`, `charger.sh`, `capture.ps1` | Compilation, chargement, enregistrement du port série |
-| `mesures_*.txt` | Sortie série des trois programmes |
+| `mesures_imu.txt`, `mesures_lidar.txt`, `mesures_lidar_imu.txt` | Sortie série des trois programmes, capteurs immobiles |
+| `mesures_portrait.txt` | Enregistrement de l'image de profondeur |
 | `analyse_lidar.py` | Statistiques et image de profondeur, sans bibliothèque à installer |
 
 ## Branchement
@@ -106,9 +107,19 @@ Les trois programmes ont été lancés sur la carte le 2026-12-08, capteurs immo
 
 97 images de suite, aucune perdue, aucune erreur I²C. Au centre, à 400 kHz : 1711 mm en moyenne, écart-type 3,6 mm sur 86 images.
 
+### Image de profondeur
+
+Enregistrement du 2026-12-09 avec le programme `lidar` : une personne assise devant le capteur.
+
 ![Image de profondeur](profondeur.png)
 
-Médiane de ces 86 images. Clair : 851 mm ou moins. Foncé : 1716 mm ou plus. On voit une surface plane, un objet plus proche en haut à droite et un objet fin à gauche.
+Chaque carré est une distance mesurée par le lidar. Plus il est clair, plus il est proche.
+
+- La tête est à environ 60 cm, le fond entre 1,7 et 3,5 m.
+- Sur le zoom, le relief du visage est visible : le milieu est environ 5 cm plus proche que les bords.
+- En bas à droite, un objet plat est à environ 22 cm.
+
+Médiane de 18 images à 400 kHz, soit environ 9 s, dans `mesures_portrait.txt`.
 
 ## Limites
 
