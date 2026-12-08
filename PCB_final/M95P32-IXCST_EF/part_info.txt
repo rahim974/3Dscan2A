@@ -1,0 +1,9 @@
+Manufacturer=STMicroelectronics
+PartNumber=M95P32-IXCST/EF
+PartCategory=Integrated Circuit
+PackageCategory=Other
+PinCount=8
+Version=3.3
+Released=2023-03-11 10:28:36
+Downloaded=2026-12-08 14:52:06
+3D=Y

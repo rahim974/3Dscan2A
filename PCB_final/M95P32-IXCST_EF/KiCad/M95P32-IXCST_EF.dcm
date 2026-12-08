@@ -1,0 +1,9 @@
+EESchema-DOCLIB  Version 2.0
+#
+$CMP M95P32-IXCST_EF
+D Ultra low power 32-Mbit serial SPI page EEPROM with dual and quad outputs
+K
+F https://www.st.com/resource/en/datasheet/m95p32-e.pdf
+$ENDCMP
+#
+#End Doc Library

@@ -1,0 +1,11 @@
+FILE_TYPE = MULTI_PHYS_TABLE;
+
+PART 'M95P32_IXCST_EF'
+CLASS = IC
+{========================================================================================}
+:"MANUFACTURER_NAME", "MANUFACTURER_PART_NUMBER"= "PART_NUMBER", "JEDEC_TYPE", "PACK_TYPE", "MOUSER_PART_NUMBER", "MOUSER_PRICE/STOCK", "ARROW_PART_NUMBER", "ARROW_PRICE/STOCK", "DESCRIPTION", "DATASHEET", "HEIGHT";
+{========================================================================================}
+ "STMicroelectronics", "M95P32-IXCST/EF" (!) = "", "M95P32IXCSTEF", "Other", "511-M95P32-IXCST/EF", "https://www.mouser.co.uk/ProductDetail/STMicroelectronics/M95P32-IXCST-EF?qs=rQFj71Wb1eVk689cPUP7pg%3D%3D", "M95P32-IXCST/EF", "https://www.arrow.com/en/products/m95p32-ixcstef/stmicroelectronics?utm_currency=USD&region=nac", "Ultra low power 32-Mbit serial SPI page EEPROM with dual and quad outputs", "https://www.st.com/resource/en/datasheet/m95p32-e.pdf", "0.58 mm"
+END_PART
+
+END.
