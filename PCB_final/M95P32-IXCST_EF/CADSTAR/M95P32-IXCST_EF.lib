@@ -1,0 +1,18 @@
+.M95P32-IXCST_EF :1 ;Ultra low power 32-Mbit serial SPI page EEPROM with dual and quad outputs
+M95P32IXCSTEF
+*STM IC
+*NGS
+*PLB 1="VCC" 2="'S'" 3="'HOLD'" 4="Q" 5="C" 6="'W'" 7="D" 8="VSS"
+*MXP 8
+*DFN M95P32-IXCST_EF
+~!Manufacturer_Name (STMicroelectronics)
+~!Manufacturer_Part_Number (M95P32-IXCST/EF)
+~!Mouser Part Number (511-M95P32-IXCST/EF)
+~!Link Mouser Price/Stock (https://www.mouser.co.uk/ProductDetail/STMicroelectronics/M95P32-IXCST-EF?qs=rQFj71Wb1eVk689cPUP7pg%3D%3D)
+~!Arrow Part Number (M95P32-IXCST/EF)
+~!Link Arrow Price/Stock (https://www.arrow.com/en/products/m95p32-ixcstef/stmicroelectronics?utm_currency=USD&region=nac)
+~!Link Datasheet (https://www.st.com/resource/en/datasheet/m95p32-e.pdf)
+~!Height (0.58mm)
+~!3D_Model (M95P32-IXCST_EF)
+M95P32-IXCST_EF
+1.1!U 2.1!U 3.1!U 4.1!U 5.1!U 6.1!U 7.1!U 8.1!U 

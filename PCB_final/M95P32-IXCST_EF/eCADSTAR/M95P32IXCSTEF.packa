@@ -1,0 +1,13 @@
+(unit MM)
+
+(package "M95P32-IXCST_EF"
+    (type UNDEF)
+    (uver 2)
+    (cuser "SamacSys")
+    (uuser "SamacSys")
+    (utime 2023-09-10-18:48:27)
+    (mountForm default
+        (footprintRef "M95P32IXCSTEF")
+        (spec "System")
+    )
+)
