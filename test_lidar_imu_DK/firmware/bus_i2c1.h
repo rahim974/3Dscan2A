@@ -19,8 +19,8 @@ void BusI2C1_Fermer(void);
  * VL53L5CX du module caméra B-CAMS-IMX, qui répond lui aussi à 0x29. */
 void BusI2C1_CouperTofCamera(void);
 
-/* Horloge AP_CLK du lidar : MCO2 = HSE 48 MHz / 4 = 12 MHz exacts sur PC9
- * (connecteur STMod+). Retourne la fréquence en Hz (0 si échec).
+/* Horloge AP_CLK du lidar : TIM1_CH4 sur PE14 (D9 Arduino), 12,5 MHz exacts
+ * à partir de TIMG = 200 MHz. Retourne la fréquence en Hz (0 si échec).
  * Peut être appelée plusieurs fois (ne démarre qu'une fois). */
 uint32_t HorlogeLidar_Demarrer(void);
 

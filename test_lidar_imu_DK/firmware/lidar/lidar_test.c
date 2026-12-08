@@ -77,14 +77,18 @@ static int attendre_trame(vl53l9_device_t *p_dev, uint32_t timeout_ms)
 }
 
 extern const uint8_t g_vl53l9_fw_patch[];
+#define TAILLE_PATCH_DIAG  (9865U)   /* taille de g_vl53l9_fw_patch dans X-CUBE-53L9A1 v1.1.0 */
 
-/* Diagnostic : après un reset XSHUT, on écrit les réglages de démarrage et un bout
- * du firmware, puis on les relit, pour savoir si les écritures I2C arrivent. */
+/* Diagnostic : après un reset XSHUT, on écrit les réglages de démarrage et tout
+ * le patch firmware, puis on les relit bloc par bloc pour détecter toute erreur I2C. */
 static void relecture(vl53l9_device_t *p_dev)
 {
   uint32_t clk = 0U;
-  uint8_t b[64], vdda = 0xFFU, vddio = 0xFFU, fsm = 0xFFU;
-  int ok = 1;
+  uint8_t b[256], vdda = 0xFFU, vddio = 0xFFU, fsm = 0xFFU;
+  uint32_t erreurs = 0U, premier_off = 0U;
+  uint8_t premier_ecrit = 0U, premier_relu = 0U;
+  int r_wr, r_rd = 0;
+
   platform_power_reset(0U);
   HAL_Delay(20U);
   (void)vl53l9_read8(p_dev, VL53L9_REGADDR_SYSTEM_FSM, &fsm);
@@ -96,13 +100,40 @@ static void relecture(vl53l9_device_t *p_dev)
   (void)vl53l9_read8(p_dev, VL53L9_REGADDR_VDDIO_CFG, &vddio);
   LogInfo("Lidar: relecture apres reset : fsm %u | EXT_CLOCK ecrit %lu relu %lu | VDDA ecrit %u relu %u | VDDIO ecrit %u relu %u\n",
           fsm, (unsigned long)p_dev->ext_clock, (unsigned long)clk, (unsigned)p_dev->vdda, vdda, (unsigned)p_dev->vddio, vddio);
-  (void)vl53l9_write(p_dev, VL53L9_REGADDR_FWPATCH, (uint8_t *)&g_vl53l9_fw_patch[0], sizeof(b));
-  memset(b, 0, sizeof(b));
-  (void)vl53l9_read(p_dev, VL53L9_REGADDR_FWPATCH, b, sizeof(b));
-  for (uint32_t i = 0U; i < sizeof(b); i++) { if (b[i] != g_vl53l9_fw_patch[i]) { ok = 0; } }
-  LogInfo("Lidar: relecture des 64 premiers octets du firmware a 0x1800 : %s (ecrit %02X %02X %02X %02X, relu %02X %02X %02X %02X)\n",
-          ok ? "identique" : "DIFFERENT", g_vl53l9_fw_patch[0], g_vl53l9_fw_patch[1], g_vl53l9_fw_patch[2], g_vl53l9_fw_patch[3],
-          b[0], b[1], b[2], b[3]);
+
+  r_wr = vl53l9_write(p_dev, VL53L9_REGADDR_FWPATCH, (uint8_t *)&g_vl53l9_fw_patch[0], TAILLE_PATCH_DIAG);
+  for (uint32_t off = 0U; off < TAILLE_PATCH_DIAG; off += sizeof(b))
+  {
+    uint32_t n = TAILLE_PATCH_DIAG - off;
+    if (n > sizeof(b)) { n = sizeof(b); }
+    memset(b, 0, n);
+    r_rd = vl53l9_read(p_dev, (uint16_t)(VL53L9_REGADDR_FWPATCH + off), b, n);
+    if (r_rd != 0) { erreurs = TAILLE_PATCH_DIAG; premier_off = off; break; }
+    for (uint32_t i = 0U; i < n; i++)
+    {
+      if (b[i] != g_vl53l9_fw_patch[off + i])
+      {
+        if (erreurs == 0U)
+        {
+          premier_off = off + i;
+          premier_ecrit = g_vl53l9_fw_patch[off + i];
+          premier_relu = b[i];
+        }
+        erreurs++;
+      }
+    }
+  }
+  LogInfo("Lidar: relecture complete du firmware (%u octets, wr %d, rd %d) : %lu difference(s)",
+          (unsigned)TAILLE_PATCH_DIAG, r_wr, r_rd, (unsigned long)erreurs);
+  if (erreurs > 0U)
+  {
+    LogInfo(" (1ere a +%lu : ecrit 0x%02X, relu 0x%02X)\n",
+            (unsigned long)premier_off, (unsigned)premier_ecrit, (unsigned)premier_relu);
+  }
+  else
+  {
+    LogInfo(" -> 100%% identique\n");
+  }
 }
 
 int Lidar_Test(uint32_t nb_trames)
