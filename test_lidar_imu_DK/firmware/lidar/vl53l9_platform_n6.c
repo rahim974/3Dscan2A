@@ -25,6 +25,26 @@
 #include "vl53l9_device.h"
 #include <string.h>
 #include "logging.h"
+#include "bus_i3c1.h"
+#include "FreeRTOS.h"
+#include "task.h"
+
+/* Attente qui laisse tourner les autres tâches (caméra, écran) une fois FreeRTOS lancé :
+ * HAL_Delay boucle sur TIM6 et, à 30 trames/s, la tâche lidar (priorité 18) affamait
+ * la caméra (14) et l'écran (12). */
+static void attente_ms(uint32_t ms)
+{
+  if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+  {
+    /* +1 tick : vTaskDelay(n) peut durer à peine n-1 ticks ; le driver ST compte ses
+     * délais d'attente en nombre d'appels, une attente trop courte le fait échouer (-5). */
+    vTaskDelay(pdMS_TO_TICKS(ms) + 1U);
+  }
+  else
+  {
+    HAL_Delay(ms);
+  }
+}
 
 /* Le capteur peut refuser (NACK) un accès pendant qu'il démarre : on réessaie
  * jusqu'à NB_ESSAIS fois, 1 ms d'écart, et on journalise ce qui échoue. */
@@ -34,6 +54,30 @@ static uint32_t s_nb_nack = 0U;
 static HAL_StatusTypeDef i2c_xfer(void *const p_dev, int lecture, uint16_t reg, uint8_t *d, uint16_t n)
 {
   HAL_StatusTypeDef st = HAL_ERROR;
+#ifdef HAL_I3C_MODULE_ENABLED
+  if ((((vl53l9_device_t *)p_dev)->bus_type & PLATFORM_BUS_I3C) != 0U)
+  {
+    /* I3C : adresse dynamique 7 bits dans .address (voir Lidar_Test) */
+    uint8_t a7 = ((vl53l9_device_t *)p_dev)->address;
+    /* Comme en I2C, le capteur peut refuser (NACK) un accès pendant qu'il traite
+     * une commande (démarrage des mesures...) : on réessaie, 1 ms d'écart. */
+    int r = 0;
+    for (uint32_t i = 0U; i < NB_ESSAIS; i++)
+    {
+      r = lecture ? BusI3C1_Lire(a7, reg, d, n) : BusI3C1_Ecrire(a7, reg, d, n);
+      if (r == 0) { return HAL_OK; }
+      if (s_nb_nack++ == 0U)
+      {
+        LogInfo("Lidar: premier echec I3C (%s reg 0x%04X, %u octets, code %d, erreur 0x%08lX), on reessaie\n",
+                lecture ? "lecture" : "ecriture", reg, n, r, (unsigned long)BusI3C1_Erreur());
+      }
+      attente_ms(1U);
+    }
+    LogInfo("Lidar: ECHEC I3C %s reg 0x%04X, %u octets, code %d, erreur 0x%08lX\n",
+            lecture ? "lecture" : "ecriture", reg, n, r, (unsigned long)BusI3C1_Erreur());
+    return HAL_ERROR;
+  }
+#endif
   I2C_HandleTypeDef *h = (I2C_HandleTypeDef *)((vl53l9_device_t *)p_dev)->bus;
   uint16_t a = (uint16_t)((vl53l9_device_t *)p_dev)->address;   /* adresse 8 bits (0x52) */
   uint32_t t = 20U + (n / 10U);   /* ~25 µs/octet à 400 kHz, x4, minimum 20 ms */
@@ -47,7 +91,7 @@ static HAL_StatusTypeDef i2c_xfer(void *const p_dev, int lecture, uint16_t reg, 
     {
       LogInfo("Lidar: premier echec I2C (%s reg 0x%04X, %u octets, erreur HAL 0x%08lX), on reessaie\n", lecture ? "lecture" : "ecriture", reg, n, (unsigned long)HAL_I2C_GetError(h));
     }
-    HAL_Delay(1U);
+    attente_ms(1U);
   }
   LogInfo("Lidar: ECHEC I2C %s reg 0x%04X, %u octets, erreur HAL 0x%08lX, etat %d\n",
           lecture ? "lecture" : "ecriture", reg, n, (unsigned long)HAL_I2C_GetError(h), (int)st);
@@ -142,7 +186,7 @@ int vl53l9_write32(void *const p_dev, uint16_t address, uint32_t value)
 int vl53l9_wait_ms(void *const p_dev, uint32_t delay_ms)
 {
   (void)p_dev;
-  HAL_Delay(delay_ms);
+  attente_ms(delay_ms);
   return VL53L9_ERROR_NONE;
 }
 
@@ -178,23 +222,23 @@ int platform_get_version(platform_version_t *version)
 int platform_power_reset(uint8_t id)
 {
   HAL_GPIO_WritePin((GPIO_TypeDef *)device[id].xshut.port, device[id].xshut.pin, GPIO_PIN_RESET);
-  HAL_Delay(50);
+  attente_ms(50);
   HAL_GPIO_WritePin((GPIO_TypeDef *)device[id].xshut.port, device[id].xshut.pin, GPIO_PIN_SET);
-  HAL_Delay(50);
+  attente_ms(50);
   return 0;
 }
 
 int platform_power_enable(uint8_t id)
 {
   HAL_GPIO_WritePin((GPIO_TypeDef *)device[id].xshut.port, device[id].xshut.pin, GPIO_PIN_SET);
-  HAL_Delay(50);
+  attente_ms(50);
   return 0;
 }
 
 int platform_power_disable(uint8_t id)
 {
   HAL_GPIO_WritePin((GPIO_TypeDef *)device[id].xshut.port, device[id].xshut.pin, GPIO_PIN_RESET);
-  HAL_Delay(50);
+  attente_ms(50);
   return 0;
 }
 
@@ -260,7 +304,7 @@ int platform_wait_for_event(platform_event_t event, uint32_t timeout_ms)
     if (((event & PLATFORM_GPIO_IT_EVT) != 0) && intr_actif()) { s_evt |= PLATFORM_GPIO_IT_EVT; }
     if ((s_evt & event) != 0) { return 0; }
     if ((HAL_GetTick() - t0) >= timeout_ms) { return -1; }
-    HAL_Delay(1);
+    attente_ms(1);
   }
 }
 

@@ -113,5 +113,81 @@ Pour la carte fille A : XSHUT sur D8 (`GPIOE`, `GPIO_PIN_7`) et horloge 24 MHz, 
 
 ## 6. Points à surveiller
 
-- **Bus partagé avec la caméra.** Dans le BSP de ST, la caméra IMX335 est pilotée par l'I2C1 du kit (PH9/PC1), c'est-à-dire les mêmes broches que D14/D15. Les tests tournent avant la démo, donc sans conflit. Quand le lidar tournera en même temps que la caméra, il faudra un seul pilote pour ce bus (ou un verrou). En I3C, il faudra aussi vérifier que l'IMX335 le supporte.
+- **Bus partagé avec la caméra.** La caméra IMX335 est pilotée par l'I2C1 du kit (PH9/PC1), c'est-à-dire les mêmes broches que D14/D15. En I3C, le lidar ne peut pas partager ce bus avec le module caméra : voir §7, où il passe sur son propre bus.
 - **Version N6 de ST.** ST a indiqué en août 2026 qu'un driver I3C pour le STM32N6570-DK est en cours. S'il sort, il pourra remplacer ce portage.
+
+## 7. Lidar en I3C avec la caméra : deux bus (STMod+)
+
+Résultat validé le 8 décembre 2026 : le lidar en I3C à 12,5 MHz, environ 30 trames/s (le maximum du capteur), la caméra à 30 images/s, le Wi-Fi vers le site, et une carte de profondeur 2D du lidar incrustée sur l'image de la caméra.
+
+### Pourquoi deux bus
+
+- Sur D14/D15 en I3C (bus I3C1, celui de la caméra), le lidar marche **sans** le module caméra, jusqu'à environ 5 MHz sur des fils.
+- **Avec** le module caméra branché, les lectures I3C échouent (erreur 0x11 : SDA n'a pas le niveau attendu) : le module caméra charge ou perturbe la ligne quand c'est le lidar qui la pilote. Les écritures passent, les lectures non.
+- Le STM32N6 a un deuxième contrôleur, **I3C2**. Ses seules broches libres sur le DK (ni écran, ni carte Wi-Fi, ni console USB) sont **PH7** et **PC11**, sorties sur le connecteur **STMod+**.
+  - A1 (PA9) et A5 (PB10) sont aussi des broches I3C2, mais elles servent à l'écran.
+  - PE5/PE6 (I3C1) servent à la console USB, et PH8 (D12) à la carte Wi-Fi.
+
+### Branchement
+
+Carte **hors tension** (USB débranchée). Seuls SCL et SDA changent de place :
+
+| Signal du lidar | Avant (I2C) | Maintenant (I3C2) |
+|---|---|---|
+| SCL | D15 (PH9) | **STMod+ broche 8** (PH7) |
+| SDA | D14 (PC1) | **STMod+ broche 11** (PC11) |
+| GND | GND | GND, sans changement (ou STMod+ broche 5 ou 16) |
+| XSHUT | D7 (PD6) | D7, sans changement |
+| INTR | D4 (PH5) | D4, sans changement |
+| AP CLK | D9 (PE14) | D9, sans changement (12,5 MHz, TIM1_CH4) |
+| 3V3 | 3V3 | 3V3, sans changement |
+
+- Numérotation du STMod+ : les broches 1 à 10 forment une rangée, 11 à 20 l'autre. La broche 11 est **en face de la broche 1**, la broche 8 est sur la rangée de la broche 1.
+- **Attention : les broches 6 et 15 sont du +5 V.** Recompter depuis la broche 1 avant de brancher.
+- Plus aucun fil du lidar sur D14/D15 : la caméra les garde pour elle.
+- Pas de résistances de tirage à ajouter : le firmware active celles du STM32 sur PH7/PC11.
+- Le module caméra reste branché sur son connecteur, comme d'habitude.
+
+### Firmware
+
+```
+python3 ajouter_test_capteurs.py <projet ST67W6X_Scan3D_Cam_DK> <STM32CubeExpansion_53L9A1_V1.1.0> --i3c
+```
+
+- `--i3c` met `LIDAR_BUS_I3C` à 1 dans `lidar_test.h`, copie `bus_i3c1.c/.h`, active le HAL I3C et les ajoute au projet.
+- Le choix du bus est dans `firmware/lidar/bus_i3c1.h` :
+  - `BUS_I3C_SEPARE 1` (par défaut) : lidar sur I3C2 (STMod+), caméra sur l'I2C1 de ST.
+  - `BUS_I3C_SEPARE 0` : lidar sur D14/D15 (I3C1), **sans** module caméra. `I3C1_BUS_MIXTE 1` garde SCL haut 40 ns pour cohabiter avec des circuits I2C, mais ça ne suffit pas avec le module caméra.
+- Au démarrage, `Lidar_Test` lit 10 trames à 1 MHz, puis monte par paliers (2,5 → 5 → 6,25 → 8,3 → 10 → 12,5 MHz). Il garde le dernier palier où 8 trames passent sans erreur.
+- Le script modifie aussi la démo :
+  - `scan3d_demo.c` : trames du vrai lidar envoyées en Wi-Fi, caméra démarrée aussi en I3C, le lidar attend que la caméra soit prête (4 s au plus) avant de lire en continu, une ligne de journal toutes les 100 trames.
+  - Écran : avec la caméra, carte de profondeur 2D du lidar en haut à gauche (couche du bandeau). Sans caméra, nuage de points 3D en plein écran.
+  - `scan3d_camera_imx335.c` : l'IMX335 reste sur l'I2C1 de ST quand le lidar a son propre bus.
+
+### Ce que doit afficher la console
+
+```
+Lidar: === essai VL53L9CX en I3C (I3C2 sur STMod+ : SCL PH7 broche 8, SDA PC11 broche 11, XSHUT D7, INTR D4) ===
+I3C1: ENTDAA : 1 capteur(s) adresse(s) (a partir de 0x52), statut 0, ...
+Lidar: I3C adresse 0x52 : repond, identifiant 0x53334C39
+Lidar: I3C 12500000 Hz : 8 trames OK, lecture 12 ms/trame
+Lidar: vitesse I3C retenue 12500000 Hz
+Scan3D: lidar en continu, camera prete
+Camera: images ... perdues 0 erreurs 0 isp 0
+```
+
+(Les lignes « I3C1: » viennent du même code pour les deux contrôleurs.)
+
+Pour lire la console pendant que le récepteur tient le port série :
+
+```
+curl -s http://127.0.0.1:8080/etat | python3 -c "import json,sys;[print(l) for l in json.load(sys.stdin)['lignes'] if any(k in l for k in ('Lidar','Camera','camera','I3C','SIMUL','ERROR','lidar en continu','envoyees'))]" | tail -40
+```
+
+### Pièges rencontrés
+
+- **Vitesse retenue plus basse (2,5 MHz par exemple)** : un palier a échoué (faux contact, démarrage juste après le flash). Un RESET refait l'essai.
+- **Tâches affamées** : à 30 trames/s, des attentes actives (`HAL_Delay`) dans la tâche lidar (priorité 18) empêchaient la caméra (14) et l'écran (12) de tourner. Les attentes passent par `vTaskDelay` une fois FreeRTOS lancé.
+- **`vTaskDelay(1)` trop court** : il peut durer presque 0 ms. Le driver ST compte ses délais en nombre d'attentes de 1 ms (60 pour démarrer les mesures) : il abandonnait trop tôt (« ECHEC etape 6, code -5 »). Chaque attente dure maintenant au moins le temps demandé (+1 tick).
+- **`IMX335_Init a échoué (-1)`** : la caméra s'initialisait pendant que le lidar lisait déjà à 30 trames/s. Le lidar attend maintenant la caméra.
+
