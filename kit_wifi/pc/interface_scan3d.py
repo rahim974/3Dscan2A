@@ -186,7 +186,7 @@ canvas{width:100%;display:block;border-radius:4px}#z{image-rendering:pixelated;b
 .k div{border:1px solid var(--b);border-radius:6px;padding:8px}.k b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.k span{color:var(--d);font-size:12px}
 pre{margin:0;height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body><header><h1>Scan3D en direct</h1><span id="p">en attente</span><span id="i"></span></header>
-<div class="g"><section><h2>Carte de profondeur reçue (simulée) : rouge = proche, bleu = loin</h2><canvas id="z" width="54" height="42"></canvas></section>
+<div class="g"><section><h2>Nuage de points 3D (glisser pour tourner, molette pour zoomer, double-clic pour revenir de face)</h2><canvas id="n" width="960" height="640" style="background:#000;cursor:grab;touch-action:none"></canvas></section><section><h2>Carte de profondeur : rouge = proche, bleu = loin <span id="ech"></span></h2><div style="font-size:13px;margin-bottom:6px">Échelle <select id="em"><option value="a">auto</option><option value="f">fixe</option></select> de <input id="dmin" type="number" value="200" step="50" style="width:70px"> à <input id="dmax" type="number" value="3000" step="50" style="width:70px"> mm · Courbe <select id="ec"><option value="l">linéaire</option><option value="g">logarithmique</option></select> · Palette <select id="ep"><option value="t">turbo</option><option value="r">rouge-jaune-bleu</option></select></div><canvas id="z" width="54" height="42"></canvas><canvas id="lg" width="512" height="14" style="width:100%;height:14px;margin-top:4px;border-radius:2px"></canvas><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--d)"><span id="lmin"></span><span id="lmid"></span><span id="lmax"></span></div></section>
 <section><div class="k"><div><b id="tps">-</b><span>trames/s</span></div><div><b id="mb">-</b><span>Mbit/s</span></div><div><b id="du">-</b><span>connecté depuis</span></div>
 <div><b id="re">-</b><span>trames reçues</span></div><div><b id="ab">-</b><span>trames abîmées</span></div><div><b id="co">-</b><span>connexions</span></div><div><b id="ce">-</b><span>centre (mm)</span></div></div>
 <h2>Trames/s, 2 dernières minutes</h2><canvas id="h" width="480" height="110"></canvas></section>
@@ -202,7 +202,30 @@ txt($('c'),d.lignes);txt($('j'),d.journal);const s=getComputedStyle(document.doc
 for(const v of[20,40,60]){const y=105-v*1.6;h.beginPath();h.moveTo(22,y);h.lineTo(480,y);h.stroke();h.fillText(v,2,y+4)}
 h.strokeStyle=s.getPropertyValue('--a');h.lineWidth=2;h.beginPath();d.histo.forEach((v,i)=>{const x=22+i*3.83,y=105-Math.min(v,64)*1.6;i?h.lineTo(x,y):h.moveTo(x,y)});h.stroke();h.lineWidth=1;
 }catch(e){$('p').textContent='récepteur arrêté';$('p').className=''}setTimeout(etat,500)}
-let der=-1;async function carte(){try{const b=new DataView(await(await fetch('/trame')).arrayBuffer()),n=b.getUint32(0,true),w=b.getUint16(4,true),H=b.getUint16(6,true);
-if(n!==der&&w&&b.byteLength>=8+w*H*4){der=n;if(z.canvas.width!==w||z.canvas.height!==H){z.canvas.width=w;z.canvas.height=H}const m=z.createImageData(w,H);for(let k=0;k<w*H;k++){const t=Math.max(0,Math.min(255,(b.getUint16(8+k*4,true)-500)*255/1500));
-m.data[k*4]=t<128?255:255-(t-128)*2;m.data[k*4+1]=t<128?t*2:255-(t-128)*2;m.data[k*4+2]=t<128?0:(t-128)*2;m.data[k*4+3]=255}z.putImageData(m,0,0)}}catch(e){}setTimeout(carte,100)}
+let der=-1,bas=0,haut=0,rot={y:0.5,x:0.3,z:1},pts=null;const nc=$('n'),nx=nc.getContext('2d');
+function rjb(t){return t<128?[255,t*2,0]:[255-(t-128)*2,255-(t-128)*2,(t-128)*2]}
+function turbo(x){x=0.92-0.84*x;const r=34.61+x*(1172.33-x*(10793.56-x*(33300.12-x*(38394.49-x*14825.05)))),g=23.31+x*(557.33+x*(1225.33-x*(3574.96-x*(1073.77+x*707.56)))),b=27.2+x*(3211.1-x*(15327.97-x*(27814-x*(22569.18-x*6838.66))));const c=v=>Math.max(0,Math.min(255,Math.round(v)));return[c(r),c(g),c(b)]}
+function couleur(t){return $('ep').value==='t'?turbo(t/255):rjb(t)}
+function pos(d,lo,hi){if(d<=lo)return 0;if(d>=hi)return 1;if($('ec').value==='g'){const a=Math.log(Math.max(lo,1)),c=Math.log(Math.max(hi,2));return(Math.log(d)-a)/Math.max(1e-6,c-a)}return(d-lo)/Math.max(1,hi-lo)}
+function legende(lo,hi){const g=$('lg').getContext('2d');for(let i=0;i<512;i++){const c=couleur(i/511*255);g.fillStyle='rgb('+c+')';g.fillRect(i,0,1,14)}
+const inv=u=>$('ec').value==='g'?Math.exp(Math.log(Math.max(lo,1))+u*(Math.log(Math.max(hi,2))-Math.log(Math.max(lo,1)))):lo+u*(hi-lo);
+$('lmin').textContent=Math.round(lo)+' mm';$('lmid').textContent=Math.round(inv(0.5))+' mm';$('lmax').textContent=Math.round(hi)+' mm'}
+async function carte(){try{const b=new DataView(await(await fetch('/trame')).arrayBuffer()),n=b.getUint32(0,true),w=b.getUint16(4,true),H=b.getUint16(6,true);
+if(n!==der&&w&&b.byteLength>=8+w*H*4){der=n;if(z.canvas.width!==w||z.canvas.height!==H){z.canvas.width=w;z.canvas.height=H}
+const v=[];for(let k=0;k<w*H;k++){const d=b.getUint16(8+k*4,true);if(d>0&&b.getUint8(8+k*4+3)!==0)v.push(d)}v.sort((a,c)=>a-c);
+if($('em').value==='f'){bas=+$('dmin').value||0;haut=Math.max(bas+50,+$('dmax').value||bas+50)}else if(v.length>10){const a=v[Math.floor(v.length*0.02)],c=v[Math.floor(v.length*0.98)];if(!haut){bas=a;haut=c}else{bas+=(a-bas)*0.3;haut+=(c-haut)*0.3}}
+const e=Math.max(50,haut-bas);$('ech').textContent=v.length?'('+v.length+' zones valides)':'(aucune zone valide)';legende(bas,bas+e);
+const m=z.createImageData(w,H);pts=[];for(let k=0;k<w*H;k++){const d=b.getUint16(8+k*4,true),ok=d>0&&b.getUint8(8+k*4+3)!==0;
+const hors=$('em').value==='f'&&(d<bas||d>bas+e),t=pos(d,bas,bas+e)*255,col=ok&&!hors?couleur(t):[40,40,40];m.data[k*4]=col[0];m.data[k*4+1]=col[1];m.data[k*4+2]=col[2];m.data[k*4+3]=255;
+if(ok){const ax=((k%w)-w/2+0.5)*Math.PI/180,ay=(Math.floor(k/w)-H/2+0.5)*Math.PI/180;pts.push([d*Math.tan(ax),d*Math.tan(ay),d,col])}}
+z.putImageData(m,0,0);nuage()}}catch(e){}setTimeout(carte,100)}
+function nuage(){const W=nc.width,Hh=nc.height;nx.fillStyle='#000';nx.fillRect(0,0,W,Hh);if(!pts||!pts.length){nx.fillStyle='#888';nx.font='14px system-ui';nx.fillText('aucun point valide',20,30);return}
+const mz=(bas+haut)/2||1000,cy=Math.cos(rot.y),sy=Math.sin(rot.y),cx=Math.cos(rot.x),sx=Math.sin(rot.x),f=W*0.9*rot.z,q=[];
+for(const p of pts){let X=p[0],Y=p[1],Z=p[2]-mz;let x1=X*cy+Z*sy,z1=-X*sy+Z*cy;let y2=Y*cx-z1*sx,z2=Y*sx+z1*cx;const zz=z2+mz*1.6;if(zz<=1)continue;q.push([W/2+x1*f/zz,Hh/2+y2*f/zz,zz,p[3]])}
+q.sort((a,c)=>c[2]-a[2]);const r=Math.max(2,Math.min(6,W/90*rot.z));for(const p of q){nx.fillStyle='rgb('+p[3][0]+','+p[3][1]+','+p[3][2]+')';nx.fillRect(p[0]-r/2,p[1]-r/2,r,r)}
+nx.fillStyle='#aaa';nx.font='12px system-ui';nx.fillText(pts.length+' points',8,Hh-8)}
+let glisse=null;nc.onpointerdown=e=>{glisse=[e.clientX,e.clientY];nc.setPointerCapture(e.pointerId);nc.style.cursor='grabbing'};
+nc.onpointermove=e=>{if(!glisse)return;rot.y+=(e.clientX-glisse[0])*0.01;rot.x+=(e.clientY-glisse[1])*0.01;rot.x=Math.max(-1.5,Math.min(1.5,rot.x));glisse=[e.clientX,e.clientY];nuage()};
+nc.onpointerup=()=>{glisse=null;nc.style.cursor='grab'};nc.ondblclick=()=>{rot={y:0,x:0,z:1};nuage()};
+nc.onwheel=e=>{e.preventDefault();rot.z=Math.max(0.3,Math.min(5,rot.z*(e.deltaY<0?1.1:0.9)));nuage()};
 $('bp').onclick=async()=>{$('pm').textContent='...';try{$('pm').textContent=await(await fetch('/prendre',{method:'POST',headers:{'X-Scan3D':'1'}})).text()}catch(e){$('pm').textContent='récepteur arrêté'}};etat();carte();</script></body></html>"""
