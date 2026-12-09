@@ -10,3 +10,9 @@ remonte|Remonte un peu le lidar.
 fin|C'est terminé. Tu peux reposer l'appareil. J'assemble la pièce.
 resultat|La pièce est prête. Regarde l'écran.
 erreur|Il y a un problème. Regarde l'écran.
+pret_bouton|C'est prêt. Prends l'appareil, place-toi au milieu de la pièce, puis appuie sur Démarrer.
+immobile|Ne bouge plus. Le lidar doit regarder un mur.
+brusque|Mouvement brusque. Reviens à ta place, puis continue.
+gauche|Il manque une partie à ta gauche. Tourne vers la gauche.
+droite|Il manque une partie à ta droite. Tourne vers la droite.
+arret|Scan arrêté. J'assemble la pièce.

@@ -13,12 +13,14 @@ Déroulement, tout est dit par une voix (phrases dans sons/textes.txt) :
   3. Au signal, faire un tour sur soi-même, environ 20 s ou plus, lidar un peu vers le haut (15°).
      Puis baisser le lidar vers le sol (15 à 20°) et revenir dans l'autre sens. La voix corrige l'inclinaison.
   4. Quand c'est terminé, reposer l'appareil. La pièce s'ouvre après une à deux minutes.
+Un pas ou un geste brusque est signalé par la voix : revenir à sa place, puis continuer.
 Ctrl+C arrête le tour avant la fin et assemble ce qui est enregistré.
+Pour voir la pièce se construire pendant le scan, avec un bouton Démarrer / Arrêter : direct.py.
 Il faut numpy et pyserial. Fermer STM32CubeIDE et les terminaux série avant.
 """
 import argparse, pathlib, queue, subprocess, sys, threading, time, webbrowser
 import numpy as np
-from lire_scan import matrices, IMU_VERS_LIDAR, ROTATION, ORIENTATION
+from lire_scan import matrices, IMU_VERS_LIDAR, ROTATION, ACCEL, ORIENTATION
 
 ICI = pathlib.Path(__file__).resolve().parent
 SONS = dict(l.split("|", 1) for l in (ICI / "sons" / "textes.txt").read_text(encoding="utf8").splitlines() if "|" in l)
@@ -29,6 +31,9 @@ INCLINAISON = {"haut": (-2, 28), "bas": (-30, -8)}
 VITESSE_ALERTE = 35.0            # °/s ; à 1,7 image/s, 20° entre deux images
 IMMOBILE, DUREE_IMMOBILE = 8.0, 2.5     # °/s, s
 PRISE_EN_MAIN = 15.0             # ° : en dessous, l'appareil est considéré comme encore posé (un choc sur la table ne compte pas)
+# Mouvement brusque : la vitesse horizontale de l'appareil change de plus de 0,5 m/s en une demi-seconde.
+# En tournant normalement, sur les scans main_1 et main_2 : 0,24 m/s au plus. Un pas lent n'est pas détecté.
+BRUSQUE, FENETRE_BRUSQUE = 0.5, 0.5     # m/s, s
 
 
 class Son:
@@ -54,9 +59,15 @@ class Son:
 
 
 class Guide:
-    """Suit le scan à partir des lignes de la carte. traiter() renvoie les lignes à ajouter au fichier."""
-    def __init__(self, son, tours):
+    """Suit le scan à partir des lignes de la carte. traiter() renvoie les lignes à ajouter au fichier.
+
+    bouton : le scan démarre avec demarrer() au lieu de la prise en main ; arreter() le termine.
+    """
+    def __init__(self, son, tours, bouton=False):
         self.son, self.tours, self.vus = son, tours, set()  # vus : directions de 10° déjà regardées pendant ce tour
+        self.bouton, self.demande, self.en_attente = bouton, False, []
+        self.couverts, self.cap_debut, self.sens_avant = [], 0.0, 0   # directions vues aux tours finis, sens du tour d'avant
+        self.dv, self.secousse, self.derniere_secousse = np.zeros((0, 2)), 0.0, -1e9
         self.etat, self.images, self.t = "demarrage", 0, 0
         self.bouge, self.angle, self.immobile_depuis = False, 0.0, None
         self.cap = self.cap_prec = self.site = self.vitesse = 0.0
@@ -65,22 +76,50 @@ class Guide:
         self.sens, self.message, self.panne = 0, "", ""
 
     def traiter(self, ligne):
+        sortie, self.en_attente = self.en_attente, []
         if ligne.startswith("=== TEST SCAN"):
             if self.etat not in ("demarrage", "fini"):
                 self.message = "La carte a redémarré (bouton USER1 ?). Reposer l'appareil."
             message = self.message
-            self.__init__(self.son, self.tours)
+            self.__init__(self.son, self.tours, self.bouton)
             self.message = message
         elif "ECHEC" in ligne or "HARDFAULT" in ligne:
             self.panne = ligne.strip()
         elif "PRET A SCANNER" in ligne:
             self.etat, self.message = "attente", ""
-            self.son.jouer("pret")
+            self.son.jouer("pret_bouton" if self.bouton else "pret")
         elif ligne.startswith("C;") and self.etat == "tour":
             self.images += 1
         elif ligne.startswith("F;") and self.etat not in ("demarrage", "fini"):
-            return self._mouvement(ligne)
-        return []
+            sortie += self._mouvement(ligne)
+        return sortie
+
+    def demarrer(self):
+        """Bouton Démarrer : le tour part dès que l'appareil est immobile."""
+        if self.etat == "attente" and not self.demande:
+            self.demande, self.immobile_depuis = True, None
+            self.son.jouer("immobile")
+
+    def arreter(self):
+        """Bouton Arrêter : termine le tour, ou annule un démarrage demandé."""
+        if self.etat == "tour":
+            self.etat = "fini"
+            self.son.jouer("arret")
+            self.en_attente.append(f"T;fin;{self.t}")
+        elif self.etat == "attente":
+            self.demande = False
+
+    def manque(self):
+        """Côté où il reste des directions à regarder pendant ce tour : 1 à gauche, -1 à droite, 0 s'il n'en reste pas."""
+        if len(self.vus) == 36:
+            return 0
+        if len(self.vus) < 3 and self.sens_avant:
+            return -self.sens_avant                             # nouveau tour : repartir dans l'autre sens
+        ecarts = [((10 * k + 5 - self.cap_prec) + 180) % 360 - 180 for k in set(range(36)) - self.vus]
+        gauche, droite = min([e for e in ecarts if e >= 0], default=999), min([-e for e in ecarts if e < 0], default=999)
+        if abs(gauche - droite) < 10:                             # aussi près des deux côtés : continuer dans le même sens
+            return 1 if self.cap >= self.cap_debut else -1
+        return 1 if gauche < droite else -1
 
     def _mouvement(self, ligne):
         p = ligne.strip().split(";")
@@ -90,11 +129,17 @@ class Guide:
             return []
         tag = mots[:, 0] >> 3
         g, o = mots[tag == ROTATION, 1:].copy().view("<i2") * 0.070, mots[tag == ORIENTATION, 1:].copy().view("<f2").astype(float)
+        a = mots[tag == ACCEL, 1:].copy().view("<i2") * 0.122e-3
         if not len(g) or not len(o):
             return []
         self.t, self.vitesse = t, float(np.linalg.norm(g, axis=1).mean())
         q = np.column_stack([o, np.sqrt(np.clip(1 - (o ** 2).sum(1), 0, None))])
-        devant = (matrices(q / np.linalg.norm(q, axis=1)[:, None]) @ IMU_VERS_LIDAR.T)[:, :, 2]
+        M = matrices(q / np.linalg.norm(q, axis=1)[:, None])
+        devant = (M @ IMU_VERS_LIDAR.T)[:, :, 2]
+        n = min(len(a), len(M))                                 # accélération sans la pesanteur, dans le repère de la pièce
+        lineaire = np.einsum("nij,nj->ni", M[len(M) - n:], a[len(a) - n:]) - [0, 0, 1]
+        self.dv = np.vstack([self.dv, lineaire[:, :2] * 9.81 / 120])[-int(120 * FENETRE_BRUSQUE):]
+        self.secousse = float(np.linalg.norm(self.dv.sum(0)))
         self.site = float(np.degrees(np.arcsin(np.clip(devant[-1, 2], -1, 1))))
         cap = np.degrees(np.arctan2(devant[:, 1], devant[:, 0]))
 
@@ -102,13 +147,13 @@ class Guide:
             self.cap_prec = cap[-1]
             if self.vitesse > 3:
                 self.angle += self.vitesse * len(g) / 120
-            self.bouge = self.angle > PRISE_EN_MAIN
+            self.bouge = self.demande if self.bouton else self.angle > PRISE_EN_MAIN
             if not self.bouge or self.vitesse > IMMOBILE or abs(self.site) > 45:
                 self.immobile_depuis = None
             elif self.immobile_depuis is None:
                 self.immobile_depuis = t
             elif t - self.immobile_depuis >= 1000 * DUREE_IMMOBILE:
-                self.etat, self.cap, self.rappel = "tour", 0.0, t
+                self.etat, self.cap, self.cap_debut, self.rappel = "tour", 0.0, 0.0, t
                 self.son.jouer("depart")
                 return [f"T;debut;{self.immobile_depuis + 300}"]
             if self.bouge and abs(self.site) > 45 and self.vitesse < 15 and t - self.rappel > 1000 * RAPPEL:
@@ -123,9 +168,18 @@ class Guide:
             self.cap_prec = c
             if bas <= self.site <= haut:                        # une direction ne compte que si le lidar est bien incliné
                 self.vus.add(int(c % 360 // 10))
-        if self.tours_finis == 0 and len(self.vus) < 4 and self.vitesse < IMMOBILE and t - self.rappel > 1000 * RAPPEL:
-            self.rappel = t
-            self.son.jouer("depart")
+        sortie = []
+        if self.secousse > BRUSQUE and t - self.derniere_secousse > 2000:
+            self.derniere_secousse = self.rappel = t
+            self.son.jouer("brusque")
+            sortie.append(f"T;brusque;{t - 250}")              # milieu de la fenêtre de mesure
+        if self.vitesse < IMMOBILE and t - self.rappel > 1000 * RAPPEL:
+            if self.tours_finis == 0 and len(self.vus) < 4:
+                self.rappel = t
+                self.son.jouer("depart")
+            elif self.manque():
+                self.rappel = t
+                self.son.jouer("gauche" if self.manque() > 0 else "droite")
         if bas <= self.site <= haut:
             self.mal_incline = None
         elif self.mal_incline is None:
@@ -138,13 +192,16 @@ class Guide:
             self.son.jouer("vite")
         if self.avancement() >= self.tours:
             self.etat = "fini"
+            self.couverts.append(self.vus)
             self.son.jouer("fin")
-            return [f"T;fin;{t}"]
+            return sortie + [f"T;fin;{t}"]
         if len(self.vus) == 36:
-            self.tours_finis, self.vus = self.tours_finis + 1, set()
+            self.couverts.append(self.vus)
+            self.sens_avant = 1 if self.cap >= self.cap_debut else -1
+            self.tours_finis, self.vus, self.cap_debut = self.tours_finis + 1, set(), self.cap
             self.rappel = t + 4000                              # le temps de dire la phrase et de changer l'inclinaison
             self.son.jouer("tour" if self.tours_finis % 2 else "tour_haut")
-        return []
+        return sortie
 
     def avancement(self):
         """En tours."""
@@ -156,11 +213,13 @@ class Guide:
         if self.etat == "attente":
             if abs(self.site) > 45 and self.bouge:
                 return f"Tenir le lidar vers un mur : il est incliné de {self.site:+.0f}°."
+            if self.bouton and not self.demande:
+                return "Prendre l'appareil en main, près du corps, puis appuyer sur Démarrer."
             return "Prendre l'appareil en main, près du corps, lidar vers un mur, et rester immobile."
         barre = int(30 * min(self.avancement() / self.tours, 1))
         return (f"[{'#' * barre}{'.' * (30 - barre)}] {self.avancement():4.1f} / {self.tours:g} tours  {self.images:3d} images  "
                 f"{self.vitesse:3.0f}°/s  inclinaison {self.site:+3.0f}°  {'(viser -15°)' if self.tours_finis % 2 else '(viser +15°)'}"
-                f"{' TROP VITE' if self.vitesse > VITESSE_ALERTE else ''}")
+                f"{' TROP VITE' if self.vitesse > VITESSE_ALERTE else ''}{' BRUSQUE' if self.t - self.derniere_secousse < 3000 else ''}")
 
 
 def trouver_port():

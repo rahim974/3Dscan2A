@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan en direct</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;background:#191919;color:#efefef;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+#vue{flex:1;min-width:0;position:relative;overflow:hidden}
+canvas.v{position:absolute;inset:0;width:100%;height:100%}
+#c{cursor:grab;touch-action:none}#c:active{cursor:grabbing}#t{pointer-events:none}
+#outils{position:absolute;top:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap}
+#note{position:absolute;left:14px;bottom:12px;right:14px;color:#9c9c9c;font-size:13px;pointer-events:none}
+#vide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7a7a7a;font-size:18px;pointer-events:none;text-align:center;padding:30px}
+aside{width:400px;padding:20px 22px;overflow:auto;border-left:1px solid #383838;display:flex;flex-direction:column;gap:14px}
+h2{font-size:13px;font-weight:600;color:#9c9c9c;margin:4px 0 -6px;text-transform:uppercase;letter-spacing:.04em}
+p{margin:0;color:#b8b8b8;font-size:13.5px}
+button,a.bouton{font:inherit;font-size:14px;color:#efefef;background:#262626;border:1px solid #444;border-radius:6px;padding:6px 11px;cursor:pointer;text-decoration:none;text-align:center}
+button:hover,a.bouton:hover{border-color:#888}button:focus-visible,a.bouton:focus-visible{outline:2px solid #338ced;outline-offset:2px}
+button[aria-pressed=true]{background:#efefef;color:#191919;border-color:#efefef}
+#principal{font-size:22px;font-weight:600;padding:14px;border-radius:10px;background:#338ced;border-color:#338ced;color:#fff;width:100%}
+#principal.arreter{background:#262626;border:2px solid #e5484d;color:#ff9592}
+#principal:disabled{background:#262626;border-color:#383838;color:#7a7a7a;cursor:default}
+a.bouton#voir{display:block;margin-top:2px;font-size:20px;font-weight:600;padding:12px;border-radius:10px;background:#30a46c;border-color:#30a46c;color:#fff}
+#consigne{display:flex;gap:14px;align-items:center;padding:16px;border-radius:12px;background:#222;border:2px solid #3a3a3a;min-height:112px}
+#consigne svg{flex:none;width:58px;height:58px}
+#texte{font-size:25px;font-weight:600;line-height:1.25}
+#consigne.attention{border-color:#fbb315}#consigne.attention svg{color:#fbb315}
+#consigne.alerte{border-color:#e5484d;background:#3b1719}#consigne.alerte svg{color:#ff9592}
+#consigne.ok{border-color:#30a46c}#consigne.ok svg{color:#4cc38a}
+#consigne.info svg{color:#62a8f5}
+#etape{font-size:13px;color:#9c9c9c}
+.ligne{display:flex;gap:16px;align-items:flex-start}
+#anneau{width:236px;height:236px;flex:none}
+#site{width:92px;height:236px;flex:none}
+.legende{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#b8b8b8}
+.legende span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px;background:var(--c)}
+#jauge{position:relative;height:14px;border-radius:7px;background:#2c2c2c;overflow:hidden}
+#jauge i{position:absolute;left:0;top:0;bottom:0;background:#62a8f5;border-radius:7px}
+#jauge b{position:absolute;top:0;bottom:0;width:2px;background:#fbb315}
+#jauge.vite i{background:#fbb315}
+#barre{height:10px;border-radius:5px;background:#2c2c2c;overflow:hidden}#barre i{display:block;height:100%;background:#30a46c;width:0}
+.chiffres{display:flex;justify-content:space-between;font-size:13px;color:#b8b8b8;margin-top:4px}
+@media(max-width:860px){body{flex-direction:column;height:auto}#vue{flex:none;height:55vh}aside{width:auto;border-left:0;border-top:1px solid #383838}}
+</style></head><body>
+<div id="vue"><canvas class="v" id="c" aria-label="Pièce en construction, en 3D"></canvas><canvas class="v" id="t"></canvas>
+<div id="vide">La pièce apparaîtra ici pendant le tour.</div>
+<div id="outils"></div>
+<div id="note">Aperçu en direct, moins juste que l'assemblage final fait à l'arrêt. Glisser pour tourner la vue, molette pour zoomer.</div></div>
+<aside>
+<div id="etape">Connexion au programme…</div>
+<div id="consigne" class="info" role="status" aria-live="polite"><svg viewBox="0 0 48 48" aria-hidden="true" id="icone"></svg><div id="texte">…</div></div>
+<button id="principal" disabled>Démarrer</button>
+<p id="aideBouton">Barre d'espace : même effet que le bouton.</p>
+<div id="fin" hidden><div id="barre"><i></i></div><p id="finTexte"></p></div>
+<h2>Directions vues</h2>
+<div class="ligne"><canvas id="anneau" aria-label="Directions déjà vues"></canvas><canvas id="site" aria-label="Inclinaison du lidar"></canvas></div>
+<div class="legende"><span style="--c:#62a8f5">Anneau extérieur : tour lidar vers le haut</span><span style="--c:#e9a23b">Anneau intérieur : tour lidar vers le bas</span><span style="--c:#efefef">Triangle : là où regarde le lidar</span></div>
+<h2>Vitesse de rotation</h2>
+<div><div id="jauge"><i></i><b></b></div><div class="chiffres"><span id="vit">0°/s</span><span id="vitMax"></span></div></div>
+<h2>Scan</h2>
+<p id="compteurs">–</p>
+</aside>
+<script>
+const $=i=>document.getElementById(i),fr=(v,n)=>v.toFixed(n).replace('.',','),nb=v=>v.toLocaleString('fr-FR');
+const oct=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ICONES={
+ gauche:'<path d="M35 13a15 15 0 1 1-21 2" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M5 9l12 1-3 12z" fill="currentColor"/>',
+ droite:'<g transform="matrix(-1 0 0 1 48 0)"><path d="M35 13a15 15 0 1 1-21 2" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M5 9l12 1-3 12z" fill="currentColor"/></g>',
+ haut:'<path d="M24 42V10M11 22L24 8l13 14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+ bas:'<path d="M24 6v32M11 26l13 14 13-14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+ stop:'<rect x="12" y="10" width="8" height="28" rx="2" fill="currentColor"/><rect x="28" y="10" width="8" height="28" rx="2" fill="currentColor"/>',
+ ok:'<path d="M9 25l10 10 20-22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+ attente:'<circle cx="12" cy="24" r="4" fill="currentColor"/><circle cx="24" cy="24" r="4" fill="currentColor"/><circle cx="36" cy="24" r="4" fill="currentColor"/>'};
+const PHASES={demarrage:'Démarrage de la carte',attente:'Prêt',tour:'Scan en cours',fini:'Scan terminé',assemblage:'Assemblage précis',resultat:'Résultat',panne:'Problème',carte:'Connexion à la carte'};
+
+// ------------------------------------------------------------ vue 3D (même rendu que la page de la pièce)
+const c=$('c'),t=$('t'),g=c.getContext('webgl',{antialias:true}),x=t.getContext('2d');
+let N=0,cap=1<<16,P=new Float32Array(cap*3),NM=new Int8Array(cap*4),GR=new Float32Array(cap);
+let E=null,lots=0,charge=false,mode='suivre',plafond=false,cible=[0,0,0],lacet=.5,site=.75,recul=6,souris=null,demande=false;
+const sh=(k,s)=>{const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw g.getShaderInfoLog(o);return o},pr=g.createProgram();
+g.attachShader(pr,sh(g.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute float k;uniform vec3 o,r,u,f;uniform vec2 e;uniform float s;uniform vec2 h;uniform float v;varying vec3 C;
+void main(){vec3 w=p*.001,q=w-o;float z=dot(q,f);
+gl_Position=(k<.5&&v<.5)||z<.05?vec4(2.,2.,2.,1.):vec4(dot(q,r)*e.x,dot(q,u)*e.y,z*1.002-.1,z);
+gl_PointSize=clamp(s/z,1.5,40.);float a=clamp((w.z-h.x)/(h.y-h.x),0.,1.);
+vec3 m=normalize(n+vec3(0.,0.,.001));float l=.62+.38*abs(dot(m,normalize(vec3(.45,.8,.4))));C=mix(vec3(.09,.34,.675),vec3(.8,.89,.99),a)*l;}`));
+g.attachShader(pr,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 C;void main(){gl_FragColor=vec4(C,1.);}'));g.linkProgram(pr);g.useProgram(pr);
+const tampons={};
+for(const[nom,k,ty]of[['p',3,g.FLOAT],['n',4,g.BYTE],['k',1,g.FLOAT]]){const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);const l=g.getAttribLocation(pr,nom);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,k,ty,false,0,0);tampons[nom]=b}
+g.enable(g.DEPTH_TEST);g.clearColor(.098,.098,.098,1);
+const U=n=>g.getUniformLocation(pr,n);
+function ajouter(d){
+ if(!d.n)return;
+ const p=new Int16Array(oct(d.p).buffer),nm=new Int8Array(oct(d.nm).buffer),gr=oct(d.g);
+ if(N+d.n>cap){while(N+d.n>cap)cap*=2;const a=new Float32Array(cap*3),b=new Int8Array(cap*4),e=new Float32Array(cap);a.set(P.subarray(0,N*3));b.set(NM.subarray(0,N*4));e.set(GR.subarray(0,N));P=a;NM=b;GR=e}
+ for(let i=0;i<d.n;i++){for(let k=0;k<3;k++){P[3*(N+i)+k]=p[3*i+k];NM[4*(N+i)+k]=nm[3*i+k]}GR[N+i]=gr[i]}
+ N+=d.n;
+ for(const[nom,a]of[['p',P.subarray(0,N*3)],['n',NM.subarray(0,N*4)],['k',GR.subarray(0,N)]]){g.bindBuffer(g.ARRAY_BUFFER,tampons[nom]);g.bufferData(g.ARRAY_BUFFER,a,g.DYNAMIC_DRAW)}
+ $('vide').hidden=true;dessiner()}
+function cadrer(){if(!E||mode==='libre')return;const b=E.boite,cx=(b[0]+b[1])/2,cy=(b[2]+b[3])/2,ray=Math.max(1.5,Math.hypot(b[1]-b[0],b[3]-b[2])/2);
+ cible=[cx,cy,(E.bas+E.haut)/2];if(mode==='suivre'){site=.75;recul=ray*2.6}else{site=1.5707;recul=ray*2.7}}
+function base(){const a=Math.cos(site),d=[a*Math.sin(lacet),-a*Math.cos(lacet),Math.sin(site)];
+ return{o:cible.map((v,i)=>v+d[i]*recul),r:[Math.cos(lacet),Math.sin(lacet),0],u:[-Math.sin(site)*Math.sin(lacet),Math.sin(site)*Math.cos(lacet),a],f:d.map(v=>-v)}}
+const foc=(w,h)=>Math.min(w,h)*1.05;
+function proj(b,w,h,p){const m=p.map((v,i)=>v-b.o[i]),s=v=>m[0]*v[0]+m[1]*v[1]+m[2]*v[2],z=s(b.f),F=foc(w,h);return[w/2+F*s(b.r)/z,h/2-F*s(b.u)/z,z]}
+function rendu(){demande=false;const e=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;for(const k of[c,t]){const W=Math.round(w*e),H=Math.round(h*e);if(k.width!==W||k.height!==H){k.width=W;k.height=H}}
+ cadrer();const b=base(),F=foc(w,h);g.viewport(0,0,c.width,c.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ for(const k of['o','r','u','f'])g.uniform3fv(U(k),b[k]);g.uniform2f(U('e'),2*F/w,2*F/h);g.uniform1f(U('s'),.04*1.45*F*e);
+ g.uniform2f(U('h'),E?E.bas:-1.2,E?E.haut:1.2);g.uniform1f(U('v'),plafond?1:0);if(N)g.drawArrays(g.POINTS,0,N);
+ x.setTransform(e,0,0,e,0,0);x.clearRect(0,0,w,h);
+ if(E&&E.position){const p=E.position,d=E.devant,l=Math.hypot(d[0],d[1])||1,a=proj(b,w,h,p),o=proj(b,w,h,[p[0]+.7*d[0]/l,p[1]+.7*d[1]/l,p[2]]);
+  if(a[2]>.05&&o[2]>.05){x.strokeStyle='#fbb315';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(o[0],o[1]);x.stroke();
+   x.fillStyle='#fbb315';x.beginPath();x.arc(a[0],a[1],6,0,7);x.fill();x.font='600 13px "Segoe UI",system-ui,sans-serif';x.textAlign='center';x.lineJoin='round';
+   x.lineWidth=4;x.strokeStyle='#191919';x.strokeText('Lidar',a[0],a[1]+21);x.fillStyle='#efefef';x.fillText('Lidar',a[0],a[1]+21)}}}
+const dessiner=()=>{if(!demande){demande=true;requestAnimationFrame(rendu)}};
+const outil=(s,f)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{f();majOutils();dessiner()};$('outils').append(b);return b};
+const OUTILS={'De biais':outil('De biais',()=>{mode='suivre';lacet=.5}),'De dessus':outil('De dessus',()=>{mode='dessus';lacet=0}),'Plafond':outil('Plafond',()=>plafond=!plafond)};
+function majOutils(){OUTILS['De biais'].setAttribute('aria-pressed',mode==='suivre');OUTILS['De dessus'].setAttribute('aria-pressed',mode==='dessus');OUTILS.Plafond.setAttribute('aria-pressed',plafond)}
+majOutils();
+c.oncontextmenu=e=>e.preventDefault();
+c.onpointerdown=e=>{souris=[e.clientX,e.clientY,e.button];c.setPointerCapture(e.pointerId)};
+c.onpointerup=c.onpointercancel=()=>souris=null;
+c.onpointermove=e=>{if(!souris)return;const dx=e.clientX-souris[0],dy=e.clientY-souris[1];if(Math.abs(dx)+Math.abs(dy)<2)return;mode='libre';
+ if(souris[2]===2||e.shiftKey){const b=base(),k=recul/foc(c.clientWidth,c.clientHeight);cible=cible.map((v,i)=>v-b.r[i]*dx*k+b.u[i]*dy*k)}
+ else{lacet-=dx/260;site=Math.max(-1.5707,Math.min(1.5707,site+dy/260))}
+ souris[0]=e.clientX;souris[1]=e.clientY;majOutils();dessiner()};
+c.addEventListener('wheel',e=>{e.preventDefault();mode='libre';recul=Math.max(.4,Math.min(25,recul*Math.exp(e.deltaY/900)));majOutils();dessiner()},{passive:false});
+new ResizeObserver(dessiner).observe(c);
+
+// ------------------------------------------------------------ anneau des directions et inclinaison
+function toile(k){const e=devicePixelRatio||1,w=k.clientWidth,h=k.clientHeight;if(k.width!==Math.round(w*e)){k.width=Math.round(w*e);k.height=Math.round(h*e)}const z=k.getContext('2d');z.setTransform(e,0,0,e,0,0);z.clearRect(0,0,w,h);return[z,w,h]}
+function anneau(){const[z,w,h]=toile($('anneau')),cx=w/2,cy=h/2+6,rad=Math.PI/180;
+ const tours=Math.max(2,Math.ceil(E.tours)),vus=[];for(let i=0;i<tours;i++)vus.push(new Set(i<E.couverts.length?E.couverts[i]:i===E.tours_finis?E.vus:[]));
+ const anneaux=[[84,104,'#62a8f5',0],[60,80,'#e9a23b',1]];
+ for(const[r0,r1,coul,pair]of anneaux){const actif=E.phase==='tour'&&E.tours_finis%2===pair;
+  for(let k=0;k<36;k++){let vu=false;for(let i=pair;i<tours;i+=2)vu=vu||vus[i].has(k);
+   const a=(-90-(10*k+5-E.cap))*rad;z.beginPath();z.arc(cx,cy,r1,a-4.4*rad,a+4.4*rad);z.arc(cx,cy,r0,a+4.4*rad,a-4.4*rad,true);z.closePath();
+   z.fillStyle=vu?coul:(actif?'#3a3a3a':'#2a2a2a');z.fill()}
+  if(actif){z.strokeStyle='#efefef';z.lineWidth=1.5;z.beginPath();z.arc(cx,cy,r1+3,0,7);z.stroke()}}
+ z.fillStyle='#efefef';z.beginPath();z.moveTo(cx,cy-112);z.lineTo(cx-9,cy-128);z.lineTo(cx+9,cy-128);z.closePath();z.fill();
+ z.font='600 13px "Segoe UI",system-ui,sans-serif';z.textAlign='center';z.fillStyle='#b8b8b8';
+ z.textAlign='left';z.fillText('◀ gauche',2,h-4);z.textAlign='right';z.fillText('droite ▶',w-2,h-4);z.textAlign='center';
+ z.font='600 22px "Segoe UI",system-ui,sans-serif';z.fillStyle='#efefef';z.fillText(Math.round(100*Math.min(E.avancement/E.tours,1))+' %',cx,cy+4);
+ z.font='12px "Segoe UI",system-ui,sans-serif';z.fillStyle='#9c9c9c';z.fillText('du scan',cx,cy+21)}
+function jaugeSite(){const[z,w,h]=toile($('site')),y0=16,y1=h-16,X=30,L=18,Y=v=>y0+(45-Math.max(-45,Math.min(45,v)))/90*(y1-y0);
+ z.fillStyle='#2c2c2c';z.fillRect(X,y0,L,y1-y0);const[b0,b1,vise]=E.cible;z.fillStyle='#30a46c55';z.fillRect(X,Y(b1),L,Y(b0)-Y(b1));
+ z.fillStyle='#4cc38a';z.fillRect(X-4,Y(vise)-1,L+8,2);z.fillStyle='#7a7a7a';z.fillRect(X-6,Y(0)-.5,L+12,1);
+ z.font='12px "Segoe UI",system-ui,sans-serif';z.textAlign='left';z.fillStyle='#9c9c9c';z.fillText('+45°',X+L+5,y0+4);z.fillText('0°',X+L+5,Y(0)+4);z.fillText('−45°',X+L+5,y1+4);
+ const bon=E.site>=b0&&E.site<=b1,ys=Y(E.site);z.fillStyle=bon?'#efefef':'#fbb315';z.beginPath();z.moveTo(X-2,ys);z.lineTo(X-14,ys-7);z.lineTo(X-14,ys+7);z.closePath();z.fill();
+ z.textAlign='center';z.font='600 14px "Segoe UI",system-ui,sans-serif';z.fillText((E.site>0?'+':'')+Math.round(E.site)+'°',X+L/2,h-1)}
+
+// ------------------------------------------------------------ état
+function majPanneau(){
+ const ph=E.phase;$('etape').textContent=PHASES[ph]||ph;
+ const k=$('consigne');k.className=E.niveau;$('texte').textContent=E.consigne;$('icone').innerHTML=ICONES[E.icone]||'';$('icone').style.display=E.icone?'':'none';
+ const b=$('principal');b.className='';b.disabled=false;
+ if(ph==='attente'&&!E.demande)b.textContent='Démarrer';
+ else if(ph==='attente'){b.textContent='Annuler';b.className='arreter'}
+ else if(ph==='tour'){b.textContent='Arrêter le scan';b.className='arreter'}
+ else{b.disabled=true;b.textContent=ph==='demarrage'||ph==='carte'?'Démarrer':ph==='panne'?'Arrêté':'Scan terminé'}
+ $('principal').hidden=ph==='resultat';$('aideBouton').hidden=b.disabled||ph==='resultat';
+ const fin=ph==='assemblage'||ph==='resultat';$('fin').hidden=!fin;
+ $('barre').hidden=ph==='resultat';
+ if(fin){$('barre').firstElementChild.style.width=(ph==='resultat'?100:E.assemblage)+'%';
+  $('finTexte').innerHTML=ph==='resultat'?'':`Assemblage de toutes les images ensemble : ${E.assemblage} %. Une à deux minutes.`;
+  if(ph==='resultat'&&!$('voir')){const a=document.createElement('a');a.id='voir';a.className='bouton';a.href='/piece';a.target='_blank';a.textContent='Voir la pièce assemblée';$('fin').append(a)}}
+ const v=$('jauge');v.firstElementChild.style.width=Math.min(100,E.vitesse/60*100)+'%';v.lastElementChild.style.left=(E.vitesse_max/60*100)+'%';v.classList.toggle('vite',E.vitesse>E.vitesse_max);
+ $('vit').textContent=E.vitesse+'°/s';$('vitMax').textContent='trop vite au-delà de '+E.vitesse_max+'°/s';
+ $('compteurs').textContent=`Tour ${Math.min(E.tours_finis+1,Math.ceil(E.tours))} sur ${E.tours} · ${nb(E.images)} images · ${nb(E.placees)} dans l'aperçu`+(E.ecartees?` (${E.ecartees} écartée${E.ecartees>1?'s':''})`:'')+` · ${nb(E.points)} points`;
+ anneau();jaugeSite()}
+async function tic(){
+ try{const r=await fetch('/etat');E=await r.json()}catch(e){$('etape').textContent='Programme fermé';$('texte').textContent='Le programme direct.py ne répond plus.';$('consigne').className='alerte';$('principal').disabled=true;return}
+ majPanneau();
+ if(E.lots>lots&&!charge){charge=true;try{const d=await(await fetch('/points?depuis='+lots)).json();lots=d.lots;ajouter(d)}finally{charge=false}}
+ dessiner()}
+async function appuyer(){if(!E||$('principal').disabled)return;const action=E.phase==='attente'&&!E.demande?'demarrer':'arreter';
+ await fetch('/'+action,{method:'POST'});tic()}
+$('principal').onclick=appuyer;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='A'){e.preventDefault();appuyer()}});
+setInterval(tic,250);tic();
+</script></body></html>

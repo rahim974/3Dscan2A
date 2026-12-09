@@ -22,29 +22,19 @@ def matrices(q):
                      2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], -1).reshape(-1, 3, 3)
 
 
-def lire(fichier):
-    texte = pathlib.Path(fichier).read_text(encoding="utf8", errors="replace")
-    texte = texte[max(texte.rfind("=== TEST SCAN"), 0):]
-    mots, reperes, pertes, rejets = [], [], 0, 0
-    expo, cartes = {}, {}
-    for ligne in texte.splitlines():
-        p = ligne.split(";")
-        try:
-            if p[0] == "F" and len(p) == 6:
-                brut = bytes.fromhex(p[5])
-                if len(brut) != 7 * int(p[3]):
-                    raise ValueError
-                mots.append(np.frombuffer(brut, np.uint8).reshape(-1, 7))
-                reperes.append((int(p[1]), int(p[2])))
-                pertes += int(p[4])
-            elif p[0] == "E" and len(p) == 4:
-                expo[int(p[1])] = (int(p[2]) + int(p[3])) / 2000     # milieu de la mesure, en s
-            elif p[0] == "C" and len(p) == 4 + W * H:
-                cartes[int(p[1])] = [int(v) for v in p[4:]]
-        except ValueError:
-            rejets += 1
-    if not mots or not cartes:
-        sys.exit("Pas de mesures du programme scan dans " + str(fichier))
+def ligne_imu(p):
+    """Ligne F découpée -> mots de 7 octets de la FIFO, repère (ms de la STM32, date de l'IMU), pertes. ValueError si abîmée."""
+    brut = bytes.fromhex(p[5])
+    if len(p) != 6 or len(brut) != 7 * int(p[3]):
+        raise ValueError
+    return np.frombuffer(brut, np.uint8).reshape(-1, 7), (int(p[1]), int(p[2])), int(p[4])
+
+
+def decoder(mots, reperes):
+    """Mots de la FIFO et repères de toutes les lignes F -> mesures de l'IMU datées sur l'horloge de la STM32, en s.
+
+    ValueError s'il n'y a pas encore assez de mesures pour dater.
+    """
     mots = np.concatenate(mots)
     tag, val = mots[:, 0] >> 3, mots[:, 1:].copy()
     val16 = val.view("<i2")
@@ -54,13 +44,13 @@ def lire(fichier):
     instant = np.concatenate([[0], np.cumsum(np.diff(cpt.astype(int)) != 0)])
     d = tag == DATE
     dates = val[d, :4].copy().view("<u4").ravel().astype(float)
-    if d.sum() < 2:
-        sys.exit("Enregistrement trop court")
+    r = np.array(reperes, float)
+    if d.sum() < 2 or len(r) < 2 or np.ptp(r[:, 1]) == 0:
+        raise ValueError("Enregistrement trop court")
     pente, origine = np.polyfit(instant[d], dates, 1)
     ecart_date = np.abs(np.polyval([pente, origine], instant[d]) - dates).max() * PAS_DATE
 
     # horloge de l'IMU -> horloge de la STM32
-    r = np.array(reperes, float)
     a, b = np.polyfit(r[:, 1], r[:, 0] / 1000, 1)
     temps = lambda i: a * (pente * i + origine) + b
 
@@ -70,11 +60,39 @@ def lire(fichier):
     n2 = (q[:, :3] ** 2).sum(1)
     q[:, 3] = np.sqrt(np.clip(1 - n2, 0, None))
     q /= np.linalg.norm(q, axis=1)[:, None]
-    nums = sorted(set(expo) & set(cartes))
     return dict(t_g=temps(instant[g]), gyro=val16[g] * 0.070, t_a=temps(instant[acc]), acc=val16[acc] * 0.122e-3,
-                t_q=temps(instant[o]), R=matrices(q), t_c=np.array([expo[n] for n in nums]), num=np.array(nums),
-                cartes=np.array([cartes[n] for n in nums], float),
-                pertes=pertes, rejets=rejets, ecart_date=ecart_date, frequence=1 / (a * pente), derive_horloge=a / PAS_DATE - 1)
+                t_q=temps(instant[o]), R=matrices(q),
+                ecart_date=ecart_date, frequence=1 / (a * pente), derive_horloge=a / PAS_DATE - 1)
+
+
+def lire(fichier):
+    texte = pathlib.Path(fichier).read_text(encoding="utf8", errors="replace")
+    texte = texte[max(texte.rfind("=== TEST SCAN"), 0):]
+    mots, reperes, pertes, rejets = [], [], 0, 0
+    expo, cartes = {}, {}
+    for ligne in texte.splitlines():
+        p = ligne.split(";")
+        try:
+            if p[0] == "F" and len(p) == 6:
+                m, r, n = ligne_imu(p)
+                mots.append(m)
+                reperes.append(r)
+                pertes += n
+            elif p[0] == "E" and len(p) == 4:
+                expo[int(p[1])] = (int(p[2]) + int(p[3])) / 2000     # milieu de la mesure, en s
+            elif p[0] == "C" and len(p) == 4 + W * H:
+                cartes[int(p[1])] = [int(v) for v in p[4:]]
+        except ValueError:
+            rejets += 1
+    if not mots or not cartes:
+        sys.exit("Pas de mesures du programme scan dans " + str(fichier))
+    try:
+        imu = decoder(mots, reperes)
+    except ValueError as e:
+        sys.exit(str(e))
+    nums = sorted(set(expo) & set(cartes))
+    return dict(imu, t_c=np.array([expo[n] for n in nums]), num=np.array(nums), cartes=np.array([cartes[n] for n in nums], float),
+                pertes=pertes, rejets=rejets)
 
 
 if __name__ == "__main__":

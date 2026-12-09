@@ -8,7 +8,8 @@ distance_cm : distance approximative entre le lidar et l'axe du corps, 25 par d�
 1. L'IMU donne l'orientation de chaque image, inclinaison des mains comprise.
 2. Dans chaque image, on cherche les grandes surfaces planes : murs, plafond, sol, côtés de meubles.
 3. On cherche la position de toutes les images en même temps, pour que les surfaces vues plusieurs fois coïncident.
-   Le corps peut se déplacer un peu, mais pas par bonds.
+   Le corps peut se déplacer un peu, mais pas par bonds, sauf après un mouvement brusque signalé par scanner.py
+   (lignes T;brusque) : les images prises pendant ce mouvement sont écartées, et un saut de position est permis.
 Il faut numpy.
 """
 import pathlib, sys, time
@@ -24,6 +25,8 @@ S_BRAS = 0.04                       # m, confiance dans la distance au corps ann
 S_CORPS = 0.04                      # m par racine de seconde, déplacement du corps
 S_INCLINAISON = np.radians(0.5)     # confiance dans la verticale de l'IMU
 S_DERIVE = np.radians(0.15)         # par racine de seconde, dérive de l'angle horizontal
+S_SAUT = 1.0                        # m, déplacement permis pendant un mouvement brusque
+SECOUSSE = (-0.4, 0.8)              # s, images écartées autour d'un mouvement brusque
 
 
 # ---------------------------------------------------------------- surfaces planes d'une image
@@ -91,12 +94,22 @@ def bornes(fichier):
     return debut, fin
 
 
-def images(s, debut=-np.inf, fin=np.inf):
+def brusques(fichier):
+    """Instants des mouvements brusques notés par scanner.py (lignes T;brusque), en s."""
+    texte = pathlib.Path(fichier).read_text(encoding="utf8", errors="replace")
+    return [int(p[2]) / 1000 for p in (l.split(";") for l in texte[max(texte.rfind("=== TEST SCAN"), 0):].splitlines())
+            if p[0] == "T" and len(p) == 3 and p[1] == "brusque"]
+
+
+def images(s, debut=-np.inf, fin=np.inf, secousses=()):
     """Points et surfaces de chaque image utile, dans le repère du lidar, avec l'orientation donnée par l'IMU."""
     v = np.linalg.norm(s["gyro"], axis=1)
     sortie, rapides, vides = [], 0, 0
     for t, carte in zip(s["t_c"], s["cartes"]):
         if not max(s["t_q"][0], debut) <= t <= min(s["t_q"][-1], fin):
+            continue
+        if any(SECOUSSE[0] <= t - b <= SECOUSSE[1] for b in secousses):
+            rapides += 1
             continue
         if np.mean(v[np.abs(s["t_g"] - t) < 0.05]) > VITESSE_MAX:
             rapides += 1
@@ -143,8 +156,10 @@ def plus_proches(Q, P):
     return ((Q ** 2).sum(1) - 2 * P @ Q.T).argmin(1)
 
 
-def recaler(I, bras0=(0.25, 0.0), tours=32, points=220, ouverture=np.radians(45), par_image=10, suivi=None):
+def recaler(I, bras0=(0.25, 0.0), tours=32, points=220, ouverture=np.radians(45), par_image=10, suivi=None, secousses=()):
     """Cherche ensemble l'orientation fine et la position de toutes les images, et la distance au corps.
+
+    secousses : instants des mouvements brusques ; le corps peut y changer de place d'un coup.
 
     Position du lidar = position du corps + bras (devant, droite), tourné avec l'appareil.
     Renvoie orientations, positions du lidar, bras, positions du corps, écart médian entre surfaces (m).
@@ -156,6 +171,7 @@ def recaler(I, bras0=(0.25, 0.0), tours=32, points=220, ouverture=np.radians(45)
     A[:, :2, 0], A[:, 0, 1], A[:, 1, 1] = f, f[:, 1], -f[:, 0]
     cap = np.arctan2(f[:, 1], f[:, 0])
     dt = np.maximum(np.diff(t), 0.02)
+    saut = np.array([any(a < b <= c for b in secousses) for a, c in zip(t[:-1], t[1:])], bool)
     R, L = M.copy(), np.repeat(np.eye(3)[None], n, 0)                # L : correction de l'orientation
     corps, angle, bras, bras0 = np.zeros((n, 3)), np.zeros((n, 3)), np.array(bras0, float), np.array(bras0, float)
 
@@ -200,6 +216,8 @@ def recaler(I, bras0=(0.25, 0.0), tours=32, points=220, ouverture=np.radians(45)
         # pas de saut d'une image à la suivante
         for k, sig, v in ((2, S_DERIVE, angle[:, 2]), *((3 + m, S_CORPS, corps[:, m]) for m in range(3))):
             q, e, a, b = 1 / (sig ** 2 * dt), np.diff(v), debut[:-1] + k, debut[1:] + k
+            if k >= 3:
+                q = np.where(saut, 1 / S_SAUT ** 2, q)
             H[a, a] += q
             H[b, b] += q
             H[a, b] -= q
@@ -226,9 +244,10 @@ def recaler(I, bras0=(0.25, 0.0), tours=32, points=220, ouverture=np.radians(45)
     return R, position, bras, corps, float(np.median(np.concatenate(ecarts)))
 
 
-def assembler(source, sortie, distance=0.25):
-    s, t0 = lire(source), time.time()
-    I, rapides, vides = images(s, *bornes(source))
+def assembler(source, sortie, distance=0.25, suivi=None):
+    """suivi(k, n) : avancement du recalage, à la place de l'affichage."""
+    s, t0, secousses = lire(source), time.time(), brusques(source)
+    I, rapides, vides = images(s, *bornes(source), secousses)
     if len(I) < 8:
         sys.exit(f"Seulement {len(I)} image(s) utilisable(s) : rien à assembler.")
     cap = np.degrees(caps(I))
@@ -237,11 +256,13 @@ def assembler(source, sortie, distance=0.25):
     I = choisir(I)
     saut = np.degrees(np.abs(np.diff(caps(I))).max())
     print(f"{len(I)} images utilisées, rotation de {np.ptp(cap):.0f}°, {saut:.0f}° au plus entre deux images. "
-          f"Ignorées : {rapides} trop rapide(s), {vides} sans surface nette")
+          f"Ignorées : {rapides} trop rapide(s) ou secouée(s), {vides} sans surface nette"
+          + (f". {len(secousses)} mouvement(s) brusque(s) signalé(s)" if secousses else ""))
     if saut > 30:
         print("ATTENTION : plus de 30° entre deux images, le recouvrement est faible. Tourner plus lentement.")
     R, pos, bras, corps, ecart = recaler(
-        I, (distance, 0), suivi=lambda k, n: print(f"\rRecalage {100 * k // n} %  ", end="", flush=True))
+        I, (distance, 0), secousses=secousses,
+        suivi=suivi or (lambda k, n: print(f"\rRecalage {100 * k // n} %  ", end="", flush=True)))
     print(f"\rRecalage terminé en {time.time() - t0:.0f} s")
     print(f"Distance lidar / corps trouvée : {100 * bras[0]:.0f} cm devant, {100 * bras[1]:.0f} cm à droite (annoncée : {100 * distance:.0f} cm)")
     print(f"Le corps s'est déplacé de {100 * np.ptp(corps[:, 0]):.0f} x {100 * np.ptp(corps[:, 1]):.0f} cm, "

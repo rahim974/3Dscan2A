@@ -39,3 +39,18 @@ Aller avec le lidar vers le haut (environ 20°), retour vers le bas (7 à 16°).
 
 - Le sol (en partie) et le dessus des meubles sont maintenant visibles.
 - Dans le scan, le plafond penche de 0,7° et le sol de 1,1° : le recalage est moins bon en hauteur qu'à l'horizontale.
+
+# Premier scan avec la page en direct, 9 décembre 2026 (`direct_1`)
+
+Fait avec `direct.py` et la carte : bouton Démarrer, aller lidar vers le haut (environ 20°), retour vers le bas (environ 24°), 153 images en 89 s, assemblage final à l'arrêt.
+
+| Mesure | Mètre | Scan | Écart |
+|---|---|---|---|
+| A | 3,45 m | 3,47 m | +2 cm |
+| B | environ 4,31 m | 4,21 m | **-10 cm** |
+| Hauteur sous plafond | à mesurer | 2,42 m (2,46 m avec `main_2`) | |
+
+- Cohérence entre images très bonne (3 mm par image en médiane), et pourtant B est 10 cm trop court : la cohérence ne garantit pas la justesse.
+- Le mur du fond (côté B) apparaît en deux couches à environ 6 cm l'une de l'autre. Cause pas encore trouvée.
+- Aucune alerte de mouvement brusque : 0,23 m/s au plus, pour un seuil de 0,5 m/s.
+- Distances mesurées automatiquement entre les murs face à face du nuage ; la même méthode redonne 3,49 m et 4,32 m pour `main_2`.
