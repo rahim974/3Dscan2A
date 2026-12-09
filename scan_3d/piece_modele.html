@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pièce scannée au lidar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;background:#191919;color:#efefef;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+#vue{flex:1;min-width:0;position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#c{cursor:grab;touch-action:none}#c:active{cursor:grabbing}#c.mesure{cursor:crosshair}#t{pointer-events:none}
+aside{width:310px;padding:22px 20px;overflow:auto;border-left:1px solid #383838}
+h1{font-size:20px;line-height:1.25;margin:0 0 4px}
+h2{font-size:13px;font-weight:600;color:#9c9c9c;margin:22px 0 8px}
+p{margin:0;color:#b8b8b8;font-size:13.5px}p+p{margin-top:8px}
+.b{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;color:#efefef;background:#262626;border:1px solid #444;border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:#888}button:focus-visible{outline:2px solid #338ced;outline-offset:2px}
+button[aria-pressed=true]{background:#efefef;color:#191919;border-color:#efefef}
+#rampe{height:12px;border-radius:3px;background:linear-gradient(90deg,#1757ac,#cce3fd)}#bornes{display:flex;justify-content:space-between;font-size:13px;color:#b8b8b8;margin-top:4px}
+#res{font-size:26px;font-weight:600;color:#efefef;margin:8px 0 2px}
+@media(max-width:760px){body{flex-direction:column}#vue{flex:none;height:58vh}aside{width:auto;border-left:0;border-top:1px solid #383838}}
+</style></head><body>
+<div id="vue"><canvas id="c" aria-label="Pièce en 3D"></canvas><canvas id="t"></canvas></div>
+<aside>
+<h1>Pièce scannée au lidar</h1><p id="sous"></p>
+<h2>Point de vue</h2><div class="b" id="vues"></div>
+<h2>Afficher</h2><div class="b" id="couches"></div>
+<h2>Hauteur par rapport au lidar</h2><div id="rampe"></div><div id="bornes"></div>
+<h2>Mesurer</h2><div class="b"><button id="bm" aria-pressed="false">Mesurer entre deux points</button></div>
+<div id="res"></div><p id="aide"></p>
+<h2>Commandes</h2><p>Glisser pour tourner, clic droit et glisser pour déplacer, molette pour zoomer.</p>
+<p>Le point jaune est le lidar. Les zones vides n'ont pas été vues.</p>
+</aside>
+<script>
+const D=/*DONNEES*/null;
+const $=i=>document.getElementById(i),fr=(v,n)=>v.toFixed(n).replace('.',','),oct=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const P=new Int16Array(oct(D.p).buffer),NM=new Int8Array(oct(D.nm).buffer),G=oct(D.g),N=D.n;
+const c=$('c'),t=$('t'),g=c.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),x=t.getContext('2d');
+const couches={'Plafond':[0,false],'Murs':[1,true],'Reste':[2,true]};
+const q=(a,f)=>{const s=Float64Array.from(a).sort();return s[Math.floor((s.length-1)*f)]};
+const col=k=>Array.from({length:N},(_,i)=>P[3*i+k]/1000),X=col(0),Y=col(1),Z=col(2);
+const bas=q(Z,.005),haut=D.plafond,cx=(q(X,.01)+q(X,.99))/2,cy=(q(Y,.01)+q(Y,.99))/2,cz=(bas+haut)/2,ray=Math.hypot(q(X,.99)-q(X,.01),q(Y,.99)-q(Y,.01))/2;
+let cible,lacet,site,recul,souris=null,demande=false,mesure=false,pts=[];
+const VUES={
+ 'De biais':()=>{cible=[cx,cy,cz];lacet=.5;site=.75;recul=ray*2.5;couches.Plafond[1]=false},
+ 'De dessus':()=>{cible=[cx,cy,cz];lacet=0;site=1.5707;recul=ray*2.6;couches.Plafond[1]=false},
+ 'Depuis le lidar':()=>{cible=[0,0,0];lacet=.8;site=-.55;recul=.02;couches.Plafond[1]=true}};
+const sh=(k,s)=>{const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw g.getShaderInfoLog(o);return o},pr=g.createProgram();
+g.attachShader(pr,sh(g.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute float k;uniform vec3 o,r,u,f;uniform vec2 e;uniform float s;uniform vec2 h;uniform vec3 v;varying vec3 C;
+void main(){vec3 w=p*.001,q=w-o;float z=dot(q,f);float vu=k<.5?v.x:(k<1.5?v.y:v.z);
+gl_Position=vu<.5||z<.05?vec4(2.,2.,2.,1.):vec4(dot(q,r)*e.x,dot(q,u)*e.y,z*1.002-.1,z);
+gl_PointSize=clamp(s/z,1.5,40.);float a=clamp((w.z-h.x)/(h.y-h.x),0.,1.);
+vec3 m=normalize(n);float l=.62+.38*abs(dot(m,normalize(vec3(.45,.8,.4))));C=mix(vec3(.09,.34,.675),vec3(.8,.89,.99),a)*l;}`));
+g.attachShader(pr,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 C;void main(){gl_FragColor=vec4(C,1.);}'));g.linkProgram(pr);g.useProgram(pr);
+const at=(nom,d,k,ty)=>{g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,d,g.STATIC_DRAW);const l=g.getAttribLocation(pr,nom);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,k,ty,false,0,0)};
+const N4=new Int8Array(N*4),P4=new Float32Array(P);for(let i=0;i<N;i++)for(let k=0;k<3;k++)N4[4*i+k]=NM[3*i+k];
+at('p',P4,3,g.FLOAT);at('n',N4,4,g.BYTE);at('k',new Float32Array(G),1,g.FLOAT);g.enable(g.DEPTH_TEST);g.clearColor(.098,.098,.098,1);
+const U=n=>g.getUniformLocation(pr,n);
+function base(){const a=Math.cos(site),d=[a*Math.sin(lacet),-a*Math.cos(lacet),Math.sin(site)];
+ return{o:cible.map((v,i)=>v+d[i]*recul),r:[Math.cos(lacet),Math.sin(lacet),0],u:[-Math.sin(site)*Math.sin(lacet),Math.sin(site)*Math.cos(lacet),a],f:d.map(v=>-v)}}
+const foc=(w,h)=>recul<.1?Math.min(w,h)*.62:Math.min(w,h)*1.05;
+function proj(b,w,h,p){const m=p.map((v,i)=>v-b.o[i]),s=v=>m[0]*v[0]+m[1]*v[1]+m[2]*v[2],z=s(b.f),F=foc(w,h);return[w/2+F*s(b.r)/z,h/2-F*s(b.u)/z,z]}
+function rendu(){demande=false;const e=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;for(const k of[c,t]){const W=Math.round(w*e),H=Math.round(h*e);if(k.width!==W||k.height!==H){k.width=W;k.height=H}}
+ const b=base(),F=foc(w,h);g.viewport(0,0,c.width,c.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ for(const k of['o','r','u','f'])g.uniform3fv(U(k),b[k]);g.uniform2f(U('e'),2*F/w,2*F/h);g.uniform1f(U('s'),D.pas*1.45*F*e);g.uniform2f(U('h'),bas,haut);
+ g.uniform3fv(U('v'),['Plafond','Murs','Reste'].map(k=>couches[k][1]?1:0));g.drawArrays(g.POINTS,0,N);
+ x.setTransform(e,0,0,e,0,0);x.clearRect(0,0,w,h);x.font='600 13px "Segoe UI",system-ui,sans-serif';x.textAlign='center';x.lineJoin='round';
+ const txt=(s,a,o)=>{x.lineWidth=4;x.strokeStyle='#191919';x.strokeText(s,a,o);x.fillStyle='#efefef';x.fillText(s,a,o)};
+ const l=proj(b,w,h,[0,0,0]);if(recul>.1&&l[2]>.1){x.fillStyle='#fbb315';x.beginPath();x.arc(l[0],l[1],5,0,7);x.fill();txt('Lidar',l[0],l[1]+20)
+  // echelle de 1 m a la hauteur du lidar
+  const A=[0,0,0],B=[b.r[0],b.r[1],0],a=proj(b,w,h,A),o=proj(b,w,h,B),L=Math.hypot(o[0]-a[0],o[1]-a[1]);x.strokeStyle='#efefef';x.lineWidth=2;x.beginPath();x.moveTo(24,h-24);x.lineTo(24+L,h-24);x.stroke();txt(site>1.5?'1 m':'1 m au niveau du lidar',24+Math.max(L/2,site>1.5?0:75),h-32)}
+ const m=pts.map(i=>proj(b,w,h,[X[i],Y[i],Z[i]]));x.strokeStyle=x.fillStyle='#e76624';x.lineWidth=2.5;
+ if(m.length===2&&m.every(v=>v[2]>.05)){x.beginPath();x.moveTo(m[0][0],m[0][1]);x.lineTo(m[1][0],m[1][1]);x.stroke()}
+ for(const v of m)if(v[2]>.05){x.fillStyle='#e76624';x.beginPath();x.arc(v[0],v[1],5.5,0,7);x.fill()}
+ if(m.length===2&&m.every(v=>v[2]>.05))txt($('res').textContent,(m[0][0]+m[1][0])/2,(m[0][1]+m[1][1])/2-10)}
+const dessiner=()=>{if(!demande){demande=true;requestAnimationFrame(rendu)}};
+function panneau(){[...$('couches').children].forEach(b=>b.setAttribute('aria-pressed',couches[b.textContent][1]));$('bm').setAttribute('aria-pressed',mesure);c.classList.toggle('mesure',mesure);
+ $('aide').textContent=mesure?(pts.length===1?'Cliquer sur le deuxième point.':pts.length===2?'Cliquer pour commencer une autre mesure.':'Cliquer sur un premier point.'):'Pour comparer avec un mètre, viser deux murs face à face depuis la vue de dessus.';}
+const bouton=(p,s,f)=>{const b=document.createElement('button');b.textContent=s;b.onclick=f;$(p).append(b)};
+function choisir(n){VUES[n]();[...$('vues').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===n));panneau();dessiner()}
+Object.keys(VUES).forEach(n=>bouton('vues',n,()=>choisir(n)));
+Object.keys(couches).forEach(n=>bouton('couches',n,()=>{couches[n][1]=!couches[n][1];panneau();dessiner()}));
+$('bm').onclick=()=>{mesure=!mesure;if(!mesure){pts=[];$('res').textContent=''}panneau();dessiner()};
+$('sous').textContent=`${N.toLocaleString('fr-FR')} points, un par cube de ${Math.round(D.pas*100)} cm. Plafond à ${fr(D.plafond,2)} m au-dessus du lidar.`;
+$('bornes').innerHTML=[bas,haut].map(v=>`<span>${fr(v,1)} m</span>`).join('');
+function viser(ex,ey){const r=c.getBoundingClientRect(),b=base(),w=r.width,h=r.height;let m=-1,s=1e9;
+ for(let i=0;i<N;i++){if(!couches[['Plafond','Murs','Reste'][G[i]]][1])continue;const v=proj(b,w,h,[X[i],Y[i],Z[i]]);if(v[2]<.05)continue;const d=Math.hypot(v[0]-ex+r.left,v[1]-ey+r.top);if(d<14){const k=d/14+v[2]*2;if(k<s){s=k;m=i}}}return m}
+let bouge=0;
+c.oncontextmenu=e=>e.preventDefault();
+c.onpointerdown=e=>{souris=[e.clientX,e.clientY,e.button];bouge=0;c.setPointerCapture(e.pointerId)};
+c.onpointerup=e=>{if(mesure&&bouge<4&&souris){const i=viser(e.clientX,e.clientY);if(i>=0){if(pts.length===2)pts=[];pts.push(i);
+  if(pts.length===2){const[a,o]=pts,hd=Math.hypot(X[a]-X[o],Y[a]-Y[o]),dd=Math.hypot(hd,Z[a]-Z[o]);$('res').textContent=site>1.5?fr(hd,2)+' m':fr(dd,2)+' m'}else $('res').textContent='';panneau();dessiner()}}souris=null};
+c.onpointercancel=()=>souris=null;
+c.onpointermove=e=>{if(!souris)return;const dx=e.clientX-souris[0],dy=e.clientY-souris[1];bouge+=Math.abs(dx)+Math.abs(dy);if(bouge<4)return;
+ if(souris[2]===2||e.shiftKey){const b=base(),k=recul/foc(c.clientWidth,c.clientHeight);cible=cible.map((v,i)=>v-b.r[i]*dx*k+b.u[i]*dy*k)}
+ else{const k=recul<.1?-1:1;lacet-=k*dx/260;site=Math.max(-1.5707,Math.min(1.5707,site+k*dy/260))}
+ souris[0]=e.clientX;souris[1]=e.clientY;[...$('vues').children].forEach(b=>b.setAttribute('aria-pressed',false));dessiner()};
+c.addEventListener('wheel',e=>{e.preventDefault();recul=Math.max(recul<.1?.02:.4,Math.min(25,recul*Math.exp(e.deltaY/900)));dessiner()},{passive:false});
+new ResizeObserver(dessiner).observe(c);
+choisir(Object.keys(VUES)[+(location.hash.match(/\d/)||[0])[0]]);
+</script></body></html>

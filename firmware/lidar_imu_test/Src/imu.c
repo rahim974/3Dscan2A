@@ -250,3 +250,69 @@ bool Imu_Ligne(I2C_HandleTypeDef *bus)
           (long)g_imu.ext.g_mdps[0], (long)g_imu.ext.g_mdps[1], (long)g_imu.ext.g_mdps[2]);
   return true;
 }
+
+/* ---- FIFO et orientation : registres du pilote ST lsm6dsv16x_reg.h ---- */
+#define IMU_FUNC_CFG      0x01u   /* bit 7 : acces aux fonctions embarquees */
+#define IMU_FIFO_CTRL3    0x09u
+#define IMU_FIFO_CTRL4    0x0Au
+#define IMU_FIFO_STATUS1  0x1Bu
+#define IMU_TIMESTAMP0    0x40u
+#define IMU_FUNCTIONS_EN  0x50u
+#define IMU_FIFO_TAG      0x78u
+#define IMU_EMB_EN_A      0x04u   /* page des fonctions embarquees */
+#define IMU_EMB_FIFO_EN_A 0x44u
+#define IMU_EMB_SFLP_ODR  0x5Eu
+#define IMU_EMB_INIT_A    0x66u
+#define IMU_MOTS_LOT      28u     /* 196 octets, environ 5 ms a 400 kHz */
+
+bool Imu_FifoDemarrer(I2C_HandleTypeDef *bus)
+{
+  const uint8_t a = IMU_ADDR_EXT;
+  uint8_t odr = 0, v = 0;
+  s_bus = bus;
+  bool ok = ImuWrite(a, IMU_FIFO_CTRL4, 0x00u) && ImuStartExt();      /* FIFO vide, 4 g, 2000 dps, 120 Hz */
+  ok = ok && ImuWrite(a, IMU_FUNCTIONS_EN, 0x40u);                    /* horodatage */
+  ok = ok && ImuWrite(a, IMU_FUNC_CFG, 0x80u);
+  ok = ok && ImuRead(a, IMU_EMB_SFLP_ODR, &odr, 1);
+  ok = ok && ImuWrite(a, IMU_EMB_SFLP_ODR, (uint8_t)((odr & 0xC7u) | (3u << 3)));  /* 120 Hz */
+  ok = ok && ImuWrite(a, IMU_EMB_FIFO_EN_A, 0x02u);                   /* orientation dans la FIFO */
+  ok = ok && ImuWrite(a, IMU_EMB_EN_A, 0x02u);                        /* SFLP en marche */
+  ok = ok && ImuWrite(a, IMU_EMB_INIT_A, 0x02u);                      /* orientation remise a zero */
+  ok = ok && ImuRead(a, IMU_EMB_EN_A, &v, 1) && (v == 0x02u);
+  ok = ImuWrite(a, IMU_FUNC_CFG, 0x00u) && ok;                        /* toujours revenir a la page normale */
+  ok = ok && ImuWrite(a, IMU_FIFO_CTRL3, 0x66u);                      /* rotation et acceleration a 120 Hz */
+  return ok && ImuWrite(a, IMU_FIFO_CTRL4, 0x86u);                    /* une date sur 8, mode continu */
+}
+
+bool Imu_FifoVider(void)
+{
+  static uint8_t lot[IMU_MOTS_LOT * 7u];
+  static char hexa[IMU_MOTS_LOT * 14u + 1u];
+  static const char H[] = "0123456789ABCDEF";
+  uint8_t st[2], ts[4];
+  if (!ImuRead(IMU_ADDR_EXT, IMU_FIFO_STATUS1, st, 2) || !ImuRead(IMU_ADDR_EXT, IMU_TIMESTAMP0, ts, 4))
+  {
+    g_imu.errors++;
+    return false;
+  }
+  uint32_t t = HAL_GetTick();
+  uint32_t n = (uint32_t)st[0] | ((uint32_t)(st[1] & 0x01u) << 8);
+  uint32_t date = (uint32_t)ts[0] | ((uint32_t)ts[1] << 8) | ((uint32_t)ts[2] << 16) | ((uint32_t)ts[3] << 24);
+  Journal("F;%lu;%lu;%lu;%u;", (unsigned long)t, (unsigned long)date, (unsigned long)n, (st[1] & 0x48u) ? 1u : 0u);
+  while (n > 0u)
+  {
+    uint32_t k = (n > IMU_MOTS_LOT) ? IMU_MOTS_LOT : n;
+    if (!ImuRead(IMU_ADDR_EXT, IMU_FIFO_TAG, lot, (uint16_t)(k * 7u)))
+    {
+      g_imu.errors++;
+      Journal("X\r\n");                                              /* ligne rejetee par le PC */
+      return false;
+    }
+    for (uint32_t i = 0; i < k * 7u; i++) { hexa[2u * i] = H[lot[i] >> 4]; hexa[2u * i + 1u] = H[lot[i] & 15u]; }
+    hexa[k * 14u] = 0;
+    Journal("%s", hexa);
+    n -= k;
+  }
+  Journal("\r\n");
+  return true;
+}

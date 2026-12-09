@@ -3,7 +3,7 @@
 # A lancer dans Git Bash, carte en mode developpement (BOOT1 en 1-3), STM32CubeIDE et terminal serie fermes.
 set -e
 cd "$(dirname "$0")"
-NOM=${1:?programme : imu, lidar ou lidar_imu}; SEC=${2:-30}; PORT=${3:-COM3}
+NOM=${1:?programme : imu, lidar, lidar_imu ou scan}; SEC=${2:-30}; PORT=${3:-COM3}
 CUBEIDE=${CUBEIDE:-$(ls -d /c/ST/STM32CubeIDE_*/STM32CubeIDE | tail -1)}
 GDB=$(ls -d "$CUBEIDE"/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.*/tools/bin | tail -1)
 SRV=$(ls -d "$CUBEIDE"/plugins/com.st.stm32cube.ide.mcu.externaltools.stlink-gdb-server.*/tools/bin | tail -1)

@@ -33,4 +33,15 @@ bool Imu_Verifier(I2C_HandleTypeDef *bus);
 /* Lit une mesure et envoie une ligne I;t_ms;ax;ay;az;gx;gy;gz (mg, mdps). */
 bool Imu_Ligne(I2C_HandleTypeDef *bus);
 
+/* Mesures en continu dans la memoire FIFO de l'IMU (120 Hz) : elle les garde pendant
+ * que le lidar occupe le bus. Contenu : rotation, acceleration, orientation calculee
+ * par l'IMU (SFLP, 6 axes) et date. */
+bool Imu_FifoDemarrer(I2C_HandleTypeDef *bus);
+
+/* Vide la FIFO et l'envoie telle quelle :
+ *   F;t_ms;date_imu;mots;perte;hexa
+ * t_ms et date_imu (pas de 21,75 us) sont lus au meme moment. perte = 1 si la FIFO a deborde.
+ * Un mot = 7 octets : etiquette puis 3 valeurs de 16 bits, decodes sur le PC. */
+bool Imu_FifoVider(void);
+
 #endif

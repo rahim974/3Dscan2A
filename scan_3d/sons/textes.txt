@@ -1,0 +1,12 @@
+demarrage|La carte démarre. Ne touche pas l'appareil.
+pret|C'est prêt. Prends l'appareil, place-toi au milieu de la pièce, et ne bouge plus.
+redresse|Redresse l'appareil. Le lidar doit regarder un mur.
+depart|Vas-y, tourne lentement sur toi-même.
+vite|Trop vite. Ralentis.
+tour|Un tour est fini. Baisse un peu le lidar vers le sol, puis reviens dans l'autre sens.
+tour_haut|Un tour est fini. Relève un peu le lidar, puis repars dans l'autre sens.
+baisse|Baisse un peu le lidar.
+remonte|Remonte un peu le lidar.
+fin|C'est terminé. Tu peux reposer l'appareil. J'assemble la pièce.
+resultat|La pièce est prête. Regarde l'écran.
+erreur|Il y a un problème. Regarde l'écran.

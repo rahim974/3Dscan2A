@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compile un des trois programmes, ou les trois : ./compiler.sh [imu|lidar|lidar_imu]
+# Compile un des quatre programmes, ou les quatre : ./compiler.sh [imu|lidar|lidar_imu|scan]
 # A lancer dans Git Bash. Utilise le compilateur de STM32CubeIDE (autre dossier : CUBEIDE=... ./compiler.sh)
 set -e
 cd "$(dirname "$0")"
@@ -26,12 +26,13 @@ for x in cortex dma dma_ex exti gpio i2c i2c_ex pwr pwr_ex rcc rcc_ex tim tim_ex
 LIDAR="Src/lidar.c Src/vl53l9_platform_n6.c Src/vl53l9_device.c ST/Drivers/BSP/Components/vl53l9/vl53l9.c
  ST/Utilities/vl53l9-common/vl53l9/vl53l9_utils.c $(echo $T/src/*.c $T/src/algo/*.c)"
 
-for NOM in ${1:-imu lidar lidar_imu}; do
+for NOM in ${1:-imu lidar lidar_imu scan}; do
   case $NOM in
     imu)       SRC="$COMMUN Src/imu.c";        OPT="-DTEST_IMU=1 -DTEST_LIDAR=0";;
     lidar)     SRC="$COMMUN $LIDAR";           OPT="-DTEST_IMU=0 -DTEST_LIDAR=1";;
     lidar_imu) SRC="$COMMUN Src/imu.c $LIDAR"; OPT="-DTEST_IMU=1 -DTEST_LIDAR=1";;
-    *) echo "Programme inconnu : $NOM (imu, lidar ou lidar_imu)"; exit 1;;
+    scan)      SRC="$COMMUN Src/imu.c $LIDAR"; OPT="-DTEST_IMU=1 -DTEST_LIDAR=1 -DTEST_SCAN=1";;
+    *) echo "Programme inconnu : $NOM (imu, lidar, lidar_imu ou scan)"; exit 1;;
   esac
   O=build/$NOM; rm -rf "$O"; mkdir -p "$O"; OBJ=""
   for f in $SRC; do

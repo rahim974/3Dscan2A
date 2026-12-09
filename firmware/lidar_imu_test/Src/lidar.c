@@ -25,6 +25,8 @@ static memory_t        s_mem_out = { .data = (void *)s_mm, .size = sizeof s_mm }
 static memories_t      s_mems_in  = { .items = &s_mem_in,  .size = 1, .capacity = 1, .item_size = sizeof(memory_t) };
 static memories_t      s_mems_out = { .items = &s_mem_out, .size = 1, .capacity = 1, .item_size = sizeof(memory_t) };
 
+bool (*Lidar_ApresLecture)(void) = NULL;
+
 static bool Present(uint8_t a7)
 {
   return HAL_I2C_IsDeviceReady(s_bus, (uint16_t)(a7 << 1), 2, 10) == HAL_OK;
@@ -150,6 +152,7 @@ bool Lidar_Trame(uint32_t *t_prec)
   vl53l9_device_t *d = &device[0];
   vl53l9_frame_t f = {0};
   uint32_t nack0 = s_nb_nack;
+  uint32_t t_decl = HAL_GetTick();
   int ret = vl53l9_trigger_frame(d);
   if (ret != 0) { LidarStatut("declenchement", ret); return false; }
 
@@ -168,6 +171,7 @@ bool Lidar_Trame(uint32_t *t_prec)
   ret = vl53l9_get_frame(d, s_brut, LIDAR_BRUT);
   if (ret != 0) { LidarStatut("lecture de la trame", ret); return false; }
   uint32_t t2 = HAL_GetTick();
+  if (Lidar_ApresLecture != NULL) { (void)Lidar_ApresLecture(); }
   if ((vl53l9_utils_parse_frame(s_brut, LIDAR_BRUT, &f) != 0) || (f.p_metadata == NULL))
   {
     Journal("    ECHEC lidar : trame illisible\r\n");
@@ -197,6 +201,10 @@ bool Lidar_Trame(uint32_t *t_prec)
   uint32_t centre = (uint32_t)(s_mm[(LIDAR_H / 2) * LIDAR_W + LIDAR_W / 2] + 0.5f);
   uint32_t periode = (*t_prec != 0) ? (t2 - *t_prec) : 0;
   *t_prec = t2;
+  if (Lidar_ApresLecture != NULL)
+  {
+    Journal("E;%lu;%lu;%lu\r\n", (unsigned long)n, (unsigned long)t_decl, (unsigned long)t1);
+  }
   Journal("L;%lu;%lu;%lu;%lu;%lu;%lu;%lu;%lu;%lu;%lu;%lu;%lu\r\n", (unsigned long)t2, (unsigned long)n,
           (unsigned long)temp, (unsigned long)err, (unsigned long)centre, (unsigned long)nv, (unsigned long)dmin,
           (unsigned long)dmax, (unsigned long)(t2 - t1), (unsigned long)periode, (unsigned long)calcul,

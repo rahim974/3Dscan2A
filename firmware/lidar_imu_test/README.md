@@ -9,15 +9,16 @@ Le lidar STEVAL-VL53L9 (VL53L9CX) et l'IMU STEVAL-MKI227KA (LSM6DSV16X) sont pos
 
 Photo prise avant le branchement des deux fils d'alimentation, 3V3 et GND.
 
-## Trois programmes
+## Quatre programmes
 
 | Programme | Contenu | Cadence |
 |---|---|---|
 | `imu` | IMU seule : identifiant, autotest, mesures | 25 mesures/s |
 | `lidar` | Lidar seul : détection, démarrage, images 54 × 42 | 1,94 image/s |
 | `lidar_imu` | Les deux : une mesure IMU avant chaque image | 1,94 image/s et 1,94 mesure/s |
+| `scan` | Les deux, pour scanner une pièce : IMU lue par sa mémoire interne, avec l'orientation | 1,7 image/s et 120 mesures/s |
 
-Les trois partagent le même code : `imu.c` et `lidar.c` sont indépendants, et `main.c` utilise l'un, l'autre ou les deux. Le programme d'origine du test de l'IMU reste dans [`../imu_test`](../imu_test).
+Les quatre partagent le même code : `imu.c` et `lidar.c` sont indépendants, et `main.c` utilise l'un, l'autre ou les deux. Le programme d'origine du test de l'IMU reste dans [`../imu_test`](../imu_test).
 
 ## Contenu
 
@@ -72,7 +73,7 @@ Il faut STM32CubeIDE, STM32CubeProgrammer et Git Bash. Le code utilise les bibli
 2. Dans Git Bash, depuis ce dossier :
 
 ```bash
-./compiler.sh                      # les trois programmes, ou ./compiler.sh lidar
+./compiler.sh                      # les quatre programmes, ou ./compiler.sh lidar
 ./charger.sh lidar_imu 60 COM3     # programme, durée en secondes, port série
 py analyse_lidar.py build/sortie_lidar_imu.txt build/image.png
 ```
@@ -84,10 +85,14 @@ Le programme est chargé en RAM : il disparaît quand l'alimentation est coupée
 | `I` | temps (ms) ; accélération X, Y, Z (mg) ; rotation X, Y, Z (mdps) |
 | `L` | temps ; numéro ; température ; erreur ; distance au centre ; zones valides ; min ; max (mm) ; lecture (ms) ; période (ms) ; étalonnage (µs) ; erreurs I²C |
 | `C` | numéro ; 54 ; 42 ; puis les 2268 distances (mm), 0 = zone invalide |
+| `E` (scan) | numéro de l'image ; déclenchement ; image prête (ms) |
+| `F` (scan) | temps (ms) ; horloge de l'IMU ; nombre de mots ; débordement ; mémoire de l'IMU en hexadécimal |
+
+Le programme `scan` s'utilise avec [`../../scan_3d`](../../scan_3d), qui assemble la pièce en 3D.
 
 ## Résultats
 
-Les trois programmes ont été lancés sur la carte le 2026-12-08, capteurs immobiles.
+Les programmes `imu`, `lidar` et `lidar_imu` ont été lancés sur la carte le 2026-12-08, capteurs immobiles.
 
 | Contrôle | Mesuré |
 |---|---|
@@ -123,8 +128,8 @@ Médiane de 18 images à 400 kHz, soit environ 9 s, dans `mesures_portrait.txt`.
 
 ## Limites
 
-- Les distances n'ont pas été comparées à un mètre : la stabilité est mesurée, pas la justesse.
-- La bibliothèque de ST filtre les images dans le temps, ce qui réduit l'écart-type.
+- Ces essais mesurent la stabilité, pas la justesse. Une première comparaison à un mètre, sur une pièce assemblée, est dans [`../../scan_3d`](../../scan_3d).
+- Le filtre temporel de la bibliothèque ST est coupé par défaut dans cette version (`VL53L9_TRANSFORM_LIGHT`).
 - 1,94 image/s est la limite de ce montage, pas celle du capteur : la lecture I²C prend 360 ms, et l'envoi au PC environ 135 ms.
 - Dans `lidar_imu`, l'IMU n'est lue qu'une fois par image. C'est trop lent pour suivre un mouvement.
 - Pas encore de synchronisation précise entre le lidar, l'IMU et la caméra.

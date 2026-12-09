@@ -1,0 +1,9 @@
+# Fichiers recréés par les programmes
+nuage_*.npz
+nuage_*.ply
+nuage_*.html
+!nuage_modele.html
+piece_*.html
+!piece_modele.html
+chargement.log
+__pycache__/

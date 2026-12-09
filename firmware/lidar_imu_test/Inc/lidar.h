@@ -23,4 +23,8 @@ void Lidar_Bus(I2C_HandleTypeDef *bus);          /* a rappeler si la vitesse du 
  * t_prec : date de l'image precedente, 0 pour la premiere. */
 bool Lidar_Trame(uint32_t *t_prec);
 
+/* Programme scan : fonction appelee juste apres la lecture du lidar (NULL = aucune).
+ * Dans ce cas, une ligne E;n;t_declenchement;t_image_prete precede la ligne L. */
+extern bool (*Lidar_ApresLecture)(void);
+
 #endif

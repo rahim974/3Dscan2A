@@ -1,10 +1,11 @@
 /* ==========================================================================
  * TEST IMU ET LIDAR PAR FILS sur STM32N6570-DK, meme bus I2C1 (D14/D15)
  *
- * Trois programmes avec le meme code (voir compiler.sh) :
+ * Quatre programmes avec le meme code (voir compiler.sh) :
  *   imu        TEST_IMU=1 TEST_LIDAR=0
  *   lidar      TEST_IMU=0 TEST_LIDAR=1
  *   lidar_imu  TEST_IMU=1 TEST_LIDAR=1
+ *   scan       TEST_IMU=1 TEST_LIDAR=1 TEST_SCAN=1 : IMU a 120 Hz par sa FIFO, pour un tour de piece
  *
  * Sortie : port serie du ST-LINK, 921600 8N1. USER1 : recommencer.
  * Format des lignes I, L et C : imu.h et lidar.h.
@@ -21,6 +22,9 @@
 #endif
 #ifndef TEST_LIDAR
 #define TEST_LIDAR 1
+#endif
+#ifndef TEST_SCAN
+#define TEST_SCAN 0
 #endif
 #if !TEST_IMU && !TEST_LIDAR
 #error "Choisir au moins un capteur"
@@ -61,7 +65,7 @@ static bool Bouton(void)
   return appui;
 }
 
-static void Scan(I2C_HandleTypeDef *bus, const char *titre)
+static void __attribute__((unused)) Scan(I2C_HandleTypeDef *bus, const char *titre)
 {
   Journal("    %s :", titre);
   for (uint8_t a = 0x08; a < 0x78; a++)
@@ -77,7 +81,26 @@ static void AttendreBouton(void)
   while (!Bouton()) { BSP_LED_Toggle(LED_RED); HAL_Delay(100); }
 }
 
-#if TEST_LIDAR
+#if TEST_SCAN
+static void Scanner(void)       /* lidar et IMU en continu, jusqu'a l'appui sur USER1 */
+{
+  uint32_t t_prec = 0;
+  Lidar_Preparer();
+  I2C_HandleTypeDef *bus = BusI2C1_Ouvrir(BUS_RAPIDE);
+  if (bus == NULL) { Journal("ECHEC : bus I2C1\r\n"); AttendreBouton(); return; }
+  bool ok = Lidar_Detecter(bus) && Imu_Verifier(bus) && Lidar_Demarrer(bus);
+  if (ok && !Imu_FifoDemarrer(bus)) { Journal("ECHEC : FIFO de l'IMU\r\n"); ok = false; }
+  Journal("\r\n=== BILAN : %s ===\r\n", ok ? "PRET A SCANNER" : "ECHEC");
+  if (!ok) { AttendreBouton(); return; }
+  Lidar_ApresLecture = Imu_FifoVider;
+  while (!Bouton())
+  {
+    (void)Imu_FifoVider();
+    if (!Lidar_Trame(&t_prec)) { AttendreBouton(); return; }
+    BSP_LED_Toggle(LED_GREEN);
+  }
+}
+#elif TEST_LIDAR
 /* Une image du lidar, precedee d'une mesure de l'IMU si elle est presente */
 static bool Mesurer(I2C_HandleTypeDef *bus, bool imu, uint32_t *t_prec)
 {
@@ -205,7 +228,10 @@ int main(void)
   {
     BSP_LED_Off(LED_GREEN);
     BSP_LED_Off(LED_RED);
-#if TEST_LIDAR
+#if TEST_SCAN
+    Journal("\r\n=== TEST SCAN LIDAR + IMU 120 Hz, STM32N6570-DK ===\r\n\r\n");
+    Scanner();
+#elif TEST_LIDAR
     Journal("\r\n=== TEST LIDAR%s PAR FILS, STM32N6570-DK ===\r\n\r\nRecherche sur le bus I2C1\r\n", TEST_IMU ? " + IMU" : "");
     TestLidar();
 #else
