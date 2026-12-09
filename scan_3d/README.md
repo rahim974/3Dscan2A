@@ -127,7 +127,7 @@ Pour `direct_1`, les images collent entre elles à 3 mm près, et pourtant B est
 ## Limites
 
 - Une seule pièce testée.
-- Les dimensions varient de 10 cm d'un scan à l'autre (B de 4,21 à 4,32 m).
+- Les dimensions varient jusqu'à 11 cm d'un scan à l'autre (B de 4,21 à 4,32 m).
 - Face à un mur lisse sans coin visible, le lidar ne voit pas un déplacement le long du mur.
 - Le sol et le plafond ne sont vus qu'en partie : le lidar reste incliné de 15 à 25°.
 - L'aperçu en direct est moins juste que l'assemblage final : sur `main_2`, ses positions s'en écartent de 11 cm en médiane et de 30 cm au pire.
