@@ -1140,7 +1140,7 @@ void Scan3D_Start(void)
   mtx = xSemaphoreCreateMutex();
   if ((mtx == NULL) ||
       (xTaskCreate(tache_reseau, "s3d_net", 8192U / 4U, NULL, PRIO_RESEAU, &h_reseau) != pdPASS) ||
-      (xTaskCreate(tache_capteur, "s3d_capt", 4096U / 4U, NULL, PRIO_CAPTEUR, &h_capteur) != pdPASS) ||
+      (xTaskCreate(tache_capteur, "s3d_capt", 98304U / 4U,  /* étalonnage ST : ~65 Ko de pile */ NULL, PRIO_CAPTEUR, &h_capteur) != pdPASS) ||
       (xTaskCreate(tache_bouton, "s3d_btn", 1024U / 4U, NULL, PRIO_BOUTON, NULL) != pdPASS) ||
       (xTaskCreate(tache_ecran, "s3d_lcd", 6144U / 4U, NULL, PRIO_ECRAN, &h_ecran) != pdPASS))
   {

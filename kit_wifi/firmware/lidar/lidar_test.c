@@ -16,6 +16,7 @@
 #include "vl53l9_interface.h"
 #include "vl53l9_device.h"
 #include "vl53l9_utils.h"
+#include "vl53l9_transform.h"
 
 #define LIDAR_PROFIL     VL53L9_USECASE_AR_PRECISION   /* 54 x 42 zones, contexte court */
 #if LIDAR_BUS_I3C
@@ -25,11 +26,55 @@
 #endif
 #define TAILLE_BRUT_MAX  (15000U)                      /* trame brute binning 2 : 14 842 octets */
 
-static uint8_t s_brut[TAILLE_BRUT_MAX];
-static int s_pret;              /* 1 : Lidar_Test a initialisé le capteur */
+static uint8_t s_brut[TAILLE_BRUT_MAX] __attribute__((aligned(4)));
 static uint16_t s_taille;       /* taille de la trame brute du profil */
+static int s_pret;              /* 1 : Lidar_Test a initialisé le capteur */
 static int s_flux;              /* 1 : mesures en cours (flux) */
-static uint8_t s_calib[VL53L9_CALIB_DATA_SIZE];
+static uint8_t s_calib[VL53L9_CALIB_DATA_SIZE] __attribute__((aligned(4)));
+
+/* ------------------------------ Étalonnage ST ------------------------------ */
+/* Repris de firmware/lidar_imu_test/Src/lidar.c (branche Note-de-Seb). */
+#define ZONES_ST  (54U * 42U)
+static float s_mm[ZONES_ST];
+static transform_t *s_tr;
+static int s_tr_pret;
+static memory_t   s_mem_in   = { .data = s_brut, .size = 0 };
+static memory_t   s_mem_out  = { .data = (void *)s_mm, .size = sizeof s_mm };
+static memories_t s_mems_in  = { .items = &s_mem_in,  .size = 1, .capacity = 1, .item_size = sizeof(memory_t) };
+static memories_t s_mems_out = { .items = &s_mem_out, .size = 1, .capacity = 1, .item_size = sizeof(memory_t) };
+
+static int flux_st(const char *nom, const char *format, uint32_t w, uint32_t h)
+{
+  property_t f  = { "format", { .val.v_string = (char *)format, .tid = VTID_STRING } };
+  property_t pw = { "width",  { .val.v_uint32 = w, .tid = VTID_UINT32 } };
+  property_t ph = { "height", { .val.v_uint32 = h, .tid = VTID_UINT32 } };
+  properties_t *p = properties_new(3);
+  if (p == NULL) { return -1; }
+  properties_add(p, &f);
+  properties_add(p, &pw);
+  properties_add(p, &ph);
+  capabilities_t *c = capabilities_new_simple(&p);
+  int ret = transform_set_stream_capabilities(s_tr, nom, c);
+  properties_free(p, NULL);
+  capabilities_free(c, NULL);
+  return ret;
+}
+
+/* Prépare l'étalonnage une seule fois, dans la tâche capteur (grande pile). */
+static int etalonnage_st(void)
+{
+  if (s_tr_pret != 0) { return 0; }
+  if (s_tr == NULL) { s_tr = vl53l9_transform_create(); }
+  if (s_tr == NULL) { return -20; }
+  s_mem_in.size = s_taille;
+  if (transform_initialize(s_tr) != 0) { return -21; }
+  if ((flux_st("raw", "3DMD", s_taille, 1U) != 0) || (flux_st("depth", "ZF32", 54U, 42U) != 0)) { return -22; }
+  if (transform_set_control(s_tr, "calib-buffer", (value_t){ .val.v_ptr = s_calib, .tid = VTID_POINTER }) != 0) { return -23; }
+  if (transform_prepare(s_tr) != 0) { return -24; }
+  s_tr_pret = 1;
+  LogInfo("Lidar: etalonnage ST pret\n");
+  return 0;
+}
 
 /* Redémarrage du capteur par XSHUT. En I3C, le capteur perd son adresse
  * dynamique : on refait l'adressage (RSTDAA + ENTDAA). */
@@ -414,6 +459,15 @@ int Lidar_Flux_Lire(uint8_t *zones, uint32_t largeur, uint32_t hauteur, uint32_t
   ret = vl53l9_utils_parse_frame(s_brut, s_taille, &f);
   if ((ret != 0) || (f.p_distance == NULL) || (f.p_metadata == NULL)) { return (ret != 0) ? ret : -9; }
 
+  ret = etalonnage_st();
+  if (ret != 0) { return ret; }
+  stream_buffer_t sb[2] = {
+    { .name = "raw",   .buffer = { .memories = &s_mems_in,  .nb = 1 } },
+    { .name = "depth", .buffer = { .memories = &s_mems_out, .nb = 1 } } };
+  stream_buffers_t sbs = { .items = sb, .size = 2, .capacity = 2, .item_size = sizeof(stream_buffer_t) };
+  int rt = transform_process_stream(s_tr, &sbs);
+  if (rt != 0) { LogInfo("Lidar: calcul ST en echec (%d)\n", rt); return -25; }
+
   uint32_t w = f.p_metadata->frame_width, h = f.p_metadata->frame_height;
   if ((w == 0U) || (h == 0U) || ((w * h) > ((uint32_t)TAILLE_BRUT_MAX / 2U))) { w = largeur; h = hauteur; }
   memset(zones, 0, largeur * hauteur * 4U);
@@ -423,7 +477,9 @@ int Lidar_Flux_Lire(uint8_t *zones, uint32_t largeur, uint32_t hauteur, uint32_t
     {
       uint32_t i = y * w + x;
       uint8_t *z = &zones[(y * largeur + x) * 4U];
-      uint16_t d = f.p_distance[i].value;
+      float mm = (i < ZONES_ST) ? s_mm[i] : 0.0f;
+      int valide = (mm > 0.0f) && (mm < 12000.0f);     /* 12000 = zone invalide pour la bibliothèque ST */
+      uint16_t d = valide ? (uint16_t)(mm + 0.5f) : 0U;
       uint32_t conf = 200U;
       if (f.p_amplitude != NULL)
       {
@@ -433,7 +489,7 @@ int Lidar_Flux_Lire(uint8_t *zones, uint32_t largeur, uint32_t hauteur, uint32_t
       z[0] = (uint8_t)d;
       z[1] = (uint8_t)(d >> 8);
       z[2] = (uint8_t)conf;
-      z[3] = (f.p_distance[i].flag == 0U) ? 5U : 0U;
+      z[3] = valide ? 5U : 0U;
     }
   }
   if (compteur != NULL) { *compteur = f.p_metadata->frame_counter; }

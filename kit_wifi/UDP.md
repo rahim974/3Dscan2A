@@ -4,6 +4,23 @@ Les trames lidar et le flux couleur partent en datagrammes UDP (port 5004 du PC)
 
 Mesures et détails : `rapport/rapport_wifi_udp_2026-12-09.pdf`, branche `module_LIDAR`.
 
+## Étalonnage ST du lidar (15 décembre 2026)
+
+Les distances envoyées passent par `vl53l9_transform` : avec les distances brutes, les objets éloignés n'apparaissaient pas. Essayé sur le kit : objets et murs éloignés visibles.
+
+Pour compiler :
+
+1. Copier `media-object/` et `vl53l9-transform-c/` depuis `firmware/lidar_imu_test/ST/Middlewares/ST/` (branche `Note-de-Seb`).
+2. Compiler `vl53l9-transform-c-lib/src/*.c` et `src/algo/*.c` en `libvl53l9_transform.a` (`-mcpu=cortex-m55 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -mcmse -O2`).
+3. Ajouter au projet la bibliothèque et ses trois dossiers d'en-têtes (`include/public` du transform, de `media-c` et de `transform-c`).
+4. Remplacer `Core/sysmem.c` par `firmware/sysmem.c` : le tas (environ 260 Ko) est en AXISRAM6, au-dessus des images de l'écran.
+
+La tâche capteur a 96 Ko de pile.
+
+## Problème ouvert
+
+Des décrochages Wi-Fi restent : erreurs SPI avec le module (`Invalid magic`, `Failed to send command`), chute de cadence, connexion du récepteur coupée.
+
 ## Ce qui n'est pas à jour
 
 - `firmware_pret/scan3d_kit-trusted.bin` et `../GUIDE_FLASHER.md` décrivent toujours la version TCP.
