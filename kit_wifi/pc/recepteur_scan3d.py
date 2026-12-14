@@ -6,7 +6,7 @@ Usage :  python3 recepteur_scan3d.py [port] [--save dossier] [--secret CODE] [--
     wifi_secrets.h (SCAN3D_SECRET) : --secret CODE, ou variable d'environnement
     SCAN3D_SECRET. Le DK ne se connecte qu'à un PC qui connaît ce code ;
   - --secrets FICHIER : prend le code dans un wifi_secrets.h ;
-  - --photos DOSSIER : où ranger les photos de la caméra (défaut ~/scan3d_photos, PNG) ;
+  - --photos DOSSIER : où ranger les photos de la caméra (défaut ~/scan3d_photos, JPEG ou PNG) ;
   - --web : interface en direct sur http://127.0.0.1:8080 (voir interface_scan3d.py) ;
   - écoute en TCP (port 5002 par défaut) ;
   - vérifie chaque trame (en-tête "S3DF", taille, numéros consécutifs) ;
@@ -244,12 +244,22 @@ print(f"En attente du DK sur le port TCP {port}... (Ctrl+C pour arrêter)")
 
 class Flux:
     """Lecture tamponnée du socket, avec resynchronisation sur l'en-tête "S3DF"."""
-    def __init__(self, c):
-        self.c, self.buf = c, bytearray()
+    def __init__(self, c, vivant=None):
+        self.c, self.buf, self.vivant = c, bytearray(), vivant
+
+    def _recv(self):
+        """Lit le socket ; un délai dépassé n'est fatal que si l'UDP s'est tu lui aussi
+        (sous forte charge UDP, les petits paquets TCP du DK peuvent tarder plusieurs secondes)."""
+        while True:
+            try:
+                return self.c.recv(65536)
+            except socket.timeout:
+                if self.vivant is None or not self.vivant():
+                    raise
 
     def lire(self, n):
         while len(self.buf) < n:
-            d = self.c.recv(65536)
+            d = self._recv()
             if not d:
                 raise ConnectionError("connexion fermée par le DK")
             self.buf += d
@@ -257,19 +267,32 @@ class Flux:
         return out
 
     def resync(self):
-        """Jette les octets jusqu'au prochain "S3DF" ou "S3DP". Retourne (jetés, dont nuls)."""
+        """Jette les octets jusqu'au prochain "S3DF", "S3DP" ou "S3DJ". Retourne (jetés, dont nuls)."""
         jetes = nuls = 0
         while True:
-            i = min((k for k in (self.buf.find(b"S3DF"), self.buf.find(b"S3DP")) if k >= 0), default=-1)
+            i = min((k for k in (self.buf.find(m) for m in (b"S3DF", b"S3DP", b"S3DJ", b"S3DC")) if k >= 0), default=-1)
             if i >= 0:
                 nuls += self.buf[:i].count(0); jetes += i; del self.buf[:i]
                 return jetes, nuls
             k = max(0, len(self.buf) - 3)
             nuls += self.buf[:k].count(0); jetes += k; del self.buf[:k]
-            d = self.c.recv(65536)
+            d = self._recv()
             if not d:
                 raise ConnectionError("connexion fermée par le DK")
             self.buf += d
+
+
+def enregistrer_jpeg(jpeg, crc, num, w, h, duree):
+    """Photo JPEG reçue par morceaux "S3DJ" : vérifie le CRC et range le .jpg."""
+    if zlib.crc32(jpeg) != crc or jpeg[:2] != b"\xff\xd8":
+        print(f"Photo {num} abîmée en route (CRC faux) : non enregistrée, reprenez-la")
+        return
+    photos.mkdir(parents=True, exist_ok=True)
+    f = photos / time.strftime(f"photo_%Y%m%d_%H%M%S_{num}.jpg")
+    f.write_bytes(jpeg)
+    print(f"Photo {num} reçue (JPEG {w}x{h}, {len(jpeg) // 1024} Ko en {duree:.2f} s) : {f}")
+    if web:
+        web.nouvelle_photo(bytes(jpeg))
 
 
 def enregistrer_photo(w, h, corps, num):
@@ -297,56 +320,167 @@ def enregistrer_photo(w, h, corps, num):
         web.nouvelle_photo(png)
 
 
+class Stats:
+    """Compteurs d'une connexion, partagés entre le flux TCP et le flux UDP (thread à part)."""
+    def __init__(self):
+        self.verrou = threading.Lock()
+        self.t0 = self.t_ref = time.time(); self.n = self.n_ref = 0; self.octets = self.oct_ref = 0
+        self.perdues = 0; self.dernier = None; self.t_save = 0; self.resyncs = 0; self.parasites = 0
+        self.n_couleur = self.n_couleur_ref = 0
+        self.udp_dgram = self.udp_incompletes = 0; self.udp_ref = 0
+        self.t_udp = 0.0                                 # dernier datagramme reçu
+
+    def trame(self, idx, t_ms, w, h, payload, taille_msg):
+        with self.verrou:
+            if self.dernier is not None and idx > self.dernier + 1:
+                self.perdues += idx - self.dernier - 1
+            if self.dernier is not None and idx <= self.dernier and self.dernier - idx < 1000:
+                return                                   # datagramme en retard : déjà dépassé
+            self.dernier = idx; self.n += 1; self.octets += taille_msg
+            if web:
+                web.nouvelle_trame(idx, w, h, payload, t_ms)
+            now = time.time()
+            if now - self.t_ref >= 1.0:
+                dt = now - self.t_ref
+                centre = struct.unpack_from("<H", payload, ((h // 2) * w + w // 2) * 4)[0]
+                udp = (f" | UDP pertes {self.udp_incompletes} msg incomplets" if self.udp_dgram else "")
+                print(f"[{now - self.t0:6.1f} s] trame {idx:6d} | {(self.n - self.n_ref) / dt:5.1f} trames/s | "
+                      f"{(self.octets - self.oct_ref) * 8 / dt / 1e6:5.2f} Mbit/s | perdues {self.perdues} | "
+                      f"resync {self.resyncs} | {w}x{h} | centre {centre} mm"
+                      + (f" | couleur {(self.n_couleur - self.n_couleur_ref) / dt:4.1f} im/s" if self.n_couleur else "")
+                      + udp)
+                if web:
+                    web.maj(tps=(self.n - self.n_ref) / dt, mbps=(self.octets - self.oct_ref) * 8 / dt / 1e6,
+                            trame=idx, recues=web.etat["recues"] + self.n - self.n_ref, centre=centre,
+                            perdues=self.perdues, udp_incompletes=self.udp_incompletes,
+                            ips=(self.n_couleur - self.n_couleur_ref) / dt)
+                self.t_ref, self.n_ref, self.oct_ref, self.n_couleur_ref = now, self.n, self.octets, self.n_couleur
+            if save_dir and now - self.t_save >= 5.0:
+                save_csv(w, h, payload, save_dir / "derniere_trame.csv"); self.t_save = now
+
+    def couleur(self, idx, t_ms, w, h, jpeg, taille_msg):
+        with self.verrou:
+            self.n_couleur += 1; self.octets += taille_msg
+        if web:
+            web.nouvelle_couleur(idx, t_ms, w, h, bytes(jpeg))
+
+
+stats = Stats()
+PORT_UDP = 5004
+
+
+def ecoute_udp():
+    """Trames lidar ("F") et flux couleur ("C") en datagrammes "S3DU" de 1470 o au plus :
+    en-tête <4s c B B B I I H H I> = magic, type, morceau, nb morceaux, réservé, numéro,
+    temps_ms, largeur, hauteur, taille totale. Les messages incomplets sont jetés."""
+    u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    u.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 22)
+    try:
+        u.bind(("", PORT_UDP))
+    except OSError as e:
+        print(f"UDP {PORT_UDP} indisponible ({e}) : seulement le TCP")
+        return
+    UH = struct.Struct("<4scBBBIIHHI")
+    en_cours = {}                                        # (type, numéro) -> [morceaux, nb, taille, t, w, h]
+    while True:
+        d, _ = u.recvfrom(65536)
+        if len(d) < UH.size or d[:4] != b"S3DU":
+            continue
+        _, typ, k, nb, _, num, t_ms, w, h, total = UH.unpack_from(d)
+        stats.udp_dgram += 1; stats.t_udp = time.time()
+        cle = (typ, num)
+        e = en_cours.get(cle)
+        if e is None:
+            # un message plus récent du même type commence : les anciens incomplets sont perdus
+            for c in [c for c in en_cours if c[0] == typ and c[1] != num]:
+                del en_cours[c]; stats.udp_incompletes += 1
+            e = en_cours[cle] = [{}, nb, total, t_ms, w, h]
+        e[0][k] = d[UH.size:]
+        if len(e[0]) == nb:
+            del en_cours[cle]
+            msg = b"".join(e[0][i] for i in range(nb))
+            if len(msg) != total:
+                stats.udp_incompletes += 1
+                continue
+            if typ == b"F" and total >= 20 and msg[:4] == b"S3DF":
+                _, idx, tt, ww, hh, size = HDR.unpack_from(msg)
+                if size == ww * hh * 4 and len(msg) >= 20 + size:
+                    stats.trame(idx, tt, ww, hh, msg[20:20 + size], total + 24 * nb)
+            elif typ == b"C" and msg[:2] == b"\xff\xd8":
+                stats.couleur(num, t_ms, w, h, msg, total + 24 * nb)
+
+
+threading.Thread(target=ecoute_udp, daemon=True).start()
+print(f"Écoute UDP sur le port {PORT_UDP} (trames et flux couleur)")
+
 while True:
     c, addr = srv.accept()
     print(f"DK connecté depuis {addr[0]}")
     connecte.set()
     if web:
         web.maj(connecte=True, dk=addr[0], debut=time.time(), connexions=web.etat["connexions"] + 1)
-    c.settimeout(5.0)   # plus rien depuis 5 s : connexion morte, on attend la suivante
-    f = Flux(c)
-    t0 = t_ref = time.time(); n = n_ref = 0; octets = oct_ref = 0
-    perdues = 0; dernier = None; t_save = 0; resyncs = 0; parasites = 0
+    c.settimeout(5.0)   # plus rien depuis 5 s : connexion morte (en UDP, le DK envoie "S3DK" chaque seconde)
+    st = stats = Stats()
+    f = Flux(c, vivant=lambda: time.time() - stats.t_udp < 5.0)
+    jpeg_en_cours = {}   # numéro -> [tampon, octets reçus, début]
+    couleur_en_cours = {}   # flux couleur par TCP : numéro -> [tampon, octets reçus]
     try:
         while True:
             magic, idx, t_ms, w, h, size = HDR.unpack(f.lire(HDR.size))
+            if magic == b"S3DK" and size == 0:           # signe de vie du TCP (trames en UDP)
+                continue
             if magic == b"S3DP" and 4 < size <= 4_000_000 and size == w * h * 2 + 4:
-                corps = f.lire(size); octets += HDR.size + size
+                corps = f.lire(size); st.octets += HDR.size + size
                 threading.Thread(target=enregistrer_photo, args=(w, h, corps, idx), daemon=True).start()
+                continue
+            if magic == b"S3DC" and 12 < size <= 65536:
+                corps = f.lire(size)
+                pos, total, crc = struct.unpack_from("<III", corps)
+                data = corps[12:]
+                if not 0 < total <= 1_000_000 or pos + len(data) > total:
+                    continue
+                if pos == 0 or idx not in couleur_en_cours:
+                    couleur_en_cours = {idx: [bytearray(total), 0]}
+                e = couleur_en_cours[idx]
+                e[0][pos:pos + len(data)] = data; e[1] += len(data)
+                if e[1] >= total:
+                    del couleur_en_cours[idx]
+                    if zlib.crc32(e[0]) == crc and e[0][:2] == b"\xff\xd8":
+                        st.couleur(idx, t_ms, w, h, e[0], 0)
+                st.octets += HDR.size + size
+                continue
+            if magic == b"S3DJ" and 12 < size <= 65536:
+                corps = f.lire(size); st.octets += HDR.size + size
+                pos, total, crc = struct.unpack_from("<III", corps)
+                data = corps[12:]
+                if not 0 < total <= 4_000_000 or pos + len(data) > total:
+                    continue
+                if pos == 0 or idx not in jpeg_en_cours:
+                    jpeg_en_cours = {idx: [bytearray(total), 0, time.time()]}   # une seule photo à la fois
+                e = jpeg_en_cours[idx]
+                e[0][pos:pos + len(data)] = data; e[1] += len(data)
+                if e[1] >= total:
+                    del jpeg_en_cours[idx]
+                    threading.Thread(target=enregistrer_jpeg, args=(e[0], crc, idx, w, h, time.time() - e[2]),
+                                     daemon=True).start()
                 continue
             if magic != b"S3DF" or size != w * h * 4:
                 f.buf[0:0] = struct.pack("<4sIIHHI", magic, idx, t_ms, w, h, size)
                 jetes, nuls = f.resync()
-                resyncs += 1; parasites += jetes
+                st.resyncs += 1; st.parasites += jetes
                 if web:
                     web.maj(abimees=web.etat["abimees"] + 1)
-                print(f"  ! flux désaligné après la trame {dernier} : {jetes} octets jetés "
+                print(f"  ! flux désaligné après la trame {st.dernier} : {jetes} octets jetés "
                       f"(dont {nuls} nuls) avant le prochain en-tête")
                 continue
             payload = f.lire(size)
-            if dernier is not None and idx != dernier + 1:
-                perdues += idx - dernier - 1
-            dernier = idx; n += 1; octets += HDR.size + size
-            if web:
-                web.nouvelle_trame(idx, w, h, payload)
-            now = time.time()
-            if now - t_ref >= 1.0:
-                dt = now - t_ref
-                centre = struct.unpack_from("<H", payload, ((h // 2) * w + w // 2) * 4)[0]
-                print(f"[{now - t0:6.1f} s] trame {idx:6d} | {(n - n_ref) / dt:5.1f} trames/s | "
-                      f"{(octets - oct_ref) * 8 / dt / 1e6:5.2f} Mbit/s | perdues {perdues} | "
-                      f"resync {resyncs} | {w}x{h} | centre {centre} mm")
-                if web:
-                    web.maj(tps=(n - n_ref) / dt, mbps=(octets - oct_ref) * 8 / dt / 1e6, trame=idx,
-                            recues=web.etat["recues"] + n - n_ref, centre=centre)
-                t_ref, n_ref, oct_ref = now, n, octets
-            if save_dir and now - t_save >= 5.0:
-                save_csv(w, h, payload, save_dir / "derniere_trame.csv"); t_save = now
+            st.trame(idx, t_ms, w, h, payload, HDR.size + size)
     except (ConnectionError, OSError) as e:
-        dt = time.time() - t0
-        print(f"Fin : {e}. {n} trames, {octets / 1e6:.2f} Mo en {dt:.1f} s "
-              f"({octets * 8 / max(dt, 1e-3) / 1e6:.2f} Mbit/s moyen), perdues {perdues}, "
-              f"resynchronisations {resyncs} ({parasites} octets jetés).")
+        dt = time.time() - st.t0
+        print(f"Fin : {e}. {st.n} trames, {st.octets / 1e6:.2f} Mo en {dt:.1f} s "
+              f"({st.octets * 8 / max(dt, 1e-3) / 1e6:.2f} Mbit/s moyen), perdues {st.perdues}, "
+              f"resynchronisations {st.resyncs} ({st.parasites} octets jetés)"
+              + (f", UDP {st.udp_dgram} datagrammes, {st.udp_incompletes} messages incomplets." if st.udp_dgram else "."))
         c.close()
         connecte.clear()
         if web:

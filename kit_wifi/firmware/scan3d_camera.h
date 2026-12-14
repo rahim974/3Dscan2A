@@ -63,7 +63,11 @@ void Scan3D_CameraStart(void);
 #define S3D_PHOTO_H   600U
 #define S3D_PHOTO_OCTETS (S3D_PHOTO_W * S3D_PHOTO_H * 2U)
 void Scan3D_PhotoDemander(void);               /* bouton ou console ; ignorée si une photo est en cours */
-const uint8_t *Scan3D_PhotoPrete(void);        /* NULL tant qu'aucune photo n'est prête */
+/* NULL tant qu'aucune photo n'est prête ; sinon *taille octets, *jpeg = 1 si JPEG, 0 si RGB565 brut */
+const uint8_t *Scan3D_PhotoPrete(uint32_t *taille, uint32_t *jpeg);
+/* Flux couleur JPEG (320x240 par défaut) : NULL si aucune nouvelle image ; sinon à libérer après l'envoi */
+const uint8_t *Scan3D_FluxPret(uint32_t *taille, uint32_t *t_ms, uint32_t *numero, uint16_t *l, uint16_t *h);
+void Scan3D_FluxLiberer(void);
 void Scan3D_PhotoLiberer(void);                /* après l'envoi */
 
 /* À appeler une fois le flux caméra démarré. */

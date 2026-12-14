@@ -19,6 +19,8 @@
 #include "scan3d_camera.h"
 #include "stm32n6570_discovery_bus.h"
 #include "imx335.h"
+#include "lidar_test.h"
+#include "bus_i3c1.h"
 #include "isp_api.h"
 #include "isp_services.h"
 #include "shell.h"
@@ -173,10 +175,18 @@ static int capteur_init(void)
   IMX335_IO_t io = {0};
   uint32_t id = 0U;
   io.Address = CAM_ADRESSE;
+#if LIDAR_BUS_I3C && !BUS_I3C_SEPARE
+  /* bus I3C partagé avec le lidar : l'IMX335 y reste en I2C classique */
+  io.Init = BusI3C1_I2C_Init;
+  io.DeInit = BusI3C1_I2C_DeInit;
+  io.ReadReg = BusI3C1_I2C_Lire16;
+  io.WriteReg = BusI3C1_I2C_Ecrire16;
+#else
   io.Init = BSP_I2C1_Init;
   io.DeInit = BSP_I2C1_DeInit;
   io.ReadReg = BSP_I2C1_ReadReg16;
   io.WriteReg = BSP_I2C1_WriteReg16;
+#endif
   io.GetTick = BSP_GetTick;
   ESSAI(IMX335_RegisterBusIO(&capteur, &io), "I2C1");
   ESSAI(IMX335_ReadID(&capteur, &id), "lecture de l'identifiant IMX335 (nappe branchée ?)");
@@ -343,11 +353,127 @@ static void appliquer_reglages(void)
 }
 
 /* ---------------------------------- Photo ------------------------------------- */
+/* Compression JPEG par l'encodeur matériel du N6 (HAL JPEG, mode scrutation, sans DMA ni
+ * interruption) : le pipe 2 donne du RGB565, converti ici en MCU YCbCr 4:2:0 (16x16 pixels,
+ * 4 blocs Y + Cb + Cr = 384 octets), une rangée de 50 MCU à la fois. 800x600 -> ~60 Ko. */
+#define JPG_QUALITE        75U
+#define JPG_MCU_LIGNE      ((S3D_PHOTO_W / 16U) * 384U)       /* une rangée de MCU : 19200 o */
+#define JPG_RANGEES        ((S3D_PHOTO_H + 15U) / 16U)          /* 38 (600 n'est pas multiple de 16) */
+#define JPG_SORTIE_MAX     (160U * 1024U)
+_Static_assert((S3D_PHOTO_W % 16U) == 0U, "largeur photo multiple de 16");
+static JPEG_HandleTypeDef hjpeg;
+static uint8_t jpg_mcu[JPG_MCU_LIGNE] __attribute__((aligned(32)));
+static uint8_t jpg_sortie[JPG_SORTIE_MAX] __attribute__((aligned(32)));
+static uint32_t jpg_taille, jpg_rangee, jpg_ok, jpg_init;
+/* Source de l'encodage en cours : image RGB565 src (largeur src_w), échantillonnée d'un pixel
+ * sur pas_x / pas_y, pour une image JPEG de l x h (h ramené à la dernière ligne si besoin). */
+static struct { const uint16_t *src; uint32_t src_w, sw, sh, l, h, rangees; uint8_t *sortie; uint32_t max; } jc;
+static volatile uint32_t jpg_actif = 1U;          /* commande console : s3d_jpeg 0|1 */
+volatile uint32_t s3d_jpeg_ms, s3d_jpeg_octets;   /* dernière mesure (console) */
+
+static inline uint8_t sat8(int32_t v) { return (uint8_t)((v < 0) ? 0 : ((v > 255) ? 255 : v)); }
+
+/* Convertit la rangée de MCU r (lignes 16r à 16r+15) en YCbCr 4:2:0 dans jpg_mcu */
+static void jpg_rangee_mcu(uint32_t r)
+{
+  for (uint32_t m = 0; m < (jc.l / 16U); m++)
+  {
+    uint8_t *mcu = &jpg_mcu[m * 384U];
+    int32_t cb_acc[64] = {0}, cr_acc[64] = {0};
+    for (uint32_t y = 0; y < 16U; y++)
+    {
+      uint32_t ly = (r * 16U) + y;
+      if (ly >= jc.h) ly = jc.h - 1U;                   /* dernière rangée : on répète la ligne */
+      const uint16_t *ligne = &jc.src[((ly * jc.sh) / jc.h) * jc.src_w];
+      for (uint32_t x = 0; x < 16U; x++)
+      {
+        uint32_t p = ligne[(((m * 16U) + x) * jc.sw) / jc.l];
+        int32_t R = (int32_t)(((p >> 11) & 31U) * 255U / 31U);
+        int32_t G = (int32_t)(((p >> 5) & 63U) * 255U / 63U);
+        int32_t B = (int32_t)((p & 31U) * 255U / 31U);
+        uint32_t bloc = ((y >> 3) * 2U) + (x >> 3);     /* Y0 Y1 / Y2 Y3 */
+        mcu[(bloc * 64U) + ((y & 7U) * 8U) + (x & 7U)] = sat8((77 * R + 150 * G + 29 * B + 128) >> 8);
+        uint32_t c = ((y >> 1) * 8U) + (x >> 1);
+        cb_acc[c] += ((-43 * R) - (85 * G) + (128 * B));
+        cr_acc[c] += ((128 * R) - (107 * G) - (21 * B));
+      }
+    }
+    for (uint32_t c = 0; c < 64U; c++)
+    {
+      mcu[256U + c] = sat8(((cb_acc[c] + 512) >> 10) + 128);    /* moyenne 2x2 puis /256 */
+      mcu[320U + c] = sat8(((cr_acc[c] + 512) >> 10) + 128);
+    }
+  }
+}
+
+void HAL_JPEG_GetDataCallback(JPEG_HandleTypeDef *h, uint32_t n)
+{
+  (void)n;
+  if (++jpg_rangee < jc.rangees)
+  {
+    jpg_rangee_mcu(jpg_rangee);
+    HAL_JPEG_ConfigInputBuffer(h, jpg_mcu, (jc.l / 16U) * 384U);
+  }
+  else HAL_JPEG_ConfigInputBuffer(h, jpg_mcu, 0U);          /* fin des données */
+}
+void HAL_JPEG_DataReadyCallback(JPEG_HandleTypeDef *h, uint8_t *p, uint32_t n)
+{
+  (void)p;
+  jpg_taille += n;
+  if (jpg_taille >= jc.max)
+  {
+    jpg_ok = 0U;                       /* tampon plein : on vide la sortie au début, image perdue */
+    jpg_taille = 0U;
+  }
+  HAL_JPEG_ConfigOutputBuffer(h, &jc.sortie[jpg_taille], jc.max - jpg_taille);
+}
+void HAL_JPEG_EncodeCpltCallback(JPEG_HandleTypeDef *h) { (void)h; }
+
+/* Retourne 0 si l'image décrite par jc est compressée dans jc.sortie (jpg_taille octets) */
+static int jpg_encoder(uint32_t qualite)
+{
+  if (jpg_init == 0U)
+  {
+    __HAL_RCC_JPEG_CLK_ENABLE();
+    __HAL_RCC_JPEG_FORCE_RESET();
+    __HAL_RCC_JPEG_RELEASE_RESET();
+    hjpeg.Instance = JPEG;
+    if (HAL_JPEG_Init(&hjpeg) != HAL_OK) { LogError("Camera: HAL_JPEG_Init a échoué\n"); return -1; }
+    jpg_init = 1U;
+  }
+  JPEG_ConfTypeDef conf = {0};
+  conf.ColorSpace = JPEG_YCBCR_COLORSPACE;
+  conf.ChromaSubsampling = JPEG_420_SUBSAMPLING;
+  conf.ImageWidth = jc.l;
+  conf.ImageHeight = jc.h;
+  conf.ImageQuality = qualite;
+  if (HAL_JPEG_ConfigEncoding(&hjpeg, &conf) != HAL_OK) { LogError("Camera: JPEG ConfigEncoding\n"); return -1; }
+  jc.rangees = (jc.h + 15U) / 16U;
+  jpg_taille = 0U; jpg_rangee = 0U; jpg_ok = 1U;
+  jpg_rangee_mcu(0U);
+  HAL_StatusTypeDef r = HAL_JPEG_Encode(&hjpeg, jpg_mcu, (jc.l / 16U) * 384U, jc.sortie, jc.max, 2000U);
+  if ((r != HAL_OK) || (jpg_ok == 0U) || (jpg_taille < 4U) || (jc.sortie[0] != 0xFFU) || (jc.sortie[1] != 0xD8U))
+  {
+    jpg_ok = 0U;
+    LogError("Camera: encodage JPEG %lux%lu en échec (r=%d, ok=%lu, %lu o, err 0x%lx)\n", (unsigned long)jc.l, (unsigned long)jc.h, (int)r,
+             (unsigned long)jpg_ok, (unsigned long)jpg_taille, (unsigned long)hjpeg.ErrorCode);
+    (void)HAL_JPEG_Abort(&hjpeg);
+    return -1;
+  }
+  return 0;
+}
+
 void Scan3D_PhotoDemander(void)
 {
   if ((photo_etat == PHOTO_LIBRE) && (s3d_camera.branchee != 0U)) photo_etat = PHOTO_DEMANDEE;
 }
-const uint8_t *Scan3D_PhotoPrete(void) { return (photo_etat == PHOTO_PRETE) ? photo : NULL; }
+static uint32_t photo_jpeg_ok, photo_jpeg_taille;
+const uint8_t *Scan3D_PhotoPrete(uint32_t *taille, uint32_t *jpeg)
+{
+  if (photo_etat != PHOTO_PRETE) return NULL;
+  if (photo_jpeg_ok != 0U) { *taille = photo_jpeg_taille; *jpeg = 1U; return jpg_sortie; }
+  *taille = S3D_PHOTO_OCTETS; *jpeg = 0U; return photo;
+}
 void Scan3D_PhotoLiberer(void) { if (photo_etat == PHOTO_PRETE) photo_etat = PHOTO_LIBRE; }
 
 static void photo_gerer(void)
@@ -368,6 +494,21 @@ static void photo_gerer(void)
   {
     SCB_InvalidateDCache_by_Addr((void *)photo, (int32_t)sizeof(photo));
     LogInfo("Camera: photo prise en %lu ms\n", (unsigned long)(HAL_GetTick() - photo_t0));
+    photo_jpeg_ok = 0U;
+    if (jpg_actif != 0U)
+    {
+      uint32_t t = HAL_GetTick();
+      jc.src = (const uint16_t *)photo; jc.src_w = S3D_PHOTO_W; jc.sw = S3D_PHOTO_W; jc.sh = S3D_PHOTO_H;
+      jc.l = S3D_PHOTO_W; jc.h = S3D_PHOTO_H; jc.sortie = jpg_sortie; jc.max = JPG_SORTIE_MAX;
+      if (jpg_encoder(JPG_QUALITE) == 0)
+      {
+        photo_jpeg_ok = 1U; photo_jpeg_taille = jpg_taille;
+        s3d_jpeg_ms = HAL_GetTick() - t;
+        s3d_jpeg_octets = jpg_taille;
+        LogInfo("Camera: JPEG %lu octets (qualité %u) encodé en %lu ms\n", (unsigned long)jpg_taille,
+                (unsigned)JPG_QUALITE, (unsigned long)s3d_jpeg_ms);
+      }
+    }
     photo_etat = PHOTO_PRETE;
   }
   else if ((photo_etat == PHOTO_CAPTURE) && ((HAL_GetTick() - photo_t0) > 1000U))
@@ -377,6 +518,82 @@ static void photo_gerer(void)
     photo_etat = PHOTO_LIBRE;
   }
 }
+
+/* ------------------------- Flux couleur 160x120 ------------------------------ */
+/* Petites images JPEG en continu pour colorier le nuage de points sur le PC. Source : la sortie
+ * du pipe 1 (800x480, image en continu de l'écran), un pixel sur 5 en largeur et sur 4 en
+ * hauteur -> 160x120 au format 4:3 du capteur. Le pipe 2 reste libre pour la photo 800x600.
+ * Deux tampons : la caméra encode dans l'un pendant que le réseau envoie l'autre. */
+#define FLUX_MAX (40U * 1024U)
+static volatile uint32_t flux_l = 320U, flux_h = 240U;   /* commande s3d_flux <ms> <qualité> <largeur> */
+static uint8_t flux_jpg[2][FLUX_MAX] __attribute__((aligned(32)));
+static uint32_t flux_taille[2], flux_t[2], flux_num, flux_dim[2];
+static volatile int32_t flux_pret = -1;            /* tampon prêt à envoyer, -1 = aucun */
+static volatile int32_t flux_envoi = -1;           /* tampon en cours d'envoi */
+static volatile uint32_t flux_periode = 100U;      /* ms, 0 = arrêté ; commande s3d_flux */
+static volatile uint32_t flux_qualite = 60U;
+static uint32_t flux_t_dernier, flux_compte, flux_octets, flux_ms_cumul;
+
+const uint8_t *Scan3D_FluxPret(uint32_t *taille, uint32_t *t_ms, uint32_t *numero, uint16_t *l, uint16_t *h)
+{
+  taskENTER_CRITICAL();
+  int32_t i = flux_pret;
+  if ((i < 0) || (flux_envoi >= 0)) { taskEXIT_CRITICAL(); return NULL; }
+  flux_envoi = i; flux_pret = -1;
+  taskEXIT_CRITICAL();
+  *taille = flux_taille[i]; *t_ms = flux_t[i]; *numero = flux_num;
+  *l = (uint16_t)(flux_dim[i] >> 16); *h = (uint16_t)(flux_dim[i] & 0xFFFFU);
+  return flux_jpg[i];
+}
+void Scan3D_FluxLiberer(void) { flux_envoi = -1; }
+
+static void flux_gerer(void)
+{
+  uint32_t t = HAL_GetTick();
+  if ((flux_periode == 0U) || (s3d_camera.branchee == 0U) || ((t - flux_t_dernier) < flux_periode)) return;
+  if ((photo_etat == PHOTO_FINIE)) return;             /* la photo 800x600 passe d'abord */
+  taskENTER_CRITICAL();
+  int32_t i = (flux_envoi == 0) ? 1 : 0;              /* jamais le tampon en cours d'envoi */
+  if (flux_pret == i) flux_pret = -1;                  /* image pas encore partie : remplacée */
+  taskEXIT_CRITICAL();
+  flux_t_dernier = t;
+  uint16_t *src = Scan3D_CameraFond();
+  SCB_InvalidateDCache_by_Addr((void *)src, (int32_t)(CAM_W * CAM_H * 2U));
+  /* l'image de l'écran est le capteur 4:3 étiré en 800x480 : on la ramène en 4:3 */
+  jc.src = src; jc.src_w = CAM_W; jc.sw = CAM_W; jc.sh = CAM_H;
+  jc.l = flux_l; jc.h = flux_h; jc.sortie = flux_jpg[i]; jc.max = FLUX_MAX;
+  if (jpg_encoder(flux_qualite) != 0) return;
+  flux_taille[i] = jpg_taille; flux_t[i] = t; flux_num++; flux_dim[i] = (jc.l << 16) | jc.h;
+  flux_pret = i;
+  flux_compte++; flux_octets += jpg_taille; flux_ms_cumul += HAL_GetTick() - t;
+}
+
+static int32_t s3d_flux(int32_t argc, char **argv)
+{
+  if (argc > 1) flux_periode = (uint32_t)atoi(argv[1]);
+  if ((argc > 2) && (atoi(argv[2]) >= 10) && (atoi(argv[2]) <= 95)) flux_qualite = (uint32_t)atoi(argv[2]);
+  if (argc > 3)
+  {
+    int l = atoi(argv[3]);           /* 160, 320, 480 ou 640 (multiple de 16), hauteur = 3/4 */
+    if ((l >= 160) && (l <= 640) && ((l % 160) == 0)) { flux_l = (uint32_t)l; flux_h = (uint32_t)l * 3U / 4U; }
+  }
+  LogInfo("Scan3D: flux couleur %lux%lu %s, période %lu ms, qualité %lu ; %lu images, %lu o en moyenne, encodage %lu ms en moyenne\n",
+          (unsigned long)flux_l, (unsigned long)flux_h, (flux_periode != 0U) ? "actif" : "arrêté", (unsigned long)flux_periode,
+          (unsigned long)flux_qualite, (unsigned long)flux_compte,
+          (unsigned long)(flux_octets / ((flux_compte != 0U) ? flux_compte : 1U)),
+          (unsigned long)(flux_ms_cumul / ((flux_compte != 0U) ? flux_compte : 1U)));
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_flux, s3d_flux, s3d_flux [ms 0=arret] [qualite] [largeur 160..640]. Flux couleur JPEG);
+
+static int32_t s3d_jpeg(int32_t argc, char **argv)
+{
+  if (argc > 1) jpg_actif = (atoi(argv[1]) != 0) ? 1U : 0U;
+  LogInfo("Scan3D: JPEG %s (dernier : %lu octets en %lu ms)\n", (jpg_actif != 0U) ? "actif" : "coupé (photo brute)",
+          (unsigned long)s3d_jpeg_octets, (unsigned long)s3d_jpeg_ms);
+  return 0;
+}
+SHELL_CMD_EXPORT_ALIAS(s3d_jpeg, s3d_jpeg, s3d_jpeg [0|1]. Compression JPEG des photos);
 
 static void tache_camera(void *arg)
 {
@@ -394,6 +611,7 @@ static void tache_camera(void *arg)
     if (ISP_BackgroundProcess(&hisp) != ISP_OK) erreurs_isp++;
     appliquer_reglages();
     photo_gerer();
+    flux_gerer();
 
     uint32_t t = HAL_GetTick();
     if ((awb_continu != 0U) && ((t - t0) > 1500U) && ((t - t_awb) >= 500U))
