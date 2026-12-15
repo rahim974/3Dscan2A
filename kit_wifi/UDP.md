@@ -29,3 +29,11 @@ Essai de 5 min après ce changement : 25 trames/s, 0,4 % de pertes, aucune erreu
 - `outils/creer_projet_scan3d.py` n'ajoute pas le lidar, l'I3C ni le JPEG : il ne suffit pas pour compiler cette version.
   Le pilote ST et ses délais de démarrage allongés sont gérés par `test_lidar_imu_DK/ajouter_test_capteurs.py` (branche `module_LIDAR`).
 - La compilation de cette version depuis le dépôt n'a pas été essayée.
+
+## Cadence du lidar (15 décembre 2026)
+
+La mesure suivante est déclenchée avant le calcul d'étalonnage. À 12,5 MHz en I3C, le capteur produit environ 30 trames/s et le PC en reçoit environ 27. Si le démarrage retombe à 5 MHz (câble STMod+), la cadence reste vers 18.
+
+## Photo 3D texturée
+
+Appui long sur USER1, page ouverte : la page tend une surface entre les zones du lidar et le récepteur écrit, à côté de la photo dans `~/scan3d_photos`, un `.obj` et un `.mtl` (à importer dans Blender). Le décalage lidar → caméra se règle dans la page.

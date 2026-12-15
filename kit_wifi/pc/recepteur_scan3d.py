@@ -282,7 +282,7 @@ class Flux:
             self.buf += d
 
 
-def enregistrer_jpeg(jpeg, crc, num, w, h, duree):
+def enregistrer_jpeg(jpeg, crc, num, w, h, duree, t_ms):
     """Photo JPEG reçue par morceaux "S3DJ" : vérifie le CRC et range le .jpg."""
     if zlib.crc32(jpeg) != crc or jpeg[:2] != b"\xff\xd8":
         print(f"Photo {num} abîmée en route (CRC faux) : non enregistrée, reprenez-la")
@@ -292,7 +292,7 @@ def enregistrer_jpeg(jpeg, crc, num, w, h, duree):
     f.write_bytes(jpeg)
     print(f"Photo {num} reçue (JPEG {w}x{h}, {len(jpeg) // 1024} Ko en {duree:.2f} s) : {f}")
     if web:
-        web.nouvelle_photo(bytes(jpeg))
+        web.nouvelle_photo(bytes(jpeg), t_ms, f)
 
 
 def enregistrer_photo(w, h, corps, num):
@@ -461,7 +461,7 @@ while True:
                 e[0][pos:pos + len(data)] = data; e[1] += len(data)
                 if e[1] >= total:
                     del jpeg_en_cours[idx]
-                    threading.Thread(target=enregistrer_jpeg, args=(e[0], crc, idx, w, h, time.time() - e[2]),
+                    threading.Thread(target=enregistrer_jpeg, args=(e[0], crc, idx, w, h, time.time() - e[2], t_ms),
                                      daemon=True).start()
                 continue
             if magic != b"S3DF" or size != w * h * 4:

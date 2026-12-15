@@ -449,11 +449,16 @@ int Lidar_Flux_Lire(uint8_t *zones, uint32_t largeur, uint32_t hauteur, uint32_t
   vl53l9_device_t *p_dev = &device[0];
   if ((s_flux == 0) || (zones == NULL)) { return -1; }
 
-  int ret = vl53l9_trigger_frame(p_dev);
+  /* la mesure suivante est lancée avant le calcul : le capteur expose pendant que l'étalonnage tourne */
+  static int declenche;
+  int ret = 0;
+  if (declenche == 0) { ret = vl53l9_trigger_frame(p_dev); }
+  declenche = 0;
   if (ret != 0) { return ret; }
   if (attendre_trame(p_dev, 2000U) != 0) { return -5; }
   ret = vl53l9_get_frame(p_dev, s_brut, s_taille);
   if (ret != 0) { return ret; }
+  declenche = (vl53l9_trigger_frame(p_dev) == 0);
 
   vl53l9_frame_t f = {0};
   ret = vl53l9_utils_parse_frame(s_brut, s_taille, &f);

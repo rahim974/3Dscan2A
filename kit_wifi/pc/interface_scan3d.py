@@ -17,7 +17,7 @@ etat = {"connecte": False, "dk": "-", "debut": 0.0, "tps": 0.0, "mbps": 0.0, "tr
 historique = collections.deque(maxlen=120)            # trames/s, une valeur par seconde
 journal = collections.deque(maxlen=300)
 console = collections.deque(maxlen=400)
-photo = {"n": 0, "png": b""}
+photo = {"n": 0, "png": b"", "t": 0, "chemin": None}
 port_console = None                                   # descripteur de la console, pour "Prendre une photo"
 trame = {"n": 0, "w": 0, "h": 0, "t": 0, "data": b""}
 couleurs = collections.deque(maxlen=40)               # flux couleur : (numéro, t_ms, l, h, jpeg)
@@ -40,9 +40,10 @@ def nouvelle_couleur(n, t, w, h, jpeg):
         couleurs.append((n, t, w, h, jpeg))
 
 
-def nouvelle_photo(png):
+def nouvelle_photo(png, t=0, chemin=None):
+    """t : instant de la photo (horloge de la carte) ; chemin : fichier enregistré."""
     with verrou:
-        photo.update(n=photo["n"] + 1, png=png)
+        photo.update(n=photo["n"] + 1, png=png, t=t, chemin=chemin)
 
 
 class Double:
@@ -133,6 +134,7 @@ class Page(http.server.BaseHTTPRequestHandler):
                 with verrou:
                     d = dict(etat, histo=list(historique), journal=list(journal), lignes=list(console))
                 d["photo"] = photo["n"]
+                d["photo_t"] = photo["t"]
                 d["duree"] = time.time() - d["debut"] if d["connecte"] else 0
                 self._envoyer(json.dumps(d).encode(), "application/json")
             elif self.path == "/trame":
@@ -164,12 +166,29 @@ class Page(http.server.BaseHTTPRequestHandler):
             pass
 
 
+def _photo3d(self):
+    """Range à côté de la photo la surface OBJ calculée par la page (noms choisis ici)."""
+    taille = int(self.headers.get("Content-Length") or 0)
+    with verrou:
+        f, n = photo["chemin"], photo["n"]
+    if f is None or self.path != f"/photo3d?n={n}" or not 0 < taille <= 2_000_000:
+        self.send_error(400)
+        return
+    corps = self.rfile.read(taille)
+    f.with_suffix(".mtl").write_text(f"newmtl photo\nKd 1 1 1\nmap_Kd {f.name}\n")
+    f.with_suffix(".obj").write_bytes(f"mtllib {f.stem}.mtl\nusemtl photo\n".encode() + corps)
+    self._envoyer(f"Photo 3D : {f.with_suffix('.obj')}".encode(), "text/plain; charset=utf-8")
+
+
 def _post(self):
-    """Seule action : demander une photo au DK par la console USB. L'en-tête X-Scan3D empêche
-    un autre site de déclencher l'action depuis le navigateur."""
+    """Deux actions : demander une photo au DK par la console USB, ou enregistrer la photo 3D.
+    L'en-tête X-Scan3D empêche un autre site de les déclencher depuis le navigateur."""
     ok = (self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
-          and self.headers.get("X-Scan3D") == "1" and self.path == "/prendre")
-    if not ok:
+          and self.headers.get("X-Scan3D") == "1")
+    if ok and self.path.startswith("/photo3d?"):
+        _photo3d(self)
+        return
+    if not ok or self.path != "/prendre":
         self.send_error(403)
         return
     fd = port_console
@@ -247,7 +266,7 @@ function txt(e,l){const s=l.join('\\n');if(vu[e.id]===s)return;vu[e.id]=s;const 
 async function etat(){try{const d=await(await fetch('/etat')).json();
 $('p').textContent=d.connecte?'connecté':'en attente du DK';$('p').className=d.connecte?'ok':'';$('i').textContent=d.connecte?d.dk:'';
 $('tps').textContent=d.connecte?d.tps.toFixed(1):'-';$('mb').textContent=d.connecte?d.mbps.toFixed(2):'-';$('du').textContent=d.connecte?Math.floor(d.duree/60)+' min '+Math.floor(d.duree%60)+' s':'-';
-$('re').textContent=d.recues;$('ab').textContent=d.abimees;$('co').textContent=d.connexions;$('ce').textContent=d.connecte?d.centre:'-';$('ips').textContent=d.connecte?d.ips.toFixed(1):'-';$('pe').textContent=d.perdues;$('ui').textContent=d.udp_incompletes;$('us').textContent=d.console;if(d.photo&&d.photo!==vu.photo){vu.photo=d.photo;$('ph').src='/photo.png?'+d.photo;$('pm').textContent='photo '+d.photo}
+$('re').textContent=d.recues;$('ab').textContent=d.abimees;$('co').textContent=d.connexions;$('ce').textContent=d.connecte?d.centre:'-';$('ips').textContent=d.connecte?d.ips.toFixed(1):'-';$('pe').textContent=d.perdues;$('ui').textContent=d.udp_incompletes;$('us').textContent=d.console;if(d.photo&&d.photo!==vu.photo){vu.photo=d.photo;$('ph').src='/photo.png?'+d.photo;$('pm').textContent='photo '+d.photo;photo3d(d.photo,d.photo_t)}
 alerte();txt($('c'),d.lignes);txt($('j'),d.journal);const s=getComputedStyle(document.documentElement);h.clearRect(0,0,480,110);h.strokeStyle=s.getPropertyValue('--b');h.fillStyle=s.getPropertyValue('--d');h.font='11px system-ui';
 for(const v of[20,40,60]){const y=105-v*1.6;h.beginPath();h.moveTo(22,y);h.lineTo(480,y);h.stroke();h.fillText(v,2,y+4)}
 h.strokeStyle=s.getPropertyValue('--a');h.lineWidth=2;h.beginPath();d.histo.forEach((v,i)=>{const x=22+i*3.83,y=105-Math.min(v,64)*1.6;i?h.lineTo(x,y):h.moveTo(x,y)});h.stroke();h.lineWidth=1;
@@ -272,17 +291,28 @@ if(r.status===200){camN=r.headers.get('X-N');const ec=r.headers.get('X-Ecart');c
 if(cvx.canvas.width!==camW){cvx.canvas.width=camW;cvx.canvas.height=camH}cvx.drawImage(im,0,0);cam=cvx.getImageData(0,0,camW,camH).data;
 $('cn').textContent='image '+camN+' ('+camW+'x'+camH+'), écart avec la trame lidar '+ec+' ms';if($('mc').value==='c')nuage()}
 else if(r.status===404){$('cn').textContent='aucune image reçue (s3d_flux 100 dans la console du DK)'}}catch(e){}camOcc=false}
-function projeter(p){   // p = [x, y, z] en mm dans le repère du lidar (x droite, y bas, z devant)
+function projeter(p){const t=uv(deplacer(p),camW,camH);if(!t)return null;const k=(Math.floor(t[1])*camW+Math.floor(t[0]))*4;return[cam[k],cam[k+1],cam[k+2]]}
+function deplacer(p){   // p = [x, y, z] en mm dans le repère du lidar (x droite, y bas, z devant)
 const g=Math.PI/180,a=+$('rx').value*g,b=+$('ry').value*g,c=+$('rz').value*g;let x=p[0],y=p[1],zz=p[2];
 let y1=y*Math.cos(a)-zz*Math.sin(a),z1=y*Math.sin(a)+zz*Math.cos(a);y=y1;zz=z1;
 let x2=x*Math.cos(b)+zz*Math.sin(b),z2=-x*Math.sin(b)+zz*Math.cos(b);x=x2;zz=z2;
 let x3=x*Math.cos(c)-y*Math.sin(c),y3=x*Math.sin(c)+y*Math.cos(c);x=x3+(+$('dx').value);y=y3+(+$('dy').value);zz+=+$('dz').value;
-if(zz<=1)return null;const fx=(camW/2)/Math.tan(Math.max(5,Math.min(170,+$('cf').value))*g/2);
-let u=fx*x/zz+camW/2,v=fx*y/zz+camH/2;if($('mh').checked)u=camW-1-u;if($('mv').checked)v=camH-1-v;
-if(u<0||v<0||u>=camW||v>=camH)return null;const k=(Math.floor(v)*camW+Math.floor(u))*4;return[cam[k],cam[k+1],cam[k+2]]}
+return[x,y,zz]}
+function uv(p,W,Hh){const[x,y,z]=p;if(z<=1)return null;const fx=(W/2)/Math.tan(Math.max(5,Math.min(170,+$('cf').value))*Math.PI/360);
+let u=fx*x/z+W/2,v=fx*y/z+Hh/2;if($('mh').checked)u=W-1-u;if($('mv').checked)v=Hh-1-v;return(u<0||v<0||u>=W||v>=Hh)?null:[u,v]}
+// --- Photo 3D : surface OBJ tendue entre les zones voisines, texturée par la photo ---
+const hist=[];
+function maillage(T){let m=null,e=2000;for(const f of hist){const x=Math.abs(f.T-T);if(x<e){e=x;m=f}}if(!m)return null;
+const{w,H,d}=m,ind=[],S=[],F=[];let n=0;for(let k=0;k<w*H;k++){if(!d[k])continue;const ax=((k%w)-w/2+0.5)*Math.PI/180,ay=(Math.floor(k/w)-H/2+0.5)*Math.PI/180,p=[d[k]*Math.tan(ax),d[k]*Math.tan(ay),d[k]],t=uv(deplacer(p),800,600);
+if(!t)continue;ind[k]=++n;S.push('v '+(p[0]/1000).toFixed(4)+' '+(-p[1]/1000).toFixed(4)+' '+(-p[2]/1000).toFixed(4),'vt '+(t[0]/800).toFixed(5)+' '+(1-t[1]/600).toFixed(5))}
+const tri=(...k)=>{if(k.some(i=>!ind[i]))return;const z=k.map(i=>d[i]),lo=Math.min(...z);if(Math.max(...z)-lo>lo*0.1)return;F.push('f '+k.map(i=>ind[i]+'/'+ind[i]).join(' '))};
+for(let y=0;y<H-1;y++)for(let x=0;x<w-1;x++){const k=y*w+x;tri(k,k+w,k+1);tri(k+1,k+w,k+w+1)}
+return F.length?S.concat(F).join('\\n')+'\\n':null}
+async function photo3d(n,T){const o=maillage(T);if(!o){$('pm').textContent='photo '+n+' (pas de mesure lidar au même instant : pas de 3D)';return}
+try{const r=await fetch('/photo3d?n='+n,{method:'POST',headers:{'X-Scan3D':'1'},body:o});if(r.ok)$('pm').textContent=await r.text()}catch(e){}}
 async function carte(){try{const b=new DataView(await(await fetch('/trame')).arrayBuffer()),n=b.getUint32(0,true),w=b.getUint16(4,true),H=b.getUint16(6,true);
 if(n!==der&&w&&b.byteLength>=O+w*H*4){der=n;tDer=Date.now();if(z.canvas.width!==w||z.canvas.height!==H){z.canvas.width=w;z.canvas.height=H}
-const T=b.getUint32(8,true);couleurCam(T);const v=[];for(let k=0;k<w*H;k++){const d=b.getUint16(O+k*4,true);if(d>0&&b.getUint8(O+k*4+3)!==0)v.push(d)}v.sort((a,c)=>a-c);
+const T=b.getUint32(8,true);couleurCam(T);const dz=new Uint16Array(w*H);for(let k=0;k<w*H;k++)if(b.getUint8(O+k*4+3)!==0)dz[k]=b.getUint16(O+k*4,true);hist.push({T,w,H,d:dz});if(hist.length>200)hist.shift();const v=[];for(let k=0;k<w*H;k++){const d=b.getUint16(O+k*4,true);if(d>0&&b.getUint8(O+k*4+3)!==0)v.push(d)}v.sort((a,c)=>a-c);
 if($('em').value==='f'){bas=+$('dmin').value||0;haut=Math.max(bas+50,+$('dmax').value||bas+50)}else if(v.length>10){const a=v[Math.floor(v.length*0.02)],c=v[Math.floor(v.length*0.98)];if(!haut){bas=a;haut=c}else{bas+=(a-bas)*0.3;haut+=(c-haut)*0.3}}
 const e=Math.max(50,haut-bas);$('ech').textContent=v.length?'('+v.length+' zones valides)':'(aucune zone valide)';legende(bas,bas+e);
 const m=z.createImageData(w,H);pts=[];for(let k=0;k<w*H;k++){const d=b.getUint16(O+k*4,true),ok=d>0&&b.getUint8(O+k*4+3)!==0;
