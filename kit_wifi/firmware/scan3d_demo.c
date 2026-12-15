@@ -455,7 +455,8 @@ static int decouvrir_pc(void)
       st.lien = "attente du PC"; st.lien_niv = LCD_ATTENTION;
       message("Connecter le PC au Wi-Fi " SCAN3D_AP_SSID, LCD_ATTENTION);
     }
-    else if (++tours >= DECOUVERTE_TOURS_MAX)
+    /* après une liaison perdue, relancer au bout d'un tour (10 s) au lieu de 30 s */
+    else if (++tours >= ((st.reconnexions != 0U) ? 1U : DECOUVERTE_TOURS_MAX))
     {
       LogWarn("Scan3D: PC introuvable depuis %lu tours, relance\n", (unsigned long)tours);
       vTaskDelay(pdMS_TO_TICKS(300));
@@ -820,7 +821,7 @@ static void tache_reseau(void *arg)
       continue;
     }
     int32_t su = (udp_actif != 0U) ? udp_ouvrir() : -1;
-    uint32_t t_vivant = HAL_GetTick();
+    uint32_t t_vivant = HAL_GetTick(), vie_ratees = 0U;
     st.lien = (su >= 0) ? "UDP, envoi" : "TCP, envoi"; st.lien_niv = LCD_OK;
     message("Envoi des trames 54x42 au PC", LCD_OK);
     LogInfo("Scan3D: connecté au PC %s\n", ligne_pc);
@@ -867,7 +868,9 @@ static void tache_reseau(void *arg)
           {
             uint8_t k[HEADER_SIZE] = {'S', '3', 'D', 'K'};        /* le PC sait que le TCP vit */
             put32(&k[8], HAL_GetTick());
-            if (send_all(s, k, HEADER_SIZE) != 0) echec = -1;
+            /* un signe de vie raté ne coupe pas la session tant que l'UDP passe : 3 de suite */
+            if (send_all(s, k, HEADER_SIZE) == 0) vie_ratees = 0U;
+            else if (++vie_ratees >= 3U) echec = -1;
           }
           if (pj.pos != pos) t_vivant = HAL_GetTick();
           if ((echec == 0) && ((HAL_GetTick() - t_vivant) >= 1000U)) t_vivant = HAL_GetTick();

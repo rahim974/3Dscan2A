@@ -200,43 +200,59 @@ def demarrer(port=8080, avec_console=True):
 
 HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Scan3D en direct</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{--f:#f4f6f8;--c:#fff;--t:#18222c;--d:#5d6b78;--b:#d9e0e6;--a:#0b7285;--ok:#2b8a3e;--er:#c92a2a}
-@media(prefers-color-scheme:dark){:root{--f:#12181e;--c:#1b242c;--t:#e6edf3;--d:#93a1ad;--b:#2d3943;--a:#3bc9db;--ok:#69db7c;--er:#ff8787}}
-*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--f);color:var(--t);font:15px/1.45 system-ui,sans-serif}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}h1{font-size:20px;margin:0}
+:root{--f:#0e1318;--c:#161d24;--t:#e6edf3;--d:#93a1ad;--b:#2a343e;--a:#3bc9db;--ok:#2b8a3e;--er:#c92a2a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--f);color:var(--t);font:14px/1.45 system-ui,sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}h1{font-size:19px;margin:0}
 #p{padding:3px 10px;border-radius:99px;color:#fff;background:var(--er)}#p.ok{background:var(--ok)}
-.g{display:grid;gap:12px;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)}}
-section{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:12px;min-width:0}h2{font-size:14px;margin:0 0 8px;color:var(--d)}
-canvas{width:100%;display:block;border-radius:4px}#z{image-rendering:pixelated;background:#000}
-.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
-.k div{border:1px solid var(--b);border-radius:6px;padding:8px}.k b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.k span{color:var(--d);font-size:12px}
-pre{margin:0;height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-</style></head><body><header><h1>Scan3D en direct</h1><span id="p">en attente</span><span id="i"></span></header>
-<div class="g"><section><h2>Nuage de points 3D (glisser pour tourner, molette pour zoomer, double-clic pour revenir de face)</h2><canvas id="n" width="960" height="640" style="background:#000;cursor:grab;touch-action:none"></canvas>
-<div style="font-size:13px;margin-top:6px;line-height:2">Couleur des points <select id="mc"><option value="d">dégradé de distance</option><option value="c">caméra</option></select>
-· champ caméra <input id="cf" type="number" value="70" step="1" style="width:52px">° (horizontal)
-· miroir <label><input id="mh" type="checkbox">H</label> <label><input id="mv" type="checkbox">V</label><br>
-Décalage lidar → caméra x <input id="dx" type="number" value="0" step="5" style="width:60px"> y <input id="dy" type="number" value="0" step="5" style="width:60px"> z <input id="dz" type="number" value="0" step="5" style="width:60px"> mm
-· rotation x <input id="rx" type="number" value="0" step="0.5" style="width:52px"> y <input id="ry" type="number" value="0" step="0.5" style="width:52px"> z <input id="rz" type="number" value="0" step="0.5" style="width:52px">°
-<button id="rz0">valeurs par défaut</button> <span id="cinfo" style="color:var(--d)"></span></div></section><section><h2>Carte de profondeur : rouge = proche, bleu = loin <span id="ech"></span></h2><div style="font-size:13px;margin-bottom:6px">Échelle <select id="em"><option value="a">auto</option><option value="f">fixe</option></select> de <input id="dmin" type="number" value="200" step="50" style="width:70px"> à <input id="dmax" type="number" value="3000" step="50" style="width:70px"> mm · Courbe <select id="ec"><option value="l">linéaire</option><option value="g">logarithmique</option></select> · Palette <select id="ep"><option value="t">turbo</option><option value="r">rouge-jaune-bleu</option></select></div><canvas id="z" width="54" height="42"></canvas><canvas id="lg" width="512" height="14" style="width:100%;height:14px;margin-top:4px;border-radius:2px"></canvas><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--d)"><span id="lmin"></span><span id="lmid"></span><span id="lmax"></span></div>
-<h2 style="margin-top:10px">Caméra en direct (flux couleur) <span id="cn"></span></h2><canvas id="cv" width="160" height="120" style="max-width:320px;image-rendering:pixelated;background:#000"></canvas></section>
-<section><div class="k"><div><b id="tps">-</b><span>trames/s</span></div><div><b id="mb">-</b><span>Mbit/s</span></div><div><b id="du">-</b><span>connecté depuis</span></div>
-<div><b id="re">-</b><span>trames reçues</span></div><div><b id="ab">-</b><span>trames abîmées</span></div><div><b id="co">-</b><span>connexions</span></div><div><b id="ce">-</b><span>centre (mm)</span></div>
-<div><b id="ips">-</b><span>images couleur/s</span></div><div><b id="pe">-</b><span>trames perdues</span></div><div><b id="ui">-</b><span>messages UDP incomplets</span></div></div>
-<h2>Trames/s, 2 dernières minutes</h2><canvas id="h" width="480" height="110"></canvas></section>
-<section><h2>Dernière photo de la caméra <button id="bp">Prendre une photo</button> <span id="pm"></span></h2><img id="ph" alt="aucune photo reçue" style="max-width:100%;border-radius:4px"></section>
-<section><h2>Console du DK (<span id="us"></span>)</h2><pre id="c"></pre></section><section><h2>Journal du récepteur</h2><pre id="j"></pre></section></div><script>
+.tete{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tete div,.k div{border:1px solid var(--b);border-radius:8px;padding:4px 12px;background:var(--c);min-width:104px}
+.tete b,.k b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.tete span,.k span{color:var(--d);font-size:12px}
+#al{margin-bottom:10px;padding:8px 12px;border-radius:8px;background:var(--er);color:#fff;font-weight:600}
+.vieux canvas{opacity:.4}
+.g{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:10px;min-width:0}
+section,details{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:12px;min-width:0}details{margin-top:10px}
+h2{font-size:13px;margin:0 0 8px;color:var(--d)}summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}
+canvas{width:100%;display:block;border-radius:4px;background:#000}#z{image-rendering:pixelated}#h,#lg{background:none}
+input,select,button{font:inherit;color:var(--t);background:var(--f);border:1px solid var(--b);border-radius:6px;padding:2px 6px}button{cursor:pointer}
+.ligne{margin-top:8px;line-height:2.4}
+.k{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.duo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+pre{margin:0;height:260px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body>
+<header><h1>Scan3D en direct</h1><span id="p">en attente</span><span id="i"></span>
+<div class="tete"><div><b id="tps">-</b><span>trames/s</span></div><div><b id="ips">-</b><span>images couleur/s</span></div><div><b id="pe">-</b><span>trames perdues</span></div><div><b id="ce">-</b><span>centre (mm)</span></div></div></header>
+<div id="al" role="status">En attente de la première trame</div>
+<div class="g" id="vues">
+<section><h2>Nuage de points 3D (glisser pour tourner, molette pour zoomer, double-clic pour revenir de face)</h2><canvas id="n" width="960" height="640" style="cursor:grab;touch-action:none"></canvas>
+<div class="ligne">Couleur des points <select id="mc"><option value="d">dégradé de distance</option><option value="c">caméra</option></select></div></section>
+<div class="col">
+<section><h2>Carte de profondeur : rouge = proche, bleu = loin <span id="ech"></span></h2><canvas id="z" width="54" height="42"></canvas><canvas id="lg" width="512" height="14" style="height:14px;margin-top:4px;border-radius:2px"></canvas><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--d)"><span id="lmin"></span><span id="lmid"></span><span id="lmax"></span></div></section>
+<section><h2>Caméra en direct (flux couleur) <span id="cn"></span></h2><canvas id="cv" width="160" height="120" style="image-rendering:pixelated"></canvas></section>
+</div></div>
+<section style="margin-top:10px"><h2>Dernière photo de la caméra <button id="bp">Prendre une photo</button> <span id="pm"></span></h2><img id="ph" alt="aucune photo reçue" style="max-width:min(100%,640px);border-radius:4px"></section>
+<details id="reglages"><summary>Réglages : échelle des couleurs et calibrage caméra</summary>
+<div>Échelle <select id="em"><option value="a">auto</option><option value="f">fixe</option></select> de <input id="dmin" type="number" value="200" step="50" style="width:80px"> à <input id="dmax" type="number" value="3000" step="50" style="width:80px"> mm · Courbe <select id="ec"><option value="l">linéaire</option><option value="g">logarithmique</option></select> · Palette <select id="ep"><option value="t">turbo</option><option value="r">rouge-jaune-bleu</option></select></div>
+<div class="ligne">Champ caméra <input id="cf" type="number" value="70" step="1" style="width:64px">° (horizontal) · miroir <label><input id="mh" type="checkbox">H</label> <label><input id="mv" type="checkbox">V</label><br>
+Décalage lidar → caméra x <input id="dx" type="number" value="0" step="5" style="width:72px"> y <input id="dy" type="number" value="0" step="5" style="width:72px"> z <input id="dz" type="number" value="0" step="5" style="width:72px"> mm
+· rotation x <input id="rx" type="number" value="0" step="0.5" style="width:64px"> y <input id="ry" type="number" value="0" step="0.5" style="width:64px"> z <input id="rz" type="number" value="0" step="0.5" style="width:64px">°
+<button id="rz0">valeurs par défaut</button> <span id="cinfo" style="color:var(--d)"></span></div></details>
+<details id="diag"><summary>Diagnostic : compteurs, cadence, console et journal</summary>
+<div class="k"><div><b id="mb">-</b><span>Mbit/s</span></div><div><b id="du">-</b><span>connecté depuis</span></div><div><b id="re">-</b><span>trames reçues</span></div><div><b id="ab">-</b><span>trames abîmées</span></div><div><b id="co">-</b><span>connexions</span></div><div><b id="ui">-</b><span>messages UDP incomplets</span></div></div>
+<h2>Trames/s, 2 dernières minutes</h2><canvas id="h" width="480" height="110" style="max-width:720px"></canvas>
+<div class="duo" style="margin-top:12px"><div><h2>Console du DK (<span id="us"></span>)</h2><pre id="c"></pre></div><div><h2>Journal du récepteur</h2><pre id="j"></pre></div></div></details>
+<script>
 const $=i=>document.getElementById(i),z=$('z').getContext('2d'),h=$('h').getContext('2d');let vu={};
 function txt(e,l){const s=l.join('\\n');if(vu[e.id]===s)return;vu[e.id]=s;const bas=e.scrollHeight-e.scrollTop-e.clientHeight<30;e.textContent=s;if(bas)e.scrollTop=e.scrollHeight}
 async function etat(){try{const d=await(await fetch('/etat')).json();
 $('p').textContent=d.connecte?'connecté':'en attente du DK';$('p').className=d.connecte?'ok':'';$('i').textContent=d.connecte?d.dk:'';
 $('tps').textContent=d.connecte?d.tps.toFixed(1):'-';$('mb').textContent=d.connecte?d.mbps.toFixed(2):'-';$('du').textContent=d.connecte?Math.floor(d.duree/60)+' min '+Math.floor(d.duree%60)+' s':'-';
 $('re').textContent=d.recues;$('ab').textContent=d.abimees;$('co').textContent=d.connexions;$('ce').textContent=d.connecte?d.centre:'-';$('ips').textContent=d.connecte?d.ips.toFixed(1):'-';$('pe').textContent=d.perdues;$('ui').textContent=d.udp_incompletes;$('us').textContent=d.console;if(d.photo&&d.photo!==vu.photo){vu.photo=d.photo;$('ph').src='/photo.png?'+d.photo;$('pm').textContent='photo '+d.photo}
-txt($('c'),d.lignes);txt($('j'),d.journal);const s=getComputedStyle(document.documentElement);h.clearRect(0,0,480,110);h.strokeStyle=s.getPropertyValue('--b');h.fillStyle=s.getPropertyValue('--d');h.font='11px system-ui';
+alerte();txt($('c'),d.lignes);txt($('j'),d.journal);const s=getComputedStyle(document.documentElement);h.clearRect(0,0,480,110);h.strokeStyle=s.getPropertyValue('--b');h.fillStyle=s.getPropertyValue('--d');h.font='11px system-ui';
 for(const v of[20,40,60]){const y=105-v*1.6;h.beginPath();h.moveTo(22,y);h.lineTo(480,y);h.stroke();h.fillText(v,2,y+4)}
 h.strokeStyle=s.getPropertyValue('--a');h.lineWidth=2;h.beginPath();d.histo.forEach((v,i)=>{const x=22+i*3.83,y=105-Math.min(v,64)*1.6;i?h.lineTo(x,y):h.moveTo(x,y)});h.stroke();h.lineWidth=1;
-}catch(e){$('p').textContent='récepteur arrêté';$('p').className=''}setTimeout(etat,500)}
-let der=-1,bas=0,haut=0,rot={y:0.5,x:0.3,z:1},pts=null;const nc=$('n'),nx=nc.getContext('2d');
+}catch(e){$('p').textContent='récepteur arrêté';$('p').className='';alerte()}setTimeout(etat,500)}
+let der=-1,tDer=0,bas=0,haut=0,rot={y:0.5,x:0.3,z:1},pts=null;const nc=$('n'),nx=nc.getContext('2d');
 function rjb(t){return t<128?[255,t*2,0]:[255-(t-128)*2,255-(t-128)*2,(t-128)*2]}
 function turbo(x){x=0.92-0.84*x;const r=34.61+x*(1172.33-x*(10793.56-x*(33300.12-x*(38394.49-x*14825.05)))),g=23.31+x*(557.33+x*(1225.33-x*(3574.96-x*(1073.77+x*707.56)))),b=27.2+x*(3211.1-x*(15327.97-x*(27814-x*(22569.18-x*6838.66))));const c=v=>Math.max(0,Math.min(255,Math.round(v)));return[c(r),c(g),c(b)]}
 function couleur(t){return $('ep').value==='t'?turbo(t/255):rjb(t)}
@@ -265,7 +281,7 @@ if(zz<=1)return null;const fx=(camW/2)/Math.tan(Math.max(5,Math.min(170,+$('cf')
 let u=fx*x/zz+camW/2,v=fx*y/zz+camH/2;if($('mh').checked)u=camW-1-u;if($('mv').checked)v=camH-1-v;
 if(u<0||v<0||u>=camW||v>=camH)return null;const k=(Math.floor(v)*camW+Math.floor(u))*4;return[cam[k],cam[k+1],cam[k+2]]}
 async function carte(){try{const b=new DataView(await(await fetch('/trame')).arrayBuffer()),n=b.getUint32(0,true),w=b.getUint16(4,true),H=b.getUint16(6,true);
-if(n!==der&&w&&b.byteLength>=O+w*H*4){der=n;if(z.canvas.width!==w||z.canvas.height!==H){z.canvas.width=w;z.canvas.height=H}
+if(n!==der&&w&&b.byteLength>=O+w*H*4){der=n;tDer=Date.now();if(z.canvas.width!==w||z.canvas.height!==H){z.canvas.width=w;z.canvas.height=H}
 const T=b.getUint32(8,true);couleurCam(T);const v=[];for(let k=0;k<w*H;k++){const d=b.getUint16(O+k*4,true);if(d>0&&b.getUint8(O+k*4+3)!==0)v.push(d)}v.sort((a,c)=>a-c);
 if($('em').value==='f'){bas=+$('dmin').value||0;haut=Math.max(bas+50,+$('dmax').value||bas+50)}else if(v.length>10){const a=v[Math.floor(v.length*0.02)],c=v[Math.floor(v.length*0.98)];if(!haut){bas=a;haut=c}else{bas+=(a-bas)*0.3;haut+=(c-haut)*0.3}}
 const e=Math.max(50,haut-bas);$('ech').textContent=v.length?'('+v.length+' zones valides)':'(aucune zone valide)';legende(bas,bas+e);
@@ -283,4 +299,9 @@ let glisse=null;nc.onpointerdown=e=>{glisse=[e.clientX,e.clientY];nc.setPointerC
 nc.onpointermove=e=>{if(!glisse)return;rot.y+=(e.clientX-glisse[0])*0.01;rot.x+=(e.clientY-glisse[1])*0.01;rot.x=Math.max(-1.5,Math.min(1.5,rot.x));glisse=[e.clientX,e.clientY];nuage()};
 nc.onpointerup=()=>{glisse=null;nc.style.cursor='grab'};nc.ondblclick=()=>{rot={y:0,x:0,z:1};nuage()};
 nc.onwheel=e=>{e.preventDefault();rot.z=Math.max(0.3,Math.min(5,rot.z*(e.deltaY<0?1.1:0.9)));nuage()};
+function alerte(){const age=tDer?(Date.now()-tDer)/1000:-1,vieux=age>2;
+$('al').hidden=tDer>0&&!vieux;$('al').textContent=vieux?'Liaison perdue : image figée, dernière trame il y a '+Math.round(age)+' s':'En attente de la première trame';$('vues').classList.toggle('vieux',vieux);
+if(vieux&&$('p').className==='ok'){$('p').textContent='liaison perdue';$('p').className=''}}
+for(const i of['reglages','diag']){const e=$(i);try{e.open=localStorage.getItem('scan3d_'+i)==='1'}catch(x){}e.ontoggle=()=>{try{localStorage.setItem('scan3d_'+i,e.open?'1':'0')}catch(x){}}}
+for(const i of['em','dmin','dmax','ec','ep'])$(i).addEventListener('input',()=>{der=-1});
 $('bp').onclick=async()=>{$('pm').textContent='...';try{$('pm').textContent=await(await fetch('/prendre',{method:'POST',headers:{'X-Scan3D':'1'}})).text()}catch(e){$('pm').textContent='récepteur arrêté'}};etat();carte();</script></body></html>"""

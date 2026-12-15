@@ -17,9 +17,11 @@ Pour compiler :
 
 La tâche capteur a 96 Ko de pile.
 
-## Problème ouvert
+## Décrochages Wi-Fi
 
-Des décrochages Wi-Fi restent : erreurs SPI avec le module (`Invalid magic`, `Failed to send command`), chute de cadence, connexion du récepteur coupée.
+La carte ne coupe plus la session au premier signe de vie TCP raté (il en faut 3 de suite), et redémarre après environ 10 s de recherche quand une liaison perdue ne revient pas.
+
+Essai de 5 min après ce changement : 25 trames/s, 0,4 % de pertes, aucune erreur SPI. Aucun envoi n'ayant échoué, la nouvelle logique n'a pas été exercée, et la cause des erreurs SPI vues avant (`Invalid magic`) reste inconnue.
 
 ## Ce qui n'est pas à jour
 
